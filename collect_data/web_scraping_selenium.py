@@ -8,6 +8,7 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.common.exceptions import NoSuchElementException, ElementClickInterceptedException, TimeoutException, StaleElementReferenceException
 from time import sleep
 from set_up_logging import logger
+from selenium.webdriver.common.keys import Keys 
 
 class Crawler:
     """ It contains all the actions that the bot can perform from accepting cookies to clicking on the next one. """
@@ -190,6 +191,12 @@ class Crawler:
         # Ubico el botón "Aceptar cookies" y lo clikeo
         tag_boton = self.extract_tag(xpath=xpath_boton)
         self.click_boton(tag_boton)
+
+    def fill_form(self, xpath_input, text):
+        # Busco tag input para el usuario y escribo el usuario
+        input_tag = WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH, xpath_input)))
+        input_tag.send_keys(text)
+        input_tag.send_keys(Keys.ENTER)
 
     def login_website(self, user, password, xpath_user, xpath_pass, xpath_boton_login, xpath_boton_validate_user=None):
         """
