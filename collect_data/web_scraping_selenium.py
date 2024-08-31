@@ -1,22 +1,27 @@
+import sys
+sys.path.append('.')  # Fallaba el import de main
+from set_up_logging import logger
 from selenium import webdriver
 from webdriver_manager.chrome import ChromeDriverManager
 from webdriver_manager.firefox import GeckoDriverManager
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys 
 from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import NoSuchElementException, ElementClickInterceptedException, TimeoutException, StaleElementReferenceException
+from selenium.common.exceptions import NoSuchElementException, ElementClickInterceptedException, TimeoutException, StaleElementReferenceException, NoSuchWindowException
 from time import sleep
-from set_up_logging import logger
-from selenium.webdriver.common.keys import Keys 
+import platform
+import subprocess
+
 
 class Crawler:
     """ It contains all the actions that the bot can perform from accepting cookies to clicking on the next one. """
 
-    def __init__(self, headless: bool = True, path: str = None, browser: str = "Chrome", chrome_version=None):
+    def __init__(self, headless: bool = True, browser: str = "Chrome"):
         """Initialize attributes of the parent class."""
         if browser == "Chrome":
-            self.driver = self.inicialize_chrome_driver(headless, path, chrome_version)
+            self.driver = self.inicialize_chrome_driver(headless)
         elif browser == "Firefox":
             self.driver = self.initialize_firefox_driver(headless)
         elif browser == "Safari":
@@ -24,7 +29,41 @@ class Crawler:
         else:
             logger.error("La libreria no posee ese browser")
 
-    def inicialize_chrome_driver(self, headless: bool, path: str, chrome_version):
+    def get_chrome_version(self):
+        """
+        Detecta la version de mi Google Chrome. Esto es para poder crear el chrome driver con la misma version para evitar el problema de incompatibilidad de versiones.
+        """
+        system = platform.system()
+        try:
+            if system == "Windows":
+                import winreg
+                reg_path = r"SOFTWARE\Google\Chrome\BLBeacon"
+                key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, reg_path)
+                version, _ = winreg.QueryValueEx(key, "version")
+                return version
+            elif system == "Darwin":
+                process = subprocess.run(
+                    ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "--version"],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE
+                )
+                version = process.stdout.decode().strip().split()[-1]
+                return version
+            elif system == "Linux":
+                process = subprocess.run(
+                    ["google-chrome", "--version"],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE
+                )
+                version = process.stdout.decode().strip().split()[-1]
+                return version
+            else:
+                raise Exception("Unsupported OS")
+        except Exception as e:
+            logger.error(f"Error obtaining Chrome version: {e}")
+            return None
+
+    def inicialize_chrome_driver(self, headless: bool):
         """
         Initialize a Chrome WebDriver.
 
@@ -37,12 +76,8 @@ class Crawler:
         """
         # Defino opciones del webdriver
         options = webdriver.ChromeOptions()
-        options.binary_location = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-        options.add_argument("--window-size=1920,1080")  # nuevo
-        # options.add_argument('--ignore-certificate-errors') # nuevo
-        # options.add_argument('--allow-running-insecure-content') # nuevo
-        # options.add_argument("--proxy-server='direct://'") # nuevo
-        # options.add_argument("--proxy-bypass-list=*") # nuevo
+        # options.binary_location = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"  # google_chrome_path cl
+        options.add_argument("--window-size=1920,1080")
         options.add_argument("start-maximized")
         options.add_argument("enable-automation")
         options.add_argument("--no-sandbox")
@@ -59,21 +94,41 @@ class Crawler:
             options.add_argument("--headless")
 
         try:
-            # Si se especificó la version del chrome a utilizar
-            if chrome_version is not None:
-                service = ChromeDriverManager(driver_version=chrome_version).install()
-            else:
-                service = ChromeDriverManager().install()
-            logger.info(f"ChromeDriver path (para ver versión): {service}")
-            
-            driver = webdriver.Chrome(service=Service(service), options=options)
-        except:
-            logger.error("Falló la creacion del ChromeDriver usando .install(). Se intentará usar el chrome driver ejecutable local.")
+            # Intentar instalar la última versión del ChromeDriver
+            chrome_driver = ChromeDriverManager().install()
+            driver = webdriver.Chrome(service=Service(chrome_driver), options=options)
+            logger.critical("ChromeDriver initialized with the latest version")
+            return driver
+        
+        except Exception as e:
+            # logger.error(f"Failed to inicialize the ChromeDriver with the latest version: {e}")
+            logger.error(f"Failed to inicialize the ChromeDriver with the latest version.")
 
-            service = '/Users/nachomondino/Documents/chromedriver' if path is None else path  # Ultima actualizacion: 3 Mayo 2024
-            driver = webdriver.Chrome(service=Service(service), options=options)
-            logger.info("Chrome Driver creado desde archivo ejectuable")
-        return driver
+            try:
+                # Obtener la versión de Chrome instalada
+                chrome_version = self.get_chrome_version()
+                if chrome_version:
+                    logger.info(f"Detected Google Chrome version: {chrome_version}")
+                    chrome_driver = ChromeDriverManager(driver_version=chrome_version).install()
+                    driver = webdriver.Chrome(service=Service(chrome_driver), options=options)
+                    logger.info(f"ChromeDriver initialized with version {chrome_version}")
+                    return driver
+                else:
+                    logger.error("Failed to detect Google Chrome version")
+                
+            except Exception as e:
+                # logger.error(f"Failed to inicialize the chromedriver with the same version of yout Google Chrome: {e}")
+                logger.error(f"Failed to inicialize the chromedriver with the same version of yout Google Chrome.")
+
+                try:
+                    # Inicializar chrome desde archivo ejecutable
+                    chrome_driver_path = '/Users/nachomondino/Documents/chromedriver' # Ultima actualizacion: 31 Agosto 2024
+                    return webdriver.Chrome(service=Service(chrome_driver_path), options=options)  # Es none cuando lo inicializo en driver y despues 
+                
+                except Exception as e:
+                    logger.error(f"Failed to inicialize the chromedriver from executable")
+                    logger.error(f"All ways to inicialize webdriver have failed.")
+                    raise ValueError
 
     def initialize_safari_driver(self):
         driver = webdriver.Safari()
@@ -118,6 +173,9 @@ class Crawler:
                     attempts += 1
                     logger.warning(f"Se produjo una excepción StaleElementReferenceException. Intento {attempts}/{max_attempts}")
                     sleep(1)
+                except NoSuchWindowException:
+                    logger.warning(f'Selenium está intentando interactuar con una ventana del navegador que ya se ha cerrado')
+                    break
                 except TimeoutException:
                     break  # Salir del bucle si se alcanza el tiempo de espera máximo
 
@@ -198,13 +256,15 @@ class Crawler:
         input_tag.send_keys(text)
         input_tag.send_keys(Keys.ENTER)
 
+        # Si hay opciones que elegir
+        # ...
+
     def login_website(self, user, password, xpath_user, xpath_pass, xpath_boton_login, xpath_boton_validate_user=None):
         """
         Login website
         """
         # Busco tag input para el usuario y escribo el usuario
-        user_input = WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH, xpath_user)))
-        user_input.send_keys(user)
+        self.fill_form(xpath_user, user, enter=False)
 
         # Si hay que validar el usuario
         if xpath_boton_validate_user is not None:
@@ -214,8 +274,7 @@ class Crawler:
             self.click_boton(tag_boton)
 
         # Busco tag input para la pass y escribo la pass
-        pass_input = WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH, xpath_pass)))
-        pass_input.send_keys(password)
+        self.fill_form(xpath_pass, password, enter=False)
 
         # Localizo el boton "Iniciar sesion" y lo clickeo
         tag_boton = self.extract_tag(xpath=xpath_boton_login)
