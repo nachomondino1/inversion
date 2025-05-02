@@ -38,7 +38,7 @@ class FinvizCrawler(Crawler):
 
         xpath_table = "//div[starts-with(@class, 'screener_snapshot-table-wrapper')]"
         d_field_xpath = {
-            'actual_price': f"//div[@id='js-quote-header-prices']//*[@class='quote-price_wrapper_price']",
+            'actual_price': f"//div[@class='quote-header-wrapper']//*[@class='quote-price_wrapper_price']", # f"//div[@id='js-quote-header-prices']//*[@class='quote-price_wrapper_price']",
             'target_price': f"{xpath_table}//td[text()='Target Price']/following-sibling::td",
             # 'goals_home': './/div[@class="detailScore__wrapper"]/span[1]', # './/div[@class="detailScore__wrapper"]/div[@class="detailScore__divider"]/preceding-sibling::span',
             # 'goals_away': './/div[@class="detailScore__wrapper"]/span[3]' #  './/div[@class="detailScore__wrapper"]/div[@class="detailScore__wrapper"]/following-sibling::span'
