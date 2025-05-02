@@ -1,0 +1,46 @@
+//@version=5
+strategy("Bullish Entry with Rising SMA(200) and SP500 3-Day Drop", overlay=true)
+
+// Parámetros de entrada
+sma_length = 200
+sma_exit_length = 5
+
+// Calcular SMA(200) y SMA(5)
+sma_200 = ta.sma(close, sma_length)
+sma_5 = ta.sma(close, sma_exit_length)
+
+// Condición 1: Tendencia alcista (SMA(200) sube diariamente)
+sma_up_today = sma_200 > ta.sma(close[1], sma_length)
+sma_up_yesterday = ta.sma(close[1], sma_length) > ta.sma(close[2], sma_length)
+
+// Condición de tendencia alcista
+bullish_trend = sma_up_today and sma_up_yesterday
+
+// Condición 2: SP500 cae 3 días consecutivos (usando datos del índice SP500)
+sp500_close_today = request.security("SPX", "D", close)
+sp500_close_yesterday = request.security("SPX", "D", close[1])
+sp500_close_before_yesterday = request.security("SPX", "D", close[2])
+sp500_open_today = request.security("SPX", "D", open)
+sp500_open_yesterday = request.security("SPX", "D", open[1])
+sp500_open_before_yesterday = request.security("SPX", "D", open[2])
+
+sp500_falling_3_days = (sp500_close_today < sp500_close_yesterday and sp500_close_yesterday < sp500_close_before_yesterday) and
+    (sp500_close_today < sp500_open_today and sp500_close_yesterday < sp500_open_yesterday and sp500_close_before_yesterday < sp500_open_before_yesterday)
+
+// Condición de entrada (80% de que el precio suba)
+entry_condition = bullish_trend and sp500_falling_3_days
+
+// Estrategia de entrada
+if (entry_condition)
+    strategy.entry("Buy", strategy.long)
+
+// Condición de salida (Take Profit): Precio de cierre por encima de la SMA(5)
+exit_condition = close > sma_5
+
+// Estrategia de salida
+if (strategy.position_size > 0 and exit_condition)
+    strategy.close("Buy")
+
+// Graficar SMA(200) y SMA(5)
+plot(sma_200, color=color.blue, linewidth=2, title="SMA 200")
+plot(sma_5, color=color.red, linewidth=2, title="SMA 5")

@@ -1,0 +1,39 @@
+//@version=5
+strategy("EMA + MACD Professional Strategy", overlay=true)
+
+// Parámetros de entrada
+ema_length = input.int(200, title="EMA Length", minval=1)
+macd_fast = input.int(12, title="MACD Fast Length", minval=1)
+macd_slow = input.int(26, title="MACD Slow Length", minval=1)
+macd_signal = input.int(9, title="MACD Signal Length", minval=1)
+take_profit_pct = input.float(1.15, title="Take Profit %", step=0.01)
+stop_loss_pct = input.float(0.925, title="Stop Loss %", step=0.01)
+
+// Cálculo de la EMA
+ema = ta.ema(close, ema_length)
+
+// Cálculo del MACD
+[macdLine, signalLine, _] = ta.macd(close, macd_fast, macd_slow, macd_signal)
+
+// Condiciones de compra
+buy_cond = ta.crossover(macdLine, signalLine) and close > ema
+if (buy_cond)
+    strategy.entry("Buy", strategy.long)
+
+// Precio de entrada
+precio_entrada = strategy.position_avg_price
+
+// Calcular niveles de Take Profit y Stop Loss
+take_profit = precio_entrada * take_profit_pct
+stop_loss = precio_entrada * stop_loss_pct
+
+// Estrategia de salida: Take Profit y Stop Loss
+if (strategy.position_size > 0)
+    strategy.exit("Take Profit/Stop Loss", from_entry="Buy", limit=take_profit, stop=stop_loss)
+
+// Dibujar la EMA en el gráfico
+plot(ema, color=color.blue, linewidth=2, title="EMA 200")
+
+// Dibujar MACD y línea de señal en subgráfico
+plot(macdLine, color=color.green, title="MACD Line")
+plot(signalLine, color=color.red, title="Signal Line")

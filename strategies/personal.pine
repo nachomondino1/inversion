@@ -1,0 +1,94 @@
+// This Pine Script™ code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © nachomondino1
+
+// Muy util con velas de 1 dia calculando medias moviles con 1Y?
+
+//@version=5
+strategy("Estrategia con Medias Móviles y Heikin-Ashi", overlay=true)
+
+// Parámetros
+sma_length = 60
+days_to_check = 30  // Número de días a verificar
+sma_rising = true // Inicializamos la variable para verificar si la SMA ha estado subiendo
+
+
+// Definir medias móviles
+sma10 = ta.sma(close, 10)  // Corto plazo (1 mes)
+sma30 = ta.sma(close, 30)  // Corto plazo (1 mes)
+sma40 = ta.sma(close, 40)  // Mediano plazo (2 meses)
+sma50 = ta.sma(close, 50)  // Mediano plazo (2 meses)
+sma60 = ta.sma(close, 60)  // Largo plazo (3 meses)
+sma200 = ta.sma(close, 200)  // Largo plazo (7 meses)
+// sma365 = ta.sma(close, 365)  // Largo plazo (7 meses)
+// sma730 = ta.sma(close, 730)  // Largo plazo (7 meses)
+
+// ENTRADA
+// Condición 1: Tendencia alcista (SMA(200) sube diariamente)
+sma_values = ta.sma(close, sma_length) // Calcular la SMA
+
+// Verificar si la SMA ha estado subiendo
+for i = 0 to days_to_check - 1
+    if sma_values[i] <= sma_values[i + 1]
+        sma_rising := false
+        break
+
+// Condición de tendencia alcista
+// tendencia_alcista_lp = sma60 > sma200 and sma200 > sma365 and sma365 > sma730
+tendencia_alcista = sma_rising // and tendencia_alcista_lp
+
+
+
+// Condición 2: Precio cae 3 días consecutivos
+days_to_check_2 = 3
+consecutive_down_days = true
+
+// Verificar si el precio de cierre ha caído los últimos 3 días consecutivos
+for i = 0 to days_to_check_2 - 1
+    if close[i] >= close[i + 1]
+        consecutive_down_days := false
+        break
+
+
+// Condición 3: Precio debajo de la banda sma40
+rango_superior = sma40
+// rango_inferior = sma200
+precio_cerca_banda = (close <= rango_superior) // (close >= rango_inferior) // el precio esté cerca de la media movil de 60
+
+// Condición 4: Heikin-Ashi positivo (cierre mayor que apertura)
+// ha_close = (open + high + low + close) / 4  // Cálculo del precio Heikin-Ashi de cierre
+// var float ha_open = na  // Inicializar ha_open con un valor nulo
+// ha_open := na(ha_open[1]) ? (open + close) / 2 : (ha_open[1] + ha_close[1]) / 2  // Cálculo del precio Heikin-Ashi de apertura
+// heikin_ashi_pos = ha_close > ha_open
+
+// Entrada
+entry_condition = tendencia_alcista and consecutive_down_days and precio_cerca_banda // and heikin_ashi_pos
+if (entry_condition)
+    strategy.entry("Buy", strategy.long)
+
+// SALIDA
+// Variables para porcentaje de Take Profit y Stop Loss
+take_profit_pct = 1.1  // 15% por encima del precio de compra
+stop_loss_pct = 0.90  // 7.5% por debajo del precio de compra
+
+// Precio de entrada (precio de compra de la posición)
+precio_entrada = strategy.position_avg_price
+
+// Calcular Take Profit y Stop Loss basados en el precio de entrada
+take_profit = precio_entrada * take_profit_pct
+// take_profit = sma10  // Precio cruza por encima de la SMA50
+stop_loss = precio_entrada * stop_loss_pct
+
+// Salida con Stop Loss y Take Profit
+strategy.exit("Take Profit/Stop Loss", from_entry="Buy", limit=take_profit, stop=stop_loss)
+
+
+
+
+// GRAFICAS
+plot(sma30, color=#ded4f5, title="SMA 30")
+plot(sma40, color=#bca9eb, title="SMA 40")
+plot(sma50, color=#9b7ee2, title="SMA 50", linewidth=2)
+plot(sma60, color=#7a53d8, title="SMA 60", linewidth=3)
+plot(sma200, color=color.black, title="SMA 200", linewidth=1)
+// plot(sma365, color=color.black, title="SMA 365", linewidth=3)
+// plot(sma730, color=color.black, title="SMA 730", linewidth=5)
