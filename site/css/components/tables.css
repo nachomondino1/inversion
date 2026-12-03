@@ -1,0 +1,12 @@
+/* Header en mayúscula chica, números a la derecha con tabular-nums, hover de fila. */
+.table-wrap{overflow-x:auto;margin-top:12px;background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--radius);box-shadow:var(--shadow-xs)}
+.card table{margin-top:8px}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--border-soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:inherit}
+th{background:var(--bg-subtle);color:var(--muted-soft);font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+td:first-child{background:var(--surface)}
+tbody tr:hover td,tr:hover>td:first-child{background:var(--bg-subtle)}
+tr:last-child td{border-bottom:0}
+td.group{background:var(--bg-subtle);color:var(--muted);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+td.cell{text-align:center;color:var(--text);min-width:44px;font-size:.78rem;padding:6px}
