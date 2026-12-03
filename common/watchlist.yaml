@@ -1,7 +1,9 @@
 # Activos a seguir. key = nombre de columna; ticker = símbolo de Yahoo Finance.
 assets:
-  - {key: SP500, ticker: "^GSPC", name: S&P 500, group: Indices}
-  - {key: NASDAQ, ticker: "^NDX", name: Nasdaq 100, group: Indices}
+  # ^GSPC y ^NDX son índices de SOLO PRECIO (sin dividendos). Los ETFs y ^SP500TR sí incluyen dividendos reinvertidos.
+  - {key: SP500, ticker: "^GSPC", name: S&P 500 (solo precio), group: Indices}
+  - {key: SP500TR, ticker: "^SP500TR", name: S&P 500 (retorno total), group: Indices}
+  - {key: NASDAQ, ticker: "^NDX", name: Nasdaq 100 (solo precio), group: Indices}
   - {key: GOLD, ticker: "GC=F", name: Oro (futuro), group: Commodities}
   - {key: SILVER, ticker: "SI=F", name: Plata (futuro), group: Commodities}
   - {key: TLT, ticker: TLT, name: Bonos US 20+ años, group: Renta fija}
@@ -23,7 +25,7 @@ assets:
 ratios:
   - {key: GOLD_SILVER, group: commodities, num: GOLD, den: SILVER, name: Oro / Plata, num_label: Oro, den_label: Plata,
      link: "https://www.bullionbypost.com/price-ratio/gold/silver/threemonth/", link_label: BullionByPost}
-  - {key: SP500_GOLD, group: clases, num: SP500, den: GOLD, name: S&P 500 / Oro, num_label: S&P 500, den_label: Oro,
+  - {key: SP500_GOLD, group: clases, num: SP500TR, den: GOLD, name: S&P 500 / Oro, num_label: S&P 500, den_label: Oro,
      link: "https://www.macrotrends.net/1437/sp500-to-gold-ratio-chart", link_label: Macrotrends}
   - {key: US_EXUS, group: rv, num: VTI, den: VXUS, name: US / Ex-US, num_label: US, den_label: Ex-US}
-  - {key: SP500_TLT, group: clases, num: SP500, den: TLT, name: Acciones / Bonos largos, num_label: Acciones, den_label: Bonos largos}
+  - {key: SP500_TLT, group: clases, num: SP500TR, den: TLT, name: Acciones / Bonos largos, num_label: Acciones, den_label: Bonos largos}

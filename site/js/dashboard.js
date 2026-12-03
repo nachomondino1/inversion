@@ -174,7 +174,7 @@ fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d =>
   if ($("corr-vs")) {
     const names = Object.fromEntries(d.assets.map(a => [a.key, a.name]));
     const draw = base => { show("corr-vs", corrVs(d.correlations, names, base)); $("corr-base").addEventListener("change", e => draw(e.target.value)); };
-    draw("SP500");
+    draw("SP500TR");
   }
   if (d.diversification && $("div")) { show("div", diversification(d.diversification)); wireMine(); }
   IDS.forEach(id => $(id)?.querySelector(".skeleton") && show(id, ""));
