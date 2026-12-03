@@ -59,6 +59,8 @@ function assets(list) {
 // clase "sortable", <thead>/<tbody> y data-v en cada <td> (ver td()).
 function makeSortable(root) {
   root.querySelectorAll("table.sortable").forEach(table => {
+    if (table.dataset.wired) return;  // idempotente: varias páginas/scripts pueden llamarla
+    table.dataset.wired = "1";
     const body = table.tBodies[0], original = [...body.rows], ths = [...table.tHead.rows[0].cells];
     let col = -1, dir = 0;
     const cellV = (row, i) => row.cells[i]?.dataset.v ?? "";

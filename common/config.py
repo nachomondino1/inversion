@@ -21,6 +21,7 @@ PRICE_COUNTRIES_DIR = P2_DATA / "price_countries"       # CSV mensuales exportad
 CORR_XLSX = P3_DATA / "corr_matrix.xlsx"               # matriz de correlación entre países (versionada)
 CORR_COUNTRIES_JSON = P3_DATA / "corr_countries.json"  # la misma matriz para la página
 INDICATORS_JSON = P3_DATA / "indicators.json"
+DRAWDOWNS_JSON = P3_DATA / "drawdowns.json"            # caídas del S&P 500 (página Caídas)
 
 CAPE_SHEET_ID = "1NugBR4SzWKnUJThRaT7ivS48YJxmaFV6HJMUQ9AIhrE"
 CAPE_SHEET_GID = "1021625034"  # pestaña "Data"

@@ -9,6 +9,7 @@ data/P3_data_preparation/*
 !data/P3_data_preparation/corr_countries.json
 data/P6_deployment/
 site/data/indicators.json
+site/data/drawdowns.json
 
 old/
 site/data/corr_countries.json

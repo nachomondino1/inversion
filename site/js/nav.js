@@ -4,6 +4,7 @@ const PAGES = [
   ["index.html", "Mercado", "¿cómo viene todo?"],
   ["asset-allocation.html", "Asset allocation", "¿cuánto en cada clase de activo?"],
   ["renta-variable.html", "Renta variable", "¿en qué países y sectores?"],
+  ["caidas.html", "Caídas", "¿qué tan grave es y cuándo entro?"],
 ];
 const current = document.body.dataset.page;
 document.getElementById("nav").innerHTML = `<div class="nav-inner"><a class="brand" href="index.html">Inversión</a>

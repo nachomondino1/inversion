@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caídas · Tablero de inversión</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>📈</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/components/base.css">
+<link rel="stylesheet" href="css/components/nav.css">
+<link rel="stylesheet" href="css/components/cards.css">
+<link rel="stylesheet" href="css/components/tables.css">
+</head>
+<body data-page="caidas.html">
+<div id="nav"></div>
+<header><h1>📉 Caídas</h1><p class="muted lead">¿Qué tan grave es la caída y cuándo conviene entrar? Todo sobre el S&amp;P 500 (precio, sin dividendos) desde 1927: cuánto cayó, cuánto duró y qué pasó después.</p><p id="updated" class="muted"></p></header>
+<main>
+  <section><h2>Dónde estamos hoy</h2><div id="dd-now" class="grid"></div></section>
+  <section><h2>Todas las caídas en el tiempo</h2>
+    <p class="muted">Distancia al máximo anterior en %, mes a mes (el valor del mes es el peor del mes). Cero = en máximos.</p>
+    <div id="dd-chart" class="card"></div></section>
+  <section><h2>Cuánto duran las caídas</h2>
+    <p class="muted">Tiempo típico (mediana) según la profundidad final de la caída: del máximo al piso, del piso a recuperar el máximo y el total. Cuenta solo caídas de 10% o más.</p>
+    <div id="dd-buckets" class="table-wrap"></div></section>
+  <section><h2>¿Cuándo entrar?</h2>
+    <p class="muted">Si hubieras comprado al llegar a −10%, −20% o −30% desde el máximo, y qué rendiste después (mediana de todas las caídas que llegaron a ese nivel). Se compara con comprar en el propio máximo y con comprar cualquier día. Es la historia, no una regla: con pocas caídas profundas, mirá el <b>n</b> y no tomes un número suelto como promesa. Y el piso solo se conoce después.</p>
+    <div id="dd-entry" class="grid"></div></section>
+  <section><h2>Las caídas, una por una</h2><div id="dd-episodes" class="table-wrap"></div></section>
+</main>
+<script src="js/nav.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/caidas.js"></script>
+</body>
+</html>
