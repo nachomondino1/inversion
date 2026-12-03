@@ -7,3 +7,4 @@
 - **Correlación sobre retornos mensuales de 3 años**, no diarios: evita ruido de husos horarios entre mercados.
 - **Fases P1, P4, P5 vacías** por ahora (README mínimo).
 - **Una sola rama permanente (`master`)** + ramas temporales por cambio: se prueba en local, PR a `master`, y se borra la temporal al mergear. Sin `staging`/`prod` hasta que el proyecto lo necesite.
+- **Diseño según `utils/playbooks/DESIGN_PLAYBOOK_unificado.md`:** tokens en `site/css/components/base.css`, un CSS por componente (`nav`, `cards`, `tables`), claro por defecto y oscuro automático sin toggle. Acento azul `#3d5a80` (aclarado en oscuro); verde/rojo solo para subas y bajas. Heatmap con `--heat-pos/--heat-neg` y texto del tema (el blanco no se leía en claro). Retornos sin decimales salvo 1d y 1m. Carga con skeleton, vacío "Sin datos", error en `--bad`. Cards con `overflow-x:auto` para que las tablas anchas scrolleen dentro y no desborden la página en mobile.
