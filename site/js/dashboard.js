@@ -109,7 +109,7 @@ function wireMine() {
   refresh();
 }
 
-fetch("data/indicators.json").then(r => r.json()).then(d => {
+fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   show("updated", "Actualizado: " + d.generated);
   show("assets", assets(d.assets));
   for (const g of ["clases", "commodities", "rv"]) show("ratios-" + g, ratios(d.ratios.filter(r => r.group === g)));
@@ -124,7 +124,7 @@ fetch("data/indicators.json").then(r => r.json()).then(d => {
   IDS.forEach(id => $(id)?.querySelector(".skeleton") && show(id, ""));
 }).catch(fail);
 
-fetch("data/corr_countries.json").then(r => r.ok ? r.json() : null).then(c => {
+fetch("data/corr_countries.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(c => {
   if (!$("corr-countries")) return;
   if (!c) return show("corr-countries", "");
   $("corr-countries-note").textContent = `Pearson sobre retornos mensuales, ${c.months} meses (${c.from} a ${c.to}). Con tan pocos meses, tomalo como orientativo.`;

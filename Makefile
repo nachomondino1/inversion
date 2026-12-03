@@ -22,4 +22,4 @@ test:
 	$(PY) -m unittest discover -s tests -t .
 
 serve:
-	$(PY) -m http.server 8123 --directory site
+	$(PY) P6_deployment/serve.py
