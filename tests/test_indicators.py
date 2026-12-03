@@ -1,11 +1,12 @@
+import json
+import os
 import unittest
+from unittest import mock
 
 import pandas as pd
 
 from P3_data_preparation.construct_indicators import asset_stats, pctile, period_return, ratio_stats
-from P6_deployment.check_alerts import describe, evaluate
-
-
+from P6_deployment.check_alerts import describe, evaluate, send_ntfy
 class Indicators(unittest.TestCase):
     def test_pctile_max_is_100(self):
         self.assertEqual(pctile(pd.Series([1, 2, 3])), 100.0)
@@ -97,4 +98,19 @@ class AlertasPorRetorno(unittest.TestCase):
     def test_no_dispara_si_no_se_cumple(self):
         rule = {"id": "dd", "kind": "return", "key": "SP500", "period": "drawdown", "op": "<=", "value": -0.10, "message": "x"}
         self.assertEqual(evaluate([rule], self.ind), [])
+
+
+class Ntfy(unittest.TestCase):
+    def test_sin_topic_no_envia(self):
+        with mock.patch.dict(os.environ, {}, clear=True), mock.patch("urllib.request.urlopen") as u:
+            self.assertFalse(send_ntfy("t", "b"))
+            u.assert_not_called()
+
+    def test_envia_json_utf8_al_topic(self):
+        with mock.patch.dict(os.environ, {"NTFY_TOPIC": "inversion-abc"}, clear=True), mock.patch("urllib.request.urlopen") as u:
+            self.assertTrue(send_ntfy("Inversión: 1 alerta", "cayó"))
+            req = u.call_args[0][0]
+            self.assertEqual(req.full_url, "https://ntfy.sh")
+            self.assertEqual(json.loads(req.data)["topic"], "inversion-abc")
+            self.assertEqual(json.loads(req.data)["title"], "Inversión: 1 alerta")
 
