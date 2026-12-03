@@ -175,6 +175,7 @@ function wireMine() {
     document.querySelectorAll("input.mine").forEach(i => {
       const d = i.parentElement.nextElementSibling;
       const dv = i.value - i.dataset.ref; d.textContent = i.value === "" ? "" : (dv > 0 ? "+" : "") + dv.toFixed(1) + " pp";
+      d.className = "diff" + (i.value === "" || Math.abs(dv) < 0.05 ? "" : dv > 0 ? " up" : " down");  // verde = más que el mercado, rojo = menos
     });
     document.querySelectorAll(".tot").forEach(t => {
       const sum = [...document.querySelectorAll("input.mine")].filter(i => i.dataset.k.startsWith(t.dataset.block + "|")).reduce((a, i) => a + (parseFloat(i.value) || 0), 0);
