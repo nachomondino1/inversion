@@ -54,3 +54,18 @@ class Diversification(unittest.TestCase):
         text = ',1.50%,62.40%,97.2%\nDate,Australia,USA,Promedio\n'
         s = parse_weights(text)
         self.assertEqual(s.to_dict(), {"Australia": 1.5, "USA": 62.4})
+
+
+class CountryCorrelation(unittest.TestCase):
+    def test_read_returns_and_matrix(self):
+        import tempfile
+        from pathlib import Path
+        from P3_data_preparation.construct_correlation_matrix import build_matrix
+        rows = lambda ch: 'Date,Change %\n"01/01/2024","{}"\n"02/01/2024","{}"\n"03/01/2024","{}"\n'.format(*ch)
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "A.csv").write_text(rows(("1.0%", "2.0%", "3.0%")))
+            (Path(d) / "B.csv").write_text(rows(("2.0%", "4.0%", "6.0%")))
+            (Path(d) / "C.csv").write_text(rows(("3.0%", "2.0%", "1.0%")))
+            m = build_matrix(Path(d))
+        self.assertAlmostEqual(m.loc["A", "B"], 1.0)
+        self.assertAlmostEqual(m.loc["A", "C"], -1.0)

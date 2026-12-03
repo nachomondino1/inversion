@@ -16,6 +16,9 @@ CAPE_CSV = P2_DATA / "cape_by_country.csv"   # export de la pestaña Data del Sh
 COUNTRY_WEIGHTS_CSV = P2_DATA / "country_weights.csv"  # peso de cada país en el mercado (fila 1 del Sheet)
 SECTOR_WEIGHTS_CSV = P2_DATA / "sector_weights.csv"    # pesos sectoriales de VT (Yahoo)
 REFERENCE_YAML = ROOT / "common" / "reference.yaml"    # referencias cargadas a mano (tamaño)
+PRICE_COUNTRIES_DIR = P2_DATA / "price_countries"       # CSV mensuales exportados a mano de Investing (versionados)
+CORR_XLSX = P3_DATA / "corr_matrix.xlsx"               # matriz de correlación entre países (versionada)
+CORR_COUNTRIES_JSON = P3_DATA / "corr_countries.json"  # la misma matriz para la página
 INDICATORS_JSON = P3_DATA / "indicators.json"
 
 CAPE_SHEET_ID = "1NugBR4SzWKnUJThRaT7ivS48YJxmaFV6HJMUQ9AIhrE"

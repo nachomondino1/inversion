@@ -2,9 +2,13 @@ venv/
 *.pyc
 .DS_Store
 .env
-data/P2_data_understanding/
-data/P3_data_preparation/
+data/P2_data_understanding/*
+!data/P2_data_understanding/price_countries/
+data/P3_data_preparation/*
+!data/P3_data_preparation/corr_matrix.xlsx
+!data/P3_data_preparation/corr_countries.json
 data/P6_deployment/
 site/data/indicators.json
 
 old/
+site/data/corr_countries.json
