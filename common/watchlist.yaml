@@ -32,3 +32,4 @@ ratios:
      link: "https://www.macrotrends.net/1437/sp500-to-gold-ratio-chart", link_label: Macrotrends}
   - {key: US_EXUS, group: rv, num: VTI, den: VXUS, name: US / Ex-US, num_label: US, den_label: Ex-US}
   - {key: SP500_TLT, group: clases, num: SP500, den: TLT, name: Acciones / Bonos largos, num_label: Acciones, den_label: Bonos largos}
+  - {key: SP500_SGOV, group: clases, num: SP500, den: SGOV, name: S&P 500 / Letras (SGOV), num_label: S&P 500, den_label: Letras de corto plazo}
