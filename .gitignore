@@ -10,6 +10,7 @@ data/P3_data_preparation/*
 data/P6_deployment/
 site/data/indicators.json
 site/data/drawdowns.json
+site/data/investors.json
 
 old/
 site/data/corr_countries.json

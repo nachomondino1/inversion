@@ -10,6 +10,8 @@ from common import config
 def main():
     (config.SITE_DIR / "data").mkdir(parents=True, exist_ok=True)
     shutil.copy(config.INDICATORS_JSON, config.SITE_DIR / "data" / "indicators.json")
+    if config.INVESTORS_JSON.exists():
+        shutil.copy(config.INVESTORS_JSON, config.SITE_DIR / "data" / "investors.json")
     if config.DRAWDOWNS_JSON.exists():
         shutil.copy(config.DRAWDOWNS_JSON, config.SITE_DIR / "data" / "drawdowns.json")
     if config.CORR_COUNTRIES_JSON.exists():
