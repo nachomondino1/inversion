@@ -17,7 +17,7 @@ Un solo lugar con lo que uso para decidir el portafolio: precios, ratios (SP500/
 - `P2_data_understanding/collect_initial_data/`: `yfinance/` (precios), `sheet/` (CAPE por país), `selenium/` (scrapers de finviz e investing, se corren a mano).
 - `P3_data_preparation/construct_indicators.py`: retornos, ratios, percentiles, correlaciones.
 - `P6_deployment/`: `generate_site.py`, `check_alerts.py`.
-- `site/`: lo que se publica. `data/`: datos generados (no versionados).
+- `site/`: lo que se publica. Cuatro páginas (Mercado, Valuación, Correlaciones, Diversificación), una por pregunta; la navbar está en `js/nav.js`. `data/`: datos generados (no versionados).
 - `old/`: código viejo (valuación, estrategias Pine, correlación en Excel). Gitignoreada, solo local.
 
 ## Agregar cosas
