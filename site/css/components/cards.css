@@ -39,3 +39,5 @@ svg.spark .edge{stroke:var(--border-soft);vector-effect:non-scaling-stroke}
 .calc-controls{display:grid;gap:12px;margin-bottom:12px}
 .calc-controls label{display:grid;gap:6px;font-size:.9rem}
 .calc-controls input[type=range]{width:100%;accent-color:var(--accent)}
+svg.spark .sigma{stroke:var(--muted-soft);stroke-width:1;stroke-dasharray:1 3;opacity:.7;vector-effect:non-scaling-stroke}
+svg.spark .sigma.s2{opacity:1;stroke-dasharray:2 2}

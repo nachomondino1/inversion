@@ -12,7 +12,7 @@ const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct
 const fmtNum = v => Math.abs(v) >= 100 ? Math.round(v).toLocaleString("en-US") : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
 const fmtDate = (d, long) => long ? `${MES[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : d.slice(0, 4);
 
-function spark(dates, values) {
+function spark(dates, values, band) {  // band = {mean, std} (opcional): línea en la media y finas en ±1 y ±2 desvíos
   const n = values.length, W = 400, H = 100, PAD = 5;
   const min = Math.min(...values), max = Math.max(...values), span = max - min || 1;
   const sorted = [...values].sort((a, b) => a - b);
@@ -20,19 +20,22 @@ function spark(dates, values) {
   const iMin = values.indexOf(min), iMax = values.indexOf(max), last = values[n - 1];
   const x = i => (i / (n - 1)) * W, y = v => H - ((v - min) / span) * (H - 2 * PAD) - PAD;
   const pts = values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
-  const yMed = Math.min(Math.max(y(median), y(max) + 14), y(min) - 14); // la etiqueta de la mediana se corre si pisaría a máx/mín
+  const center = band ? band.mean : median;  // con bandas, la línea central es la media (el z-score se mide contra ella)
+  const yMed = Math.min(Math.max(y(center), y(max) + 14), y(min) - 14);
+  const sigmaLines = band ? [-2, -1, 1, 2].filter(k => band.mean + k * band.std > min && band.mean + k * band.std < max).map(k =>
+    `<line class="sigma s${Math.abs(k)}" x1="0" x2="${W}" y1="${y(band.mean + k * band.std)}" y2="${y(band.mean + k * band.std)}"/>`).join("") : ""; // la etiqueta de la mediana se corre si pisaría a máx/mín
   const yTick = (v, top, cls = "") => `<span class="${cls}" style="top:${top}%">${fmtNum(v)}</span>`;
   const dot = (i, v, cls) => `<i class="dot ${cls}" style="left:${(x(i) / W * 100).toFixed(2)}%;top:${y(v).toFixed(2)}%"></i>`;
   const long = new Date(dates[n - 1]) - new Date(dates[0]) < 3 * 365 * 864e5;
   const xTicks = [0, 1, 2, 3].map(k => dates[Math.round(k * (n - 1) / 3)]).map((d, k) => `<span>${fmtDate(d, long || k === 3)}</span>`).join("");
-  return `<div class="chart"><div class="chart-y">${yTick(max, y(max))}${yTick(median, yMed, "med")}${yTick(min, y(min))}</div>
+  return `<div class="chart"><div class="chart-y">${yTick(max, y(max))}${yTick(center, yMed, "med")}${yTick(min, y(min))}</div>
     <div class="chart-plot"><svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img"
       aria-label="Evolución de ${dates[0]} a ${dates[n - 1]}: mínimo ${fmtNum(min)}, máximo ${fmtNum(max)}, mediana ${fmtNum(median)}, último ${fmtNum(last)}">
       <line class="edge" x1="0" x2="${W}" y1="${y(max)}" y2="${y(max)}"/><line class="edge" x1="0" x2="${W}" y1="${y(min)}" y2="${y(min)}"/>
-      <line class="mean" x1="0" x2="${W}" y1="${y(median)}" y2="${y(median)}"/><polyline class="line" points="${pts}"/></svg>
+      <line class="mean" x1="0" x2="${W}" y1="${y(center)}" y2="${y(center)}"/>${sigmaLines}<polyline class="line" points="${pts}"/></svg>
       ${dot(iMax, max, "ext")}${dot(iMin, min, "ext")}${dot(n - 1, last, "last")}</div>
     <div class="chart-x">${xTicks}</div></div>
-    <p class="chart-note">Máx ${fmtNum(max)} (${fmtDate(dates[iMax], true)}) · Mín ${fmtNum(min)} (${fmtDate(dates[iMin], true)}) · Mediana ${fmtNum(median)} · Último ${fmtNum(last)}</p>`;
+    <p class="chart-note">Máx ${fmtNum(max)} (${fmtDate(dates[iMax], true)}) · Mín ${fmtNum(min)} (${fmtDate(dates[iMin], true)}) · ${band ? "Media" : "Mediana"} ${fmtNum(center)} · Último ${fmtNum(last)}${band ? `<br>Líneas finas: ±1 y ±2 desvíos estándar (las que usa el veredicto)` : ""}</p>`;
 }
 
 // CAGR: retorno total de un período de `years` años -> retorno anualizado.
@@ -111,7 +114,7 @@ function ratios(list) {
     <div><span class="big">${r.last.toLocaleString("en-US", {maximumFractionDigits: 2})}</span>
     <span class="muted"> percentil ${r.pctile} · z ${r.zscore} · desde ${r.since.slice(0, 4)}</span></div>
     <div class="bar"><i style="width:${r.pctile}%"></i></div>
-    ${spark(r.series.dates, r.series.values)}
+    ${spark(r.series.dates, r.series.values, {mean: r.mean, std: r.std})}
     ${r.link ? `<p class="muted"><a href="${r.link}" target="_blank" rel="noopener">Segunda opinión: ${r.link_label || "ver fuente"} ↗</a></p>` : ""}</div>`).join("");
 }
 
