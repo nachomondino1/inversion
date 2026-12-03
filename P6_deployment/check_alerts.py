@@ -13,7 +13,9 @@ import smtplib
 import sys
 import urllib.parse
 import urllib.request
+from datetime import datetime
 from email.message import EmailMessage
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -98,7 +100,7 @@ def send(fired: list, subject: str = None):
 
 def main():
     if "--test" in sys.argv:
-        send([{"id": "prueba", "message": "Mensaje de prueba: las alertas llegan bien.", "key": "-", "kind": "ratio", "op": ">=", "value": 0, "current": 0}], "Inversión: prueba")
+        send([{"id": "prueba", "message": "Mensaje de prueba: las alertas llegan bien. Enviado a las " + datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).strftime("%H:%M:%S") + " (hora Argentina).", "key": "-", "kind": "ratio", "op": ">=", "value": 0, "current": 0}], "Inversión: prueba")
         return
     ind = json.loads(config.INDICATORS_JSON.read_text())
     rules = yaml.safe_load(config.ALERTS.read_text())["rules"]
