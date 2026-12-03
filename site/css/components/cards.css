@@ -13,3 +13,4 @@ input.mine:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px va
 .verdict{margin:0 0 4px;font-size:.85rem;font-weight:700}
 .verdict.accent{color:var(--accent)}
 .verdict.muted{color:var(--muted);font-weight:500}
+.card a{color:var(--accent)}

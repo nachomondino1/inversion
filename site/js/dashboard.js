@@ -35,7 +35,8 @@ function ratios(list) {
     <div><span class="big">${r.last.toLocaleString("en-US", {maximumFractionDigits: 2})}</span>
     <span class="muted"> percentil ${r.pctile} · z ${r.zscore} · desde ${r.since.slice(0, 4)}</span></div>
     <div class="bar"><i style="width:${r.pctile}%"></i></div>
-    ${spark(r.series.dates, r.series.values, {mean: r.mean})}</div>`).join("");
+    ${spark(r.series.dates, r.series.values, {mean: r.mean})}
+    ${r.link ? `<p class="muted"><a href="${r.link}" target="_blank" rel="noopener">Segunda opinión: ${r.link_label || "ver fuente"} ↗</a></p>` : ""}</div>`).join("");
 }
 
 function cape(c) {
