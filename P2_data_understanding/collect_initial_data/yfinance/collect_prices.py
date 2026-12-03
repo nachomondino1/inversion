@@ -1,4 +1,7 @@
-"""Baja el histórico completo de la watchlist desde Yahoo Finance -> data/P2/prices.csv.
+"""Baja el histórico completo de la watchlist desde Yahoo Finance y guarda DOS series por activo:
+- data/P2/prices.csv             -> retorno total (Adj Close: dividendos/intereses reinvertidos)
+- data/P2/prices_price_only.csv  -> solo precio (Close)
+Para índices de solo precio, `tr_ticker` en la watchlist apunta al índice de retorno total (ej. ^GSPC -> ^SP500TR).
 
 Uso: python P2_data_understanding/collect_initial_data/yfinance/collect_prices.py
 """
@@ -13,44 +16,62 @@ import yfinance as yf
 
 from common import config
 
+FIELDS = ("Close", "Adj Close")
+
 
 def load_watchlist():
     return yaml.safe_load(config.WATCHLIST.read_text())["assets"]
 
 
 def download(tickers, threads=True):
-    return yf.download(tickers, period="max", auto_adjust=True, progress=False, threads=threads)["Close"]
+    raw = yf.download(tickers, period="max", auto_adjust=False, progress=False, threads=threads)
+    return {f: raw[f] if f in raw else pd.DataFrame() for f in FIELDS}
 
 
-def collect(assets, retries=3):
-    tickers = [a["ticker"] for a in assets]
-    raw = download(tickers)
+def fetch(tickers, retries=3):
+    fields = download(tickers)
     # Yahoo a veces falla un ticker suelto (ej. "database is locked" del caché con threads) y deja la
     # columna vacía: se reintenta de a uno y sin threads antes de darlo por perdido.
     for attempt in range(retries):
-        empty = [t for t in tickers if t not in raw or raw[t].dropna().empty]
+        empty = [t for t in tickers if t not in fields["Adj Close"] or fields["Adj Close"][t].dropna().empty]
         if not empty:
             break
         time.sleep(2 * (attempt + 1))
         for t in empty:
             retry = download([t], threads=False)
-            if isinstance(retry, pd.Series):
-                retry = retry.to_frame(t)
-            raw[t] = retry[t] if t in retry else float("nan")
-    raw = raw.dropna(axis=1, how="all")
-    by_ticker = {a["ticker"]: a["key"] for a in assets}
-    df = raw.rename(columns=by_ticker)
+            for f in FIELDS:
+                r = retry[f]
+                if isinstance(r, pd.Series):
+                    r = r.to_frame(t)
+                fields[f][t] = r[t] if t in r else float("nan")
+    return fields
+
+
+def tidy(df):
     df.index = pd.to_datetime(df.index).tz_localize(None)
-    df = df.sort_index().dropna(how="all")
-    return df[[a["key"] for a in assets if a["key"] in df.columns]]
+    return df.sort_index().dropna(how="all")
+
+
+def collect(assets):
+    """-> (retorno_total, solo_precio), columnas = key de la watchlist."""
+    tickers = sorted({t for a in assets for t in (a["ticker"], a.get("tr_ticker")) if t})
+    fields = fetch(tickers)
+    price = pd.DataFrame({a["key"]: fields["Close"][a["ticker"]] for a in assets if a["ticker"] in fields["Close"]})
+    total = pd.DataFrame({a["key"]: fields["Adj Close"][a.get("tr_ticker") or a["ticker"]]
+                          for a in assets if (a.get("tr_ticker") or a["ticker"]) in fields["Adj Close"]})
+    price, total = tidy(price).dropna(axis=1, how="all"), tidy(total).dropna(axis=1, how="all")
+    keys = [a["key"] for a in assets]
+    return total[[k for k in keys if k in total.columns]], price[[k for k in keys if k in price.columns]]
 
 
 def main():
-    df = collect(load_watchlist())
+    assets = load_watchlist()
+    total, price = collect(assets)
     config.P2_DATA.mkdir(parents=True, exist_ok=True)
-    df.to_csv(config.PRICES_CSV, index_label="date")
-    missing = [a["key"] for a in load_watchlist() if a["key"] not in df.columns]
-    print(f"OK {df.shape[1]} activos, {len(df)} filas, último dato {df.index[-1].date()}")
+    total.to_csv(config.PRICES_CSV, index_label="date")
+    price.to_csv(config.PRICE_ONLY_CSV, index_label="date")
+    missing = [a["key"] for a in assets if a["key"] not in total.columns or a["key"] not in price.columns]
+    print(f"OK {total.shape[1]} activos, {len(total)} filas, último dato {total.index[-1].date()} (retorno total + solo precio)")
     if missing:
         print("WARNING sin datos:", missing)
 

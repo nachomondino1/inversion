@@ -41,7 +41,10 @@ def series_payload(s: pd.Series, nd=4) -> dict:
     return {"dates": [d.strftime("%Y-%m-%d") for d in s.index], "values": [round(float(v), nd) for v in s.values]}
 
 
-def asset_stats(prices: pd.DataFrame, assets: list) -> list:
+def asset_stats(prices: pd.DataFrame, assets: list, price_only: pd.DataFrame = None) -> list:
+    """prices = retorno total (con dividendos); price_only = solo precio. Retornos sobre el total; `last` es el
+    precio de cotización; `y5_price` el retorno de 5 años solo por precio (la diferencia es lo que aportan dividendos/intereses)."""
+    price_only = prices if price_only is None else price_only
     out = []
     for a in assets:
         if a["key"] not in prices:
@@ -49,8 +52,10 @@ def asset_stats(prices: pd.DataFrame, assets: list) -> list:
         s = prices[a["key"]].dropna()
         if s.empty:  # descarga fallida: se omite el activo en vez de romper todo el deploy
             continue
+        p = price_only[a["key"]].dropna() if a["key"] in price_only else s
         out.append({
-            **a, "last": round(float(s.iloc[-1]), 4), "last_date": s.index[-1].strftime("%Y-%m-%d"),
+            **a, "last": round(float(p.iloc[-1]), 4), "last_date": s.index[-1].strftime("%Y-%m-%d"),
+            "y5_price": period_return(p, 365 * 5), "y1_price": period_return(p, 365),
             "d1": period_return(s, 1), "m1": period_return(s, 30), "y1": period_return(s, 365),
             "y5": period_return(s, 365 * 5), "ytd": ytd_return(s),
             "drawdown": float(s.iloc[-1] / s.cummax().iloc[-1] - 1),
@@ -128,8 +133,9 @@ def diversification() -> dict:
 def build() -> dict:
     wl = yaml.safe_load(config.WATCHLIST.read_text())
     prices = pd.read_csv(config.PRICES_CSV, index_col="date", parse_dates=True)
+    price_only = pd.read_csv(config.PRICE_ONLY_CSV, index_col="date", parse_dates=True) if config.PRICE_ONLY_CSV.exists() else prices
     out = {"generated": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"),
-           "assets": asset_stats(prices, wl["assets"]), "ratios": ratio_stats(prices, wl["ratios"]),
+           "assets": asset_stats(prices, wl["assets"], price_only), "ratios": ratio_stats(prices, wl["ratios"]),
            "correlations": correlations(prices), "diversification": diversification()}
     if config.CAPE_CSV.exists():
         out["cape"] = cape_stats(pd.read_csv(config.CAPE_CSV, index_col="date", parse_dates=True))

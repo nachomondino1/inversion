@@ -19,3 +19,5 @@ th[aria-sort="ascending"] button::after{content:"▲";font-size:.6rem}
 th[aria-sort="descending"] button::after{content:"▼";font-size:.6rem}
 th[aria-sort="ascending"],th[aria-sort="descending"]{color:var(--accent)}
 tr[hidden]{display:none}
+sup.star{color:var(--accent);font-weight:700;margin-left:1px}
+.note{margin:8px 12px 12px}

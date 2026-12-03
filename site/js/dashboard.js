@@ -37,17 +37,21 @@ function spark(dates, values) {
 
 // CAGR: retorno total de un período de `years` años -> retorno anualizado.
 const cagr = (total, years) => total == null ? null : (1 + total) ** (1 / years) - 1;
+// Asterisco: no tenemos el dato de dividendos/intereses de este activo (income: missing en la watchlist).
+const star = a => a.income === "missing" ? "<sup class=\"star\">*</sup>" : "";
 const td = (v, html) => `<td data-v="${v ?? ""}">${html}</td>`;  // data-v = valor crudo para ordenar
 
 function assets(list) {
   const groups = [...new Set(list.map(a => a.group))];
-  let h = "<table class=\"sortable\"><thead><tr><th>Activo</th><th>Último</th><th>1d</th><th>1m</th><th>YTD</th><th>1a</th><th>5a</th><th title=\"Retorno anualizado (CAGR) de los últimos 5 años\">CAGR 5a</th><th>Vs. máx</th></tr></thead><tbody>";
+  let h = "<table class=\"sortable\"><thead><tr><th>Activo</th><th>Último</th><th>1d</th><th>1m</th><th>YTD</th><th>1a</th><th>5a</th><th title=\"Retorno anualizado de 5 años solo por precio (valuación)\">CAGR 5a precio</th><th title=\"Retorno anualizado de 5 años con dividendos o intereses reinvertidos\">CAGR 5a total</th><th>Vs. máx</th></tr></thead><tbody>";
   for (const g of groups) {
-    h += `<tr class="group-row"><td colspan="9" class="group">${g}</td></tr>`;
+    h += `<tr class="group-row"><td colspan="10" class="group">${g}</td></tr>`;
     for (const a of list.filter(a => a.group === g))
-      h += `<tr>${td(a.name, `${a.name} <span class="muted">${a.key}</span>`)}${td(a.last, a.last.toLocaleString("en-US", {maximumFractionDigits: 2}))}${td(a.d1, pct(a.d1, 1))}${td(a.m1, pct(a.m1, 1))}${td(a.ytd, pct(a.ytd))}${td(a.y1, pct(a.y1))}${td(a.y5, pct(a.y5))}${td(cagr(a.y5, 5), pct(cagr(a.y5, 5), 1))}${td(a.drawdown, pct(a.drawdown))}</tr>`;
+      h += `<tr>${td(a.name, `${a.name}${star(a)} <span class="muted">${a.key}</span>`)}${td(a.last, a.last.toLocaleString("en-US", {maximumFractionDigits: 2}))}${td(a.d1, pct(a.d1, 1))}${td(a.m1, pct(a.m1, 1))}${td(a.ytd, pct(a.ytd))}${td(a.y1, pct(a.y1))}${td(a.y5, pct(a.y5))}${td(cagr(a.y5_price, 5), pct(cagr(a.y5_price, 5), 1))}${td(cagr(a.y5, 5), pct(cagr(a.y5, 5), 1) + star(a))}${td(a.drawdown, pct(a.drawdown))}</tr>`;
   }
-  return h + "</tbody></table>";
+  const missing = list.filter(a => a.income === "missing").map(a => a.name);
+  const note = missing.length ? `<p class="muted note">* Ojo: de ${missing.join(", ")} no tenemos el dato de dividendos, así que su retorno es solo por precio y subestima el total real.</p>` : "";
+  return h + "</tbody></table>" + note;
 }
 
 // Tablas ordenables: clic en el encabezado = 1° orden natural (texto A-Z, números mayor a menor), 2° al revés,
@@ -176,7 +180,7 @@ fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d =>
   if ($("corr-vs")) {
     const names = Object.fromEntries(d.assets.map(a => [a.key, a.name]));
     const draw = base => { show("corr-vs", corrVs(d.correlations, names, base)); $("corr-base").addEventListener("change", e => draw(e.target.value)); };
-    draw("SP500TR");
+    draw("SP500");
   }
   if (d.diversification && $("div")) { show("div", diversification(d.diversification)); wireMine(); }
   IDS.forEach(id => $(id)?.querySelector(".skeleton") && show(id, ""));

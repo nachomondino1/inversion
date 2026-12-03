@@ -11,7 +11,8 @@ SITE_DIR = ROOT / "site"
 WATCHLIST = ROOT / "common" / "watchlist.yaml"
 ALERTS = ROOT / "common" / "alerts.yaml"
 
-PRICES_CSV = P2_DATA / "prices.csv"          # Close ajustado, columnas = key de la watchlist
+PRICES_CSV = P2_DATA / "prices.csv"          # RETORNO TOTAL (Adj Close: con dividendos reinvertidos), columnas = key de la watchlist
+PRICE_ONLY_CSV = P2_DATA / "prices_price_only.csv"  # PRECIO sin dividendos (Close), mismas columnas
 CAPE_CSV = P2_DATA / "cape_by_country.csv"   # export de la pestaña Data del Sheet
 COUNTRY_WEIGHTS_CSV = P2_DATA / "country_weights.csv"  # peso de cada país en el mercado (fila 1 del Sheet)
 SECTOR_WEIGHTS_CSV = P2_DATA / "sector_weights.csv"    # pesos sectoriales de VT (Yahoo)

@@ -24,6 +24,14 @@ class Indicators(unittest.TestCase):
         self.assertEqual([a["key"] for a in asset_stats(prices, assets)], ["A"])
         self.assertEqual(ratio_stats(prices, [{"key": "AB", "num": "A", "den": "B", "name": "A/B"}]), [])
 
+    def test_precio_y_retorno_total(self):
+        idx = pd.date_range("2020-01-01", periods=2200)  # ~6 años
+        total = pd.DataFrame({"A": [100.0 * 1.001 ** i for i in range(2200)]}, index=idx)
+        precio = pd.DataFrame({"A": [100.0 * 1.0005 ** i for i in range(2200)]}, index=idx)
+        a = asset_stats(total, [{"key": "A", "name": "A"}], precio)[0]
+        self.assertGreater(a["y5"], a["y5_price"])                    # los dividendos suman
+        self.assertAlmostEqual(a["last"], precio["A"].iloc[-1], 2)    # last = precio de cotización
+
     def test_ratio(self):
         idx = pd.date_range("2024-01-01", periods=10)
         prices = pd.DataFrame({"A": range(1, 11), "B": [1] * 10}, index=idx)
