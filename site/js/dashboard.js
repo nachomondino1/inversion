@@ -88,9 +88,11 @@ function makeSortable(root) {
   });
 }
 
+// Veredicto por desvíos estándar respecto de la media histórica (mismo criterio que las alertas): ±1 se aleja, ±2 extremo.
 function verdict(r) {
   if (!r.den_label) return "";
-  const [cls, txt] = r.pctile >= 80 ? ["accent", `Favorece ${r.den_label}`] : r.pctile <= 20 ? ["accent", `Favorece ${r.num_label}`] : ["muted", "Sin señal clara"];
+  const z = r.zscore, side = z > 0 ? r.den_label : r.num_label, a = Math.abs(z);
+  const [cls, txt] = a >= 2 ? ["accent", `Extremo: favorece ${side}`] : a >= 1 ? ["accent", `Se aleja de la media: tiende a favorecer ${side}`] : ["muted", "Cerca de la media: sin señal clara"];
   return `<p class="verdict ${cls}">${txt}</p>`;
 }
 
