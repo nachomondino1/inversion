@@ -41,7 +41,7 @@ const td = (v, html) => `<td data-v="${v ?? ""}">${html}</td>`;  // data-v = val
 
 function assets(list) {
   const groups = [...new Set(list.map(a => a.group))];
-  let h = "<table class=\"sortable\"><thead><tr><th>Activo</th><th>Último</th><th>1d</th><th>1m</th><th>YTD</th><th>1a</th><th>5a</th><th title=\"Retorno anualizado (CAGR) de los últimos 5 años\">5a / año</th><th>Vs. máx</th></tr></thead><tbody>";
+  let h = "<table class=\"sortable\"><thead><tr><th>Activo</th><th>Último</th><th>1d</th><th>1m</th><th>YTD</th><th>1a</th><th>5a</th><th title=\"Retorno anualizado (CAGR) de los últimos 5 años\">CAGR 5a</th><th>Vs. máx</th></tr></thead><tbody>";
   for (const g of groups) {
     h += `<tr class="group-row"><td colspan="9" class="group">${g}</td></tr>`;
     for (const a of list.filter(a => a.group === g))
