@@ -1,7 +1,4 @@
-// Página Caídas: todo sale de data/drawdowns.json (P3_data_preparation/construct_drawdowns.py). Usa spark(), pct(), td() y makeSortable() de dashboard.js.
-const dur = days => days == null ? "–" : days < 60 ? `${days} días` : days < 730 ? `${Math.round(days / 30.44)} meses` : `${(days / 365.25).toFixed(1).replace(".", ",")} años`;
-const fdate = d => d ? `${MES[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : "–";
-const pc = (v, d = 0) => v == null ? "–" : `${(v * 100).toFixed(d)}%`;
+// Página Caídas: todo sale de data/drawdowns.json (P3_data_preparation/construct_drawdowns.py). Usa spark(), pct(), td(), dur(), fdate() y makeSortable() de dashboard.js.
 
 function ddNow(d) {
   const c = d.current, inDd = c.drawdown < -0.001;

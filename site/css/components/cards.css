@@ -35,3 +35,7 @@ svg.spark .edge{stroke:var(--border-soft);vector-effect:non-scaling-stroke}
 .dot.last{width:9px;height:9px;background:var(--accent)}
 .chart-x{grid-column:2;display:flex;justify-content:space-between;margin-top:4px;font-size:.7rem;color:var(--muted-soft)}
 .chart-note{margin:6px 0 0;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+/* Calculadora de tolerancia a caídas (calculadora.js) */
+.calc-controls{display:grid;gap:12px;margin-bottom:12px}
+.calc-controls label{display:grid;gap:6px;font-size:.9rem}
+.calc-controls input[type=range]{width:100%;accent-color:var(--accent)}

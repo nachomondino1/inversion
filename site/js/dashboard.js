@@ -149,6 +149,11 @@ function corr(c) {
 const MINE_KEY = "mi-portafolio";
 const loadMine = () => JSON.parse(localStorage.getItem(MINE_KEY) || "{}");
 
+// Formatos compartidos (páginas Caídas y Asset allocation)
+const dur = days => days == null ? "–" : days < 60 ? `${days} días` : days < 730 ? `${Math.round(days / 30.44)} meses` : `${(days / 365.25).toFixed(1).replace(".", ",")} años`;
+const fdate = d => d ? `${MES[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : "–";
+const pc = (v, d = 0) => v == null ? "–" : `${(v * 100).toFixed(d)}%`;
+
 function diversification(dv) {
   const blocks = [["country", "País"], ["sector", "Sector"], ["size", "Tamaño"]].filter(([k]) => dv[k]);
   return blocks.map(([k, title]) => {
