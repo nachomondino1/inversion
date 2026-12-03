@@ -19,13 +19,18 @@ function ddBuckets(b) {
 }
 
 function ddEntry(e) {
-  const hs = ["1", "3", "5"];
-  const cell = s => s.median == null ? "–" : `${pct(s.median, 0)} <span class="muted">${(s.pos * 100).toFixed(0)}% ✓</span>`;
-  return e.rows.map(r => `<div class="card"><h3>Entrando a ${(r.threshold * 100).toFixed(0)}% del máximo</h3>
-    <p class="muted">Pasó en <b>${r.n}</b> caídas. Llegó a ese nivel ${dur(r.days_peak_to_entry)} después del máximo; desde ahí cayó ${pct(r.extra_drop, 0)} más (mediana) hasta el piso, ${dur(r.days_to_trough)} después.</p>
-    <table><thead><tr><th>Retorno a</th><th>Comprando ahí</th><th>En el máximo</th><th>Cualquier día</th></tr></thead><tbody>
-    ${hs.map(h => `<tr><td>${h} ${h === "1" ? "año" : "años"} <span class="muted">n=${r.entry[h].n}</span></td><td>${cell(r.entry[h])}</td><td>${cell(r.at_peak[h])}</td><td>${cell(e.all_days[h])}</td></tr>`).join("")}
-    </tbody></table></div>`).join("") + `<p class="muted note">Mediana del retorno acumulado de precio; ✓ = % de casos en positivo. "En el máximo" = comprar en el pico de esas mismas caídas.</p>`;
+  const ex = e.rows.find(r => r.threshold === -0.2) || e.rows[0];
+  const lvl = r => Math.abs(r.threshold * 100);
+  const g3 = ex.entry["3"], any3 = e.all_days["3"];
+  const story = `<div class="card"><h3>En una frase</h3><p>Cuando el S&amp;P 500 ya estaba <b>${lvl(ex)}% abajo</b> de su máximo, comprar rindió en la mediana <b>${pct(g3.median, 0)}</b> a 3 años
+    (ganaste en ${(g3.pos * 100).toFixed(0)}% de los ${g3.n} casos). Comprar un día cualquiera rindió <b>${pct(any3.median, 0)}</b>.
+    Pero ojo: después de llegar a −${lvl(ex)}% todavía cayó otro ${Math.abs(ex.extra_drop * 100).toFixed(0)}% hasta el piso, así que nunca vas a comprar justo en el fondo.</p></div>`;
+  const gain = s => s.median == null ? "–" : pct(s.median, 0);
+  let h = `<div class="table-wrap"><table><thead><tr><th>Comprás cuando ya cayó…</th><th>Veces que pasó</th><th>Todavía cayó más (mediana)</th><th>Ganancia a 1 año</th><th>a 3 años</th><th>a 5 años</th></tr></thead><tbody>`;
+  for (const r of e.rows)
+    h += `<tr><td>${lvl(r)}% desde el máximo</td><td>${r.n}</td><td>${pct(r.extra_drop, 0)}</td><td>${gain(r.entry["1"])}</td><td>${gain(r.entry["3"])}</td><td>${gain(r.entry["5"])}</td></tr>`;
+  h += `<tr><td><b>Un día cualquiera</b> <span class="muted">(referencia)</span></td><td>–</td><td>–</td><td>${gain(e.all_days["1"])}</td><td>${gain(e.all_days["3"])}</td><td>${gain(e.all_days["5"])}</td></tr>`;
+  return story + h + `</tbody></table></div><p class="muted note">Ganancia = mediana del retorno de precio, sin dividendos, desde el día en que la caída llegó a ese nivel. Cada fila cuenta cada caída una sola vez; con pocos casos, tomalo como orientativo.</p>`;
 }
 
 function ddEpisodes(list) {
