@@ -1,6 +1,8 @@
 # Reglas de alerta. Se evalúan en cada actualización; si una se cumple, llega un mail.
-# kind: price (precio), ratio (valor del ratio), ratio_pctile (percentil histórico 0-100)
+# kind: price (precio), ratio (valor del ratio), ratio_pctile (percentil histórico 0-100),
+#       return (retorno total de un período: agregar `period: d1|m1|m3|m6|ytd|y1|y5|drawdown`; value en fracción, -0.05 = -5%)
 # op: ">=" o "<="
+# Si una regla se sigue cumpliendo, avisa en cada corrida (lunes a viernes) hasta que deje de cumplirse.
 rules:
   - id: sp500-correccion
     kind: price
@@ -14,3 +16,17 @@ rules:
     op: ">="
     value: 90
     message: "SP500/Oro en percentil 90+: el oro está barato relativo, inclinar hacia oro."
+  - id: sp500-cae-3m
+    kind: return
+    key: SP500
+    period: m3
+    op: "<="
+    value: -0.05
+    message: "El S&P 500 cayó más de 5% en los últimos 3 meses."
+  - id: sp500-drawdown
+    kind: return
+    key: SP500
+    period: drawdown
+    op: "<="
+    value: -0.10
+    message: "El S&P 500 está más de 10% por debajo de su máximo."

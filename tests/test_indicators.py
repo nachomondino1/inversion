@@ -3,7 +3,7 @@ import unittest
 import pandas as pd
 
 from P3_data_preparation.construct_indicators import asset_stats, pctile, period_return, ratio_stats
-from P6_deployment.check_alerts import evaluate
+from P6_deployment.check_alerts import describe, evaluate
 
 
 class Indicators(unittest.TestCase):
@@ -84,3 +84,17 @@ class CountryCorrelation(unittest.TestCase):
             m = build_matrix(Path(d))
         self.assertAlmostEqual(m.loc["A", "B"], 1.0)
         self.assertAlmostEqual(m.loc["A", "C"], -1.0)
+
+class AlertasPorRetorno(unittest.TestCase):
+    ind = {"assets": [{"key": "SP500", "last": 6000, "m3": -0.06, "drawdown": -0.02}], "ratios": []}
+
+    def test_retorno_3_meses(self):
+        rule = {"id": "caida", "kind": "return", "key": "SP500", "period": "m3", "op": "<=", "value": -0.05, "message": "cayó"}
+        fired = evaluate([rule], self.ind)
+        self.assertEqual([f["id"] for f in fired], ["caida"])
+        self.assertIn("-6.0%", describe(fired[0]))
+
+    def test_no_dispara_si_no_se_cumple(self):
+        rule = {"id": "dd", "kind": "return", "key": "SP500", "period": "drawdown", "op": "<=", "value": -0.10, "message": "x"}
+        self.assertEqual(evaluate([rule], self.ind), [])
+

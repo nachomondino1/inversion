@@ -56,7 +56,7 @@ def asset_stats(prices: pd.DataFrame, assets: list, price_only: pd.DataFrame = N
         out.append({
             **a, "last": round(float(p.iloc[-1]), 4), "last_date": s.index[-1].strftime("%Y-%m-%d"),
             "y5_price": period_return(p, 365 * 5), "y1_price": period_return(p, 365),
-            "d1": period_return(s, 1), "m1": period_return(s, 30), "y1": period_return(s, 365),
+            "d1": period_return(s, 1), "m1": period_return(s, 30), "m3": period_return(s, 90), "m6": period_return(s, 180), "y1": period_return(s, 365),
             "y5": period_return(s, 365 * 5), "ytd": ytd_return(s),
             "drawdown": float(s.iloc[-1] / s.cummax().iloc[-1] - 1),
             "series": series_payload(weekly(s).tail(52 * 10), 2),

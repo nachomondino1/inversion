@@ -1,12 +1,16 @@
 """Evalúa common/alerts.yaml contra los indicadores. Manda mail solo si hay reglas disparadas.
 
-Mail por SMTP con variables de entorno (.env o secrets de GitHub): SMTP_HOST, SMTP_PORT,
-SMTP_USER, SMTP_PASSWORD, ALERT_TO. Sin ellas, imprime las alertas (dry-run).
+Canales (variables de entorno, o secrets de GitHub en el workflow); se usan los que estén configurados:
+- Telegram (el más fácil): TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID.
+- Mail por SMTP: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, ALERT_TO.
+Sin ninguno, imprime las alertas (dry-run). `python P6_deployment/check_alerts.py --test` manda un mensaje de prueba.
 """
 import json
 import os
 import smtplib
 import sys
+import urllib.parse
+import urllib.request
 from email.message import EmailMessage
 from pathlib import Path
 
@@ -22,6 +26,8 @@ def current_value(rule: dict, ind: dict):
     key = rule["key"]
     if rule["kind"] == "price":
         return next((a["last"] for a in ind["assets"] if a["key"] == key), None)
+    if rule["kind"] == "return":  # retorno total en un período: period = d1 | m1 | m3 | m6 | ytd | y1 | y5 | drawdown
+        return next((a.get(rule["period"]) for a in ind["assets"] if a["key"] == key), None)
     r = next((r for r in ind["ratios"] if r["key"] == key), None)
     if r is None:
         return None
@@ -37,24 +43,49 @@ def evaluate(rules: list, ind: dict) -> list:
     return fired
 
 
-def send(fired: list):
-    body = "\n\n".join(f"[{f['id']}] {f['message']}\n  {f['key']} {f['kind']} = {f['current']} ({f['op']} {f['value']})" for f in fired)
+def describe(f: dict) -> str:
+    pct = f["kind"] == "return"
+    cur, val = (f"{f['current'] * 100:.1f}%", f"{f['value'] * 100:.1f}%") if pct else (f["current"], f["value"])
+    what = f"{f['key']} {f['period']}" if pct else f"{f['key']} {f['kind']}"
+    return f"[{f['id']}] {f['message']}\n  {what} = {cur} ({f['op']} {val})"
+
+
+def send_telegram(text: str) -> bool:
+    token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    if not (token and chat):
+        return False
+    data = urllib.parse.urlencode({"chat_id": chat, "text": text}).encode()
+    urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data, timeout=30).read()
+    print("Telegram enviado")
+    return True
+
+
+def send_mail(subject: str, body: str) -> bool:
     host, to = os.environ.get("SMTP_HOST"), os.environ.get("ALERT_TO")
     if not (host and to):
-        print("DRY-RUN (sin SMTP configurado):\n" + body)
-        return
+        return False
     msg = EmailMessage()
-    msg["Subject"] = f"Inversión: {len(fired)} alerta(s)"
-    msg["From"] = os.environ.get("SMTP_USER", to)
-    msg["To"] = to
+    msg["Subject"], msg["From"], msg["To"] = subject, os.environ.get("SMTP_USER", to), to
     msg.set_content(body)
     with smtplib.SMTP_SSL(host, int(os.environ.get("SMTP_PORT", 465))) as s:
         s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASSWORD"])
         s.send_message(msg)
-    print(f"Mail enviado a {to} con {len(fired)} alerta(s)")
+    print(f"Mail enviado a {to}")
+    return True
+
+
+def send(fired: list, subject: str = None):
+    body = "\n\n".join(describe(f) for f in fired)
+    subject = subject or f"Inversión: {len(fired)} alerta(s)"
+    sent = [send_telegram(f"{subject}\n\n{body}"), send_mail(subject, body)]
+    if not any(sent):
+        print("DRY-RUN (sin Telegram ni SMTP configurado):\n" + body)
 
 
 def main():
+    if "--test" in sys.argv:
+        send([{"id": "prueba", "message": "Mensaje de prueba: las alertas llegan bien.", "key": "-", "kind": "ratio", "op": ">=", "value": 0, "current": 0}], "Inversión: prueba")
+        return
     ind = json.loads(config.INDICATORS_JSON.read_text())
     rules = yaml.safe_load(config.ALERTS.read_text())["rules"]
     fired = evaluate(rules, ind)
