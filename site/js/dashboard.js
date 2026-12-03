@@ -101,12 +101,11 @@ function verdict(r) {
 
 function trendingCard(r) {
   const pct = v => (v * 100).toFixed(1) + "%";
-  const state = r.last >= 0 ? `${r.num_label} en máximos relativos` : `${r.num_label} lleva ${r.years_below} años por debajo de su máximo frente a ${r.den_label}`;
-  return `<div class="card"><h3>${r.name} · drawdown relativo</h3><p class="verdict muted">${state}</p>
-    <div><span class="big">${pct(r.last)}</span>
-    <span class="muted"> peor caída ${pct(r.max_dd)} · racha más larga ${r.longest_below} años · desde ${r.since.slice(0, 4)}</span></div>
-    ${spark(r.series.dates, r.series.values)}
-    <p class="muted">Este ratio sube con el tiempo (prima de riesgo), así que no se lee por nivel ni percentil: lo que importa es cuánto y cuánto tiempo la bolsa pierde contra el efectivo.</p></div>`;
+  const state = r.last >= 0 ? `${r.num_label} en máximos relativos` : `${r.num_label} lleva ${r.years_below} años abajo de su máximo vs. ${r.den_label}`;
+  const chart = spark(r.series.dates, r.series.values.map(v => v * 100)).replace(/ ?<p class="chart-note">.*?<\/p>/s, "");  // eje en %, sin la nota de extremos
+  return `<div class="card"><h3>${r.name}</h3><p class="verdict muted">${state}</p>
+    <div><span class="big">${pct(r.last)}</span><span class="muted"> peor ${pct(r.max_dd)} · racha máx. ${r.longest_below} años</span></div>
+    ${chart}</div>`;
 }
 
 function ratios(list) {

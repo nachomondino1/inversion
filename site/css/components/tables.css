@@ -22,3 +22,9 @@ tr[hidden]{display:none}
 sup.star{color:var(--accent);font-weight:700;margin-left:1px}
 .note{margin:8px 12px 12px}
 td.diff{font-weight:600}
+/* Mobile: la primera columna (fija a la izquierda) no puede comerse el ancho: el nombre se parte en líneas y el ticker baja */
+@media (max-width:767px){
+  th,td{padding:8px 8px}
+  th:first-child,td:first-child{white-space:normal;min-width:84px;max-width:108px;font-size:.84rem;line-height:1.25;padding-left:10px}
+  td:first-child .muted{display:block;font-size:.7rem}
+}
