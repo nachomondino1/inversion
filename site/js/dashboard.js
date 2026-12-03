@@ -91,3 +91,9 @@ fetch("data/indicators.json").then(r => r.json()).then(d => {
   $("corr").innerHTML = corr(d.correlations);
   if (d.diversification) { $("div").innerHTML = diversification(d.diversification); wireMine(); }
 });
+
+fetch("data/corr_countries.json").then(r => r.ok ? r.json() : null).then(c => {
+  if (!c) return;
+  $("corr-countries-note").textContent = `Pearson sobre retornos mensuales, ${c.months} meses (${c.from} a ${c.to}). Con tan pocos meses, tomalo como orientativo.`;
+  $("corr-countries").innerHTML = corr(c);
+});
