@@ -7,6 +7,8 @@ import pandas as pd
 
 from P3_data_preparation.construct_indicators import asset_stats, pctile, period_return, ratio_stats
 from P6_deployment.check_alerts import describe, evaluate, send_ntfy
+
+
 class Indicators(unittest.TestCase):
     def test_pctile_max_is_100(self):
         self.assertEqual(pctile(pd.Series([1, 2, 3])), 100.0)
