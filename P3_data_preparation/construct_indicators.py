@@ -47,6 +47,8 @@ def asset_stats(prices: pd.DataFrame, assets: list) -> list:
         if a["key"] not in prices:
             continue
         s = prices[a["key"]].dropna()
+        if s.empty:  # descarga fallida: se omite el activo en vez de romper todo el deploy
+            continue
         out.append({
             **a, "last": round(float(s.iloc[-1]), 4), "last_date": s.index[-1].strftime("%Y-%m-%d"),
             "d1": period_return(s, 1), "m1": period_return(s, 30), "y1": period_return(s, 365),
@@ -63,6 +65,8 @@ def ratio_stats(prices: pd.DataFrame, ratios: list) -> list:
         if r["num"] not in prices or r["den"] not in prices:
             continue
         s = (prices[r["num"]] / prices[r["den"]]).dropna()
+        if s.empty:
+            continue
         mean, std = s.mean(), s.std()
         out.append({
             **r, "last": round(float(s.iloc[-1]), 4), "pctile": round(pctile(s), 1),
