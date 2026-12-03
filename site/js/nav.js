@@ -3,6 +3,7 @@
 const PAGES = [
   ["index.html", "Mercado", "precios"],
   ["valuacion.html", "Valuación", "¿qué está caro o barato?"],
+  ["ratios.html", "Ratios", "¿qué conviene frente a qué?"],
   ["correlaciones.html", "Correlaciones", "¿qué se mueve junto?"],
   ["diversificacion.html", "Diversificación", "¿cómo se reparte el mercado?"],
 ];

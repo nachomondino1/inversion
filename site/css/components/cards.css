@@ -10,3 +10,6 @@ svg.spark .mean{stroke:var(--muted-soft);stroke-dasharray:4;vector-effect:non-sc
 input.mine{width:64px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);padding:4px 8px;text-align:right;font:inherit;transition:border-color .15s ease,box-shadow .15s ease}
 input.mine:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .card{min-width:0;overflow-x:auto}
+.verdict{margin:0 0 4px;font-size:.85rem;font-weight:700}
+.verdict.accent{color:var(--accent)}
+.verdict.muted{color:var(--muted);font-weight:500}

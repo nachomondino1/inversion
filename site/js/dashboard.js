@@ -24,8 +24,14 @@ function assets(list) {
   return h + "</table>";
 }
 
+function verdict(r) {
+  if (!r.den_label) return "";
+  const [cls, txt] = r.pctile >= 80 ? ["accent", `Favorece ${r.den_label}`] : r.pctile <= 20 ? ["accent", `Favorece ${r.num_label}`] : ["muted", "Sin señal clara"];
+  return `<p class="verdict ${cls}">${txt}</p>`;
+}
+
 function ratios(list) {
-  return list.map(r => `<div class="card"><h3>${r.name}</h3>
+  return list.map(r => `<div class="card"><h3>${r.name}</h3>${verdict(r)}
     <div><span class="big">${r.last.toLocaleString("en-US", {maximumFractionDigits: 2})}</span>
     <span class="muted"> percentil ${r.pctile} · z ${r.zscore} · desde ${r.since.slice(0, 4)}</span></div>
     <div class="bar"><i style="width:${r.pctile}%"></i></div>
