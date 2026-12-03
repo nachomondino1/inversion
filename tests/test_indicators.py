@@ -2,7 +2,7 @@ import unittest
 
 import pandas as pd
 
-from P3_data_preparation.construct_indicators import pctile, period_return, ratio_stats
+from P3_data_preparation.construct_indicators import asset_stats, pctile, period_return, ratio_stats
 from P6_deployment.check_alerts import evaluate
 
 
@@ -16,6 +16,13 @@ class Indicators(unittest.TestCase):
     def test_period_return(self):
         s = pd.Series([100.0, 110.0], index=pd.to_datetime(["2024-01-01", "2024-01-11"]))
         self.assertAlmostEqual(period_return(s, 10), 0.10)
+
+    def test_activo_sin_datos_se_omite(self):
+        idx = pd.date_range("2024-01-01", periods=10)
+        prices = pd.DataFrame({"A": range(1, 11), "B": [float("nan")] * 10}, index=idx)
+        assets = [{"key": "A", "name": "A"}, {"key": "B", "name": "B"}]
+        self.assertEqual([a["key"] for a in asset_stats(prices, assets)], ["A"])
+        self.assertEqual(ratio_stats(prices, [{"key": "AB", "num": "A", "den": "B", "name": "A/B"}]), [])
 
     def test_ratio(self):
         idx = pd.date_range("2024-01-01", periods=10)
