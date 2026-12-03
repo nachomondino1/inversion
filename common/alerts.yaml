@@ -10,12 +10,19 @@ rules:
     op: "<="
     value: 6500
     message: "SP500 tocó 6500: vender renta fija (SHY) y comprar SP500."
-  - id: oro-barato-vs-sp500
+  # S&P 500 / Oro se aleja de su media (mismos umbrales 80/20 que el veredicto del sitio): avisa hacia qué lado inclinar.
+  - id: sp500-caro-vs-oro
     kind: ratio_pctile
     key: SP500_GOLD
     op: ">="
-    value: 90
-    message: "SP500/Oro en percentil 90+: el oro está barato relativo, inclinar hacia oro."
+    value: 80
+    message: "S&P 500 / Oro se alejó de su media: el S&P 500 está caro frente al oro (percentil 80+). Conviene inclinar hacia oro."
+  - id: oro-caro-vs-sp500
+    kind: ratio_pctile
+    key: SP500_GOLD
+    op: "<="
+    value: 20
+    message: "S&P 500 / Oro se alejó de su media: el oro está caro frente al S&P 500 (percentil 20-). Conviene inclinar hacia el S&P 500."
   - id: sp500-cae-3m
     kind: return
     key: SP500
