@@ -2,6 +2,8 @@ name: update-and-deploy
 on:
   schedule: [{cron: "0 22 * * 1-5"}]   # lunes a viernes, después del cierre de EEUU
   workflow_dispatch:
+    inputs:
+      test_alert: {description: "Mandar una notificación de prueba (para chequear el canal de alertas)", type: boolean, default: false}
   push: {branches: [master]}
 permissions: {contents: read, pages: write, id-token: write}
 jobs:
@@ -21,6 +23,17 @@ jobs:
           python P3_data_preparation/construct_correlation_matrix.py
           python P6_deployment/generate_site.py
       - run: python -m unittest discover -s tests -t .
+      - name: Notificación de prueba (solo si se pide al correr a mano)
+        if: ${{ inputs.test_alert }}
+        run: python P6_deployment/check_alerts.py --test
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
       - run: python P6_deployment/check_alerts.py
         env:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
