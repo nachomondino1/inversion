@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
-      - run: pip install pandas numpy pyyaml requests yfinance
+      - run: pip install pandas numpy pyyaml requests yfinance openpyxl
       - run: |
           python P2_data_understanding/collect_initial_data/yfinance/collect_prices.py
           python P2_data_understanding/collect_initial_data/sheet/collect_cape.py
