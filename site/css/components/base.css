@@ -1,5 +1,6 @@
 /* Tokens + reset + layout genérico. Todo color/radio/sombra sale de acá (DESIGN_PLAYBOOK §3). */
 :root{
+  color-scheme:light; /* preferencia: tema claro; sin modo oscuro automático (ver DESIGN_PLAYBOOK §2) */
   --bg:#fafaf8;--bg-subtle:#f2f1ed;--surface:#fff;
   --text:#1a1a17;--muted:#6f6d67;--muted-soft:#76736b;
   --border:#e4e2dc;--border-soft:#ecebe6;
@@ -11,18 +12,6 @@
   --nav-bg:color-mix(in srgb,#efeee8 88%,transparent);
   --heat-pos:21,128,61;--heat-neg:185,28,28;
   --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#0f1218;--bg-subtle:#1a202b;--surface:#181e29;
-    --text:#e6e8ec;--muted:#9aa3b2;--muted-soft:#8b95a6;
-    --border:#2a3342;--border-soft:#212836;
-    --accent:#7ba3d4;--accent-contrast:#0f1218;
-    --good:#4ade80;--bad:#f87171;
-    --shadow-xs:0 1px 2px rgba(0,0,0,.4);--shadow-sm:0 1px 3px rgba(0,0,0,.45);
-    --nav-bg:color-mix(in srgb,#0a0d12 85%,transparent);
-    --heat-pos:74,222,128;--heat-neg:248,113,113;
-  }
 }
 *{box-sizing:border-box}
 html{scroll-padding-top:72px}

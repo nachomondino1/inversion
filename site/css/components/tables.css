@@ -10,3 +10,4 @@ tbody tr:hover td,tr:hover>td:first-child{background:var(--bg-subtle)}
 tr:last-child td{border-bottom:0}
 td.group{background:var(--bg-subtle);color:var(--muted);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 td.cell{text-align:center;color:var(--text);min-width:44px;font-size:.78rem;padding:6px}
+th:first-child{background:var(--bg-subtle)}
