@@ -1,0 +1,16 @@
+# Reglas de alerta. Se evalúan en cada actualización; si una se cumple, llega un mail.
+# kind: price (precio), ratio (valor del ratio), ratio_pctile (percentil histórico 0-100)
+# op: ">=" o "<="
+rules:
+  - id: sp500-correccion
+    kind: price
+    key: SP500
+    op: "<="
+    value: 6500
+    message: "SP500 tocó 6500: vender renta fija (SHY) y comprar SP500."
+  - id: oro-barato-vs-sp500
+    kind: ratio_pctile
+    key: SP500_GOLD
+    op: ">="
+    value: 90
+    message: "SP500/Oro en percentil 90+: el oro está barato relativo, inclinar hacia oro."

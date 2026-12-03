@@ -1,2 +1,8 @@
 venv/
 *.pyc
+.DS_Store
+.env
+data/P2_data_understanding/
+data/P3_data_preparation/
+data/P6_deployment/
+site/data/indicators.json

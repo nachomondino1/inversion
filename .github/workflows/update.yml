@@ -1,0 +1,34 @@
+name: update-and-deploy
+on:
+  schedule: [{cron: "0 22 * * 1-5"}]   # lunes a viernes, después del cierre de EEUU
+  workflow_dispatch:
+  push: {branches: [master]}
+permissions: {contents: read, pages: write, id-token: write}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pandas numpy pyyaml requests yfinance
+      - run: |
+          python P2_data_understanding/collect_initial_data/yfinance/collect_prices.py
+          python P2_data_understanding/collect_initial_data/sheet/collect_cape.py
+          python P3_data_preparation/construct_indicators.py
+          python P6_deployment/generate_site.py
+      - run: python -m unittest discover -s tests -t .
+      - run: python P6_deployment/check_alerts.py
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4

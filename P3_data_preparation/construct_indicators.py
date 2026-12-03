@@ -1,0 +1,121 @@
+"""Construye los indicadores (retornos, ratios, percentiles, correlaciones, CAPE) -> data/P3/indicators.json."""
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import numpy as np
+import pandas as pd
+import yaml
+
+from common import config
+
+CORR_YEARS = 3
+
+
+def pctile(series: pd.Series) -> float:
+    """Percentil (0-100) del último valor dentro de su propio histórico."""
+    s = series.dropna()
+    return float((s <= s.iloc[-1]).mean() * 100)
+
+
+def period_return(s: pd.Series, days: int):
+    s = s.dropna()
+    if len(s) < 2:
+        return None
+    past = s[s.index <= s.index[-1] - pd.Timedelta(days=days)]
+    return None if past.empty else float(s.iloc[-1] / past.iloc[-1] - 1)
+
+
+def ytd_return(s: pd.Series):
+    s = s.dropna()
+    prev = s[s.index < pd.Timestamp(s.index[-1].year, 1, 1)]
+    return None if prev.empty else float(s.iloc[-1] / prev.iloc[-1] - 1)
+
+
+def weekly(s: pd.Series) -> pd.Series:
+    return s.dropna().resample("W-FRI").last().dropna()
+
+
+def series_payload(s: pd.Series, nd=4) -> dict:
+    return {"dates": [d.strftime("%Y-%m-%d") for d in s.index], "values": [round(float(v), nd) for v in s.values]}
+
+
+def asset_stats(prices: pd.DataFrame, assets: list) -> list:
+    out = []
+    for a in assets:
+        if a["key"] not in prices:
+            continue
+        s = prices[a["key"]].dropna()
+        out.append({
+            **a, "last": round(float(s.iloc[-1]), 4), "last_date": s.index[-1].strftime("%Y-%m-%d"),
+            "d1": period_return(s, 1), "m1": period_return(s, 30), "y1": period_return(s, 365),
+            "y5": period_return(s, 365 * 5), "ytd": ytd_return(s),
+            "drawdown": float(s.iloc[-1] / s.cummax().iloc[-1] - 1),
+            "series": series_payload(weekly(s).tail(52 * 10), 2),
+        })
+    return out
+
+
+def ratio_stats(prices: pd.DataFrame, ratios: list) -> list:
+    out = []
+    for r in ratios:
+        if r["num"] not in prices or r["den"] not in prices:
+            continue
+        s = (prices[r["num"]] / prices[r["den"]]).dropna()
+        mean, std = s.mean(), s.std()
+        out.append({
+            **r, "last": round(float(s.iloc[-1]), 4), "pctile": round(pctile(s), 1),
+            "zscore": round(float((s.iloc[-1] - mean) / std), 2), "mean": round(float(mean), 4),
+            "std": round(float(std), 4), "since": s.index[0].strftime("%Y-%m-%d"),
+            "series": series_payload(weekly(s), 4),
+        })
+    return out
+
+
+def correlations(prices: pd.DataFrame) -> dict:
+    monthly = prices.resample("ME").last().pct_change(fill_method=None)
+    recent = monthly[monthly.index >= monthly.index[-1] - pd.DateOffset(years=CORR_YEARS)].dropna(axis=1, thresh=24)
+    c = recent.corr()
+    return {"years": CORR_YEARS, "keys": list(c.columns), "matrix": [[None if np.isnan(v) else round(float(v), 2) for v in row] for row in c.values]}
+
+
+def cape_stats(cape: pd.DataFrame) -> dict:
+    last = cape.dropna(how="all").iloc[-1]
+    countries = []
+    for col in cape.columns:
+        s = cape[col].dropna()
+        if col in ("Promedio", "Promedio ponderado tamaño") or s.empty:
+            continue
+        countries.append({"country": col, "last": round(float(s.iloc[-1]), 2), "pctile": round(pctile(s), 1),
+                          "median": round(float(s.median()), 2), "since": s.index[0].strftime("%Y")})
+    countries.sort(key=lambda x: -x["pctile"])
+    usa, world = cape["USA"].dropna(), cape["Promedio ponderado tamaño"].dropna()
+    rel = (cape["USA"] / cape["Promedio ponderado tamaño"]).dropna()
+    return {
+        "date": last.name.strftime("%Y-%m-%d"), "countries": countries,
+        "usa": series_payload(usa, 2), "world": series_payload(world, 2),
+        "usa_vs_world": {"last": round(float(rel.iloc[-1]), 2), "pctile": round(pctile(rel), 1)},
+    }
+
+
+def build() -> dict:
+    wl = yaml.safe_load(config.WATCHLIST.read_text())
+    prices = pd.read_csv(config.PRICES_CSV, index_col="date", parse_dates=True)
+    out = {"generated": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"),
+           "assets": asset_stats(prices, wl["assets"]), "ratios": ratio_stats(prices, wl["ratios"]),
+           "correlations": correlations(prices)}
+    if config.CAPE_CSV.exists():
+        out["cape"] = cape_stats(pd.read_csv(config.CAPE_CSV, index_col="date", parse_dates=True))
+    return out
+
+
+def main():
+    data = build()
+    config.P3_DATA.mkdir(parents=True, exist_ok=True)
+    config.INDICATORS_JSON.write_text(json.dumps(data, ensure_ascii=False))
+    print(f"OK {len(data['assets'])} activos, {len(data['ratios'])} ratios -> {config.INDICATORS_JSON.relative_to(config.ROOT)}")
+
+
+if __name__ == "__main__":
+    main()
