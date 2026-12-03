@@ -42,6 +42,14 @@ class Indicators(unittest.TestCase):
         self.assertEqual(r["last"], 10.0)
         self.assertEqual(r["pctile"], 100.0)
 
+    def test_ratio_con_tendencia_es_drawdown(self):
+        idx = pd.date_range("2024-01-01", periods=5)
+        prices = pd.DataFrame({"A": [1, 2, 4, 3, 2], "B": [1] * 5}, index=idx)
+        r = ratio_stats(prices, [{"key": "AB", "num": "A", "den": "B", "name": "A/B", "trending": True}])[0]
+        self.assertEqual(r["kind"], "drawdown")
+        self.assertAlmostEqual(r["last"], -0.5)
+        self.assertAlmostEqual(r["max_dd"], -0.5)
+
 
 class Alerts(unittest.TestCase):
     ind = {"assets": [{"key": "SP500", "last": 6000}], "ratios": [{"key": "R", "last": 2.0, "pctile": 95}]}

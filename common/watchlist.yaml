@@ -23,6 +23,7 @@ assets:
   - {key: ARGT, ticker: ARGT, name: Argentina, group: Paises}
 
 # Ratios A/B (group: clases | commodities | rv = en qué sección de qué página aparece): sube cuando A rinde más que B. num_label/den_label = qué activo favorece cada extremo
+# trending: true = el ratio tiene tendencia estructural (prima de riesgo) y no revierte a la media: se muestra el drawdown relativo en vez del nivel/percentil.
 # link/link_label (opcional) = segunda opinión externa para chequear el ratio.
 # (percentil alto = A caro vs B -> favorece B; percentil bajo -> favorece A).
 ratios:
@@ -32,4 +33,4 @@ ratios:
      link: "https://www.macrotrends.net/1437/sp500-to-gold-ratio-chart", link_label: Macrotrends}
   - {key: US_EXUS, group: rv, num: VTI, den: VXUS, name: US / Ex-US, num_label: US, den_label: Ex-US}
   - {key: SP500_TLT, group: clases, num: SP500, den: TLT, name: Acciones / Bonos largos, num_label: Acciones, den_label: Bonos largos}
-  - {key: SP500_SGOV, group: clases, num: SP500, den: SGOV, name: S&P 500 / Letras (SGOV), num_label: S&P 500, den_label: Letras de corto plazo}
+  - {key: SP500_SGOV, group: clases, num: SP500, den: SGOV, trending: true, name: S&P 500 / Letras (SGOV), num_label: S&P 500, den_label: Letras de corto plazo}

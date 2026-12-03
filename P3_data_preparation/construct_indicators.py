@@ -64,6 +64,24 @@ def asset_stats(prices: pd.DataFrame, assets: list, price_only: pd.DataFrame = N
     return out
 
 
+def trending_stats(r: dict, s: pd.Series) -> dict:
+    """Ratio con tendencia estructural (p. ej. acciones / letras: la prima de riesgo lo hace subir siempre), donde el
+    nivel o su percentil no dicen nada. Se muestra el drawdown relativo: cuánto lleva A perdiendo contra B desde su máximo."""
+    dd = s / s.cummax() - 1
+    peak = s.idxmax()
+    under = dd[dd.index > peak]
+    # racha actual debajo del máximo (años) y peor racha histórica
+    below = (dd < 0).astype(int)
+    groups = (below != below.shift()).cumsum()
+    runs = below.groupby(groups).agg("sum")
+    return {
+        **r, "last": round(float(dd.iloc[-1]), 4), "kind": "drawdown", "max_dd": round(float(dd.min()), 4),
+        "years_below": round(float(len(under) / 252), 1) if dd.iloc[-1] < 0 else 0.0,
+        "longest_below": round(float(runs.max() / 252), 1), "since": s.index[0].strftime("%Y-%m-%d"),
+        "series": series_payload(weekly(dd), 4),
+    }
+
+
 def ratio_stats(prices: pd.DataFrame, ratios: list) -> list:
     out = []
     for r in ratios:
@@ -71,6 +89,9 @@ def ratio_stats(prices: pd.DataFrame, ratios: list) -> list:
             continue
         s = (prices[r["num"]] / prices[r["den"]]).dropna()
         if s.empty:
+            continue
+        if r.get("trending"):
+            out.append(trending_stats(r, s))
             continue
         mean, std = s.mean(), s.std()
         out.append({

@@ -92,8 +92,18 @@ function verdict(r) {
   return `<p class="verdict ${cls}">${txt}</p>`;
 }
 
+function trendingCard(r) {
+  const pct = v => (v * 100).toFixed(1) + "%";
+  const state = r.last >= 0 ? `${r.num_label} en máximos relativos` : `${r.num_label} lleva ${r.years_below} años por debajo de su máximo frente a ${r.den_label}`;
+  return `<div class="card"><h3>${r.name} · drawdown relativo</h3><p class="verdict muted">${state}</p>
+    <div><span class="big">${pct(r.last)}</span>
+    <span class="muted"> peor caída ${pct(r.max_dd)} · racha más larga ${r.longest_below} años · desde ${r.since.slice(0, 4)}</span></div>
+    ${spark(r.series.dates, r.series.values)}
+    <p class="muted">Este ratio sube con el tiempo (prima de riesgo), así que no se lee por nivel ni percentil: lo que importa es cuánto y cuánto tiempo la bolsa pierde contra el efectivo.</p></div>`;
+}
+
 function ratios(list) {
-  return list.map(r => `<div class="card"><h3>${r.name}</h3>${verdict(r)}
+  return list.map(r => r.kind === "drawdown" ? trendingCard(r) : `<div class="card"><h3>${r.name}</h3>${verdict(r)}
     <div><span class="big">${r.last.toLocaleString("en-US", {maximumFractionDigits: 2})}</span>
     <span class="muted"> percentil ${r.pctile} · z ${r.zscore} · desde ${r.since.slice(0, 4)}</span></div>
     <div class="bar"><i style="width:${r.pctile}%"></i></div>
