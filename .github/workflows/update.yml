@@ -15,6 +15,7 @@ jobs:
       - run: |
           python P2_data_understanding/collect_initial_data/yfinance/collect_prices.py
           python P2_data_understanding/collect_initial_data/sheet/collect_cape.py
+          python P2_data_understanding/collect_initial_data/yfinance/collect_sector_weights.py
           python P3_data_preparation/construct_indicators.py
           python P6_deployment/generate_site.py
       - run: python -m unittest discover -s tests -t .

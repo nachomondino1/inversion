@@ -13,6 +13,9 @@ ALERTS = ROOT / "common" / "alerts.yaml"
 
 PRICES_CSV = P2_DATA / "prices.csv"          # Close ajustado, columnas = key de la watchlist
 CAPE_CSV = P2_DATA / "cape_by_country.csv"   # export de la pestaña Data del Sheet
+COUNTRY_WEIGHTS_CSV = P2_DATA / "country_weights.csv"  # peso de cada país en el mercado (fila 1 del Sheet)
+SECTOR_WEIGHTS_CSV = P2_DATA / "sector_weights.csv"    # pesos sectoriales de VT (Yahoo)
+REFERENCE_YAML = ROOT / "common" / "reference.yaml"    # referencias cargadas a mano (tamaño)
 INDICATORS_JSON = P3_DATA / "indicators.json"
 
 CAPE_SHEET_ID = "1NugBR4SzWKnUJThRaT7ivS48YJxmaFV6HJMUQ9AIhrE"

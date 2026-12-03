@@ -23,12 +23,22 @@ def parse(text: str) -> pd.DataFrame:
     return df.apply(pd.to_numeric, errors="coerce").dropna(how="all")
 
 
+def parse_weights(text: str) -> pd.Series:
+    """Fila 1 del Sheet: peso de cada país en el mercado mundial (en %)."""
+    head = pd.read_csv(io.StringIO(text), header=None, nrows=2)
+    names, weights = head.iloc[1, 1:], head.iloc[0, 1:]
+    w = pd.to_numeric(weights.astype(str).str.rstrip("%"), errors="coerce")
+    s = pd.Series(w.values, index=names.values).dropna()
+    return s[~s.index.astype(str).str.startswith(("Promedio", "%"))]
+
+
 def main():
     r = requests.get(URL, timeout=30)
     r.raise_for_status()
     df = parse(r.text)
     config.P2_DATA.mkdir(parents=True, exist_ok=True)
     df.to_csv(config.CAPE_CSV, index_label="date")
+    parse_weights(r.text).rename("weight_pct").to_csv(config.COUNTRY_WEIGHTS_CSV, index_label="country")
     print(f"OK CAPE: {df.shape[1]} columnas, último dato {df.index[-1].date()}")
 
 
