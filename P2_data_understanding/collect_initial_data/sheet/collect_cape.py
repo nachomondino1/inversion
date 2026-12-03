@@ -17,7 +17,10 @@ def parse(text: str) -> pd.DataFrame:
     # fila 1 = pesos por país, fila 2 = encabezados
     df = pd.read_csv(io.StringIO(text), header=1)
     df = df.rename(columns={df.columns[0]: "date"})
-    df["date"] = pd.to_datetime(df["date"], format="%d/%m/%Y", errors="coerce")
+    raw = df["date"].astype(str).str.strip()
+    # el Sheet usó "dd/mm/yyyy" y ahora "30 Sep 2026": aceptar ambos (si no, se pierden filas en silencio)
+    df["date"] = pd.to_datetime(raw, format="%d %b %Y", errors="coerce").fillna(
+        pd.to_datetime(raw, format="%d/%m/%Y", errors="coerce"))
     df = df.dropna(subset=["date"]).set_index("date").sort_index()
     df = df.drop(columns=[c for c in df.columns if c.startswith("%") or c.startswith("Unnamed")], errors="ignore")
     return df.apply(pd.to_numeric, errors="coerce").dropna(how="all")
