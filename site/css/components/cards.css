@@ -4,9 +4,6 @@
 .big{font-size:1.75rem;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .bar{background:var(--bg-subtle);height:6px;border-radius:999px;margin:8px 0}
 .bar i{display:block;height:6px;border-radius:999px;background:var(--accent)}
-svg.spark{width:100%;height:110px;display:block;margin-top:6px}
-svg.spark .line{fill:none;stroke:var(--accent);stroke-width:1.5;vector-effect:non-scaling-stroke}
-svg.spark .mean{stroke:var(--muted-soft);stroke-dasharray:4;vector-effect:non-scaling-stroke}
 input.mine{width:64px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius-sm);padding:4px 8px;text-align:right;font:inherit;transition:border-color .15s ease,box-shadow .15s ease}
 input.mine:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .card{min-width:0;overflow-x:auto}
@@ -24,3 +21,17 @@ select{font:inherit;background:var(--surface);color:var(--text);border:1px solid
 select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 h3.sub{margin:24px 0 0;font-size:.9rem;font-weight:600}
 @media (max-width:767px){.corr-row{grid-template-columns:1fr 3ch 7em;}.corr-row .bar{display:none}}
+/* Gráfico con ejes (ver spark() en dashboard.js) */
+.chart{display:grid;grid-template-columns:auto 1fr;column-gap:8px;margin-top:10px}
+.chart-y{position:relative;height:130px;min-width:3.2ch;font-size:.7rem;color:var(--muted-soft);font-variant-numeric:tabular-nums}
+.chart-y span{position:absolute;right:0;transform:translateY(-50%);line-height:1}
+.chart-y .med{color:var(--muted)}
+.chart-plot{position:relative;height:130px}
+svg.spark{width:100%;height:100%;display:block;overflow:visible}
+svg.spark .line{fill:none;stroke:var(--accent);stroke-width:1.5;vector-effect:non-scaling-stroke}
+svg.spark .mean{stroke:var(--muted);stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+svg.spark .edge{stroke:var(--border-soft);vector-effect:non-scaling-stroke}
+.dot{position:absolute;width:7px;height:7px;border-radius:999px;transform:translate(-50%,-50%);background:var(--surface);border:1.5px solid var(--accent)}
+.dot.last{width:9px;height:9px;background:var(--accent)}
+.chart-x{grid-column:2;display:flex;justify-content:space-between;margin-top:4px;font-size:.7rem;color:var(--muted-soft)}
+.chart-note{margin:6px 0 0;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
