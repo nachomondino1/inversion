@@ -35,15 +35,49 @@ function spark(dates, values) {
     <p class="chart-note">Máx ${fmtNum(max)} (${fmtDate(dates[iMax], true)}) · Mín ${fmtNum(min)} (${fmtDate(dates[iMin], true)}) · Mediana ${fmtNum(median)} · Último ${fmtNum(last)}</p>`;
 }
 
+const td = (v, html) => `<td data-v="${v ?? ""}">${html}</td>`;  // data-v = valor crudo para ordenar
+
 function assets(list) {
   const groups = [...new Set(list.map(a => a.group))];
-  let h = "<table><tr><th>Activo</th><th>Último</th><th>1d</th><th>1m</th><th>YTD</th><th>1a</th><th>5a</th><th>Vs. máx</th></tr>";
+  let h = "<table class=\"sortable\"><thead><tr><th>Activo</th><th>Último</th><th>1d</th><th>1m</th><th>YTD</th><th>1a</th><th>5a</th><th>Vs. máx</th></tr></thead><tbody>";
   for (const g of groups) {
-    h += `<tr><td colspan="8" class="group">${g}</td></tr>`;
+    h += `<tr class="group-row"><td colspan="8" class="group">${g}</td></tr>`;
     for (const a of list.filter(a => a.group === g))
-      h += `<tr><td>${a.name} <span class="muted">${a.key}</span></td><td>${a.last.toLocaleString("en-US", {maximumFractionDigits: 2})}</td><td>${pct(a.d1, 1)}</td><td>${pct(a.m1, 1)}</td><td>${pct(a.ytd)}</td><td>${pct(a.y1)}</td><td>${pct(a.y5)}</td><td>${pct(a.drawdown)}</td></tr>`;
+      h += `<tr>${td(a.name, `${a.name} <span class="muted">${a.key}</span>`)}${td(a.last, a.last.toLocaleString("en-US", {maximumFractionDigits: 2}))}${td(a.d1, pct(a.d1, 1))}${td(a.m1, pct(a.m1, 1))}${td(a.ytd, pct(a.ytd))}${td(a.y1, pct(a.y1))}${td(a.y5, pct(a.y5))}${td(a.drawdown, pct(a.drawdown))}</tr>`;
   }
-  return h + "</table>";
+  return h + "</tbody></table>";
+}
+
+// Tablas ordenables: clic en el encabezado = 1° orden natural (texto A-Z, números mayor a menor), 2° al revés,
+// 3° vuelve al orden original (con sus grupos). Los vacíos van siempre al final. Para sumar otra tabla:
+// clase "sortable", <thead>/<tbody> y data-v en cada <td> (ver td()).
+function makeSortable(root) {
+  root.querySelectorAll("table.sortable").forEach(table => {
+    const body = table.tBodies[0], original = [...body.rows], ths = [...table.tHead.rows[0].cells];
+    let col = -1, dir = 0;
+    const cellV = (row, i) => row.cells[i]?.dataset.v ?? "";
+    const render = () => {
+      ths.forEach((th, i) => th.setAttribute("aria-sort", i === col && dir ? (dir > 0 ? "ascending" : "descending") : "none"));
+      if (!dir) { original.forEach(r => { r.hidden = false; body.append(r); }); return; }
+      const rows = original.filter(r => !r.classList.contains("group-row"));
+      original.filter(r => r.classList.contains("group-row")).forEach(r => { r.hidden = true; });
+      const numeric = rows.every(r => cellV(r, col) === "" || !isNaN(cellV(r, col)));
+      rows.sort((a, b) => {
+        const x = cellV(a, col), y = cellV(b, col);
+        if (x === "" || y === "") return (x === "") - (y === "");
+        return dir * (numeric ? x - y : x.localeCompare(y, "es"));
+      }).forEach(r => body.append(r));
+    };
+    ths.forEach((th, i) => {
+      th.innerHTML = `<button type="button">${th.textContent}</button>`;
+      th.querySelector("button").addEventListener("click", () => {
+        const numeric = original.some(r => !r.classList.contains("group-row") && cellV(r, i) !== "" && !isNaN(cellV(r, i)));
+        const first = numeric && i > 0 ? -1 : 1;  // números: mayor a menor primero
+        if (col !== i) { col = i; dir = first; } else if (dir === first) dir = -first; else { dir = 0; col = -1; }
+        render();
+      });
+    });
+  });
 }
 
 function verdict(r) {
@@ -64,10 +98,10 @@ function ratios(list) {
 function cape(c) {
   let h = `<p class="muted">Dato al ${c.date}. USA / mundo: ${c.usa_vs_world.last} (percentil ${c.usa_vs_world.pctile}).</p><div class="grid">
     <div class="card"><h3>CAPE USA en el tiempo</h3>${spark(c.usa.dates, c.usa.values)}</div></div>
-    <div class="table-wrap"><table><tr><th>País</th><th>CAPE</th><th>Mediana</th><th>Percentil</th><th>Desde</th></tr>`;
+    <div class="table-wrap"><table class="sortable"><thead><tr><th>País</th><th>CAPE</th><th>Mediana</th><th>Percentil</th><th>Desde</th></tr></thead><tbody>`;
   for (const p of c.countries)
-    h += `<tr><td>${p.country}</td><td>${p.last}</td><td>${p.median}</td><td>${p.pctile}</td><td>${p.since}</td></tr>`;
-  return h + "</table></div>";
+    h += `<tr>${td(p.country, p.country)}${td(p.last, p.last)}${td(p.median, p.median)}${td(p.pctile, p.pctile)}${td(p.since, p.since)}</tr>`;
+  return h + "</tbody></table></div>";
 }
 
 // "¿Realmente diversifico?": correlación de cada activo contra uno base, ordenada de menor a mayor.
@@ -144,6 +178,7 @@ fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d =>
   }
   if (d.diversification && $("div")) { show("div", diversification(d.diversification)); wireMine(); }
   IDS.forEach(id => $(id)?.querySelector(".skeleton") && show(id, ""));
+  makeSortable(document);
 }).catch(fail);
 
 fetch("data/corr_countries.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(c => {
