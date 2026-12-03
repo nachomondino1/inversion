@@ -1,10 +1,9 @@
 // Navegación compartida: se escribe una sola vez y se inyecta en cada página.
 // Eje único: la pregunta que responde cada página.
 const PAGES = [
-  ["index.html", "Mercado", "precios"],
-  ["valuacion.html", "Valuación", "¿qué está caro o barato?"],
-  ["correlaciones.html", "Correlaciones", "¿qué se mueve junto?"],
-  ["diversificacion.html", "Diversificación", "¿cómo se reparte el mercado?"],
+  ["index.html", "Mercado", "¿cómo viene todo?"],
+  ["asset-allocation.html", "Asset allocation", "¿cuánto en cada clase de activo?"],
+  ["renta-variable.html", "Renta variable", "¿en qué países y sectores?"],
 ];
 const current = document.body.dataset.page;
 document.getElementById("nav").innerHTML = `<div class="nav-inner"><a class="brand" href="index.html">Inversión</a>

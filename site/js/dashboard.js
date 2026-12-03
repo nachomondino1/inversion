@@ -1,7 +1,7 @@
 const pct = (v, d = 0) => v == null ? "–" : `<span class="${v >= 0 ? "up" : "down"}">${(v * 100).toFixed(d)}%</span>`;
 const $ = id => document.getElementById(id);
 const show = (id, html) => { const el = $(id); if (el) el.innerHTML = html || `<p class="empty">Sin datos.</p>`; };
-const IDS = ["assets", "ratios", "cape", "corr", "div", "corr-countries"];
+const IDS = ["assets", "corr-vs", "ratios-clases", "ratios-commodities", "ratios-rv", "cape", "corr", "div", "corr-countries"];
 IDS.forEach(id => show(id, '<div class="skeleton" aria-busy="true"></div>'));
 const fail = () => IDS.forEach(id => show(id, '<p class="error">No pude cargar los datos. Probá recargar.</p>'));
 
@@ -24,12 +24,19 @@ function assets(list) {
   return h + "</table>";
 }
 
+function verdict(r) {
+  if (!r.den_label) return "";
+  const [cls, txt] = r.pctile >= 80 ? ["accent", `Favorece ${r.den_label}`] : r.pctile <= 20 ? ["accent", `Favorece ${r.num_label}`] : ["muted", "Sin señal clara"];
+  return `<p class="verdict ${cls}">${txt}</p>`;
+}
+
 function ratios(list) {
-  return list.map(r => `<div class="card"><h3>${r.name}</h3>
+  return list.map(r => `<div class="card"><h3>${r.name}</h3>${verdict(r)}
     <div><span class="big">${r.last.toLocaleString("en-US", {maximumFractionDigits: 2})}</span>
     <span class="muted"> percentil ${r.pctile} · z ${r.zscore} · desde ${r.since.slice(0, 4)}</span></div>
     <div class="bar"><i style="width:${r.pctile}%"></i></div>
-    ${spark(r.series.dates, r.series.values, {mean: r.mean})}</div>`).join("");
+    ${spark(r.series.dates, r.series.values, {mean: r.mean})}
+    ${r.link ? `<p class="muted"><a href="${r.link}" target="_blank" rel="noopener">Segunda opinión: ${r.link_label || "ver fuente"} ↗</a></p>` : ""}</div>`).join("");
 }
 
 function cape(c) {
@@ -39,6 +46,21 @@ function cape(c) {
   for (const p of c.countries)
     h += `<tr><td>${p.country}</td><td>${p.last}</td><td>${p.median}</td><td>${p.pctile}</td><td>${p.since}</td></tr>`;
   return h + "</table></div>";
+}
+
+// "¿Realmente diversifico?": correlación de cada activo contra uno base, ordenada de menor a mayor.
+const corrLabel = v => v < 0.3 ? ["Diversifica", "good"] : v <= 0.7 ? ["Parcial", "muted"] : ["Se mueve igual", "bad"];
+function corrVs(c, names, base) {
+  const i = c.keys.indexOf(base);
+  const rows = c.keys.map((k, j) => [k, c.matrix[i][j]]).filter(([k, v]) => k !== base && v != null).sort((a, b) => a[1] - b[1]);
+  return `<label class="muted" for="corr-base">Comparar contra </label>
+    <select id="corr-base">${c.keys.map(k => `<option value="${k}"${k === base ? " selected" : ""}>${names[k] || k}</option>`).join("")}</select>
+    <div class="card corr-list">${rows.map(([k, v]) => {
+      const [txt, cls] = corrLabel(v);
+      return `<div class="corr-row"><span>${names[k] || k}</span>
+        <span class="bar"><i style="width:${Math.max(v, 0) * 100}%"></i></span>
+        <b class="num">${v.toFixed(2)}</b><span class="tag ${cls}">${txt}</span></div>`;
+    }).join("")}</div>`;
 }
 
 function corr(c) {
@@ -90,9 +112,14 @@ function wireMine() {
 fetch("data/indicators.json").then(r => r.json()).then(d => {
   show("updated", "Actualizado: " + d.generated);
   show("assets", assets(d.assets));
-  show("ratios", ratios(d.ratios));
+  for (const g of ["clases", "commodities", "rv"]) show("ratios-" + g, ratios(d.ratios.filter(r => r.group === g)));
   if (d.cape) show("cape", cape(d.cape));
   show("corr", corr(d.correlations));
+  if ($("corr-vs")) {
+    const names = Object.fromEntries(d.assets.map(a => [a.key, a.name]));
+    const draw = base => { show("corr-vs", corrVs(d.correlations, names, base)); $("corr-base").addEventListener("change", e => draw(e.target.value)); };
+    draw("SP500");
+  }
   if (d.diversification && $("div")) { show("div", diversification(d.diversification)); wireMine(); }
   IDS.forEach(id => $(id)?.querySelector(".skeleton") && show(id, ""));
 }).catch(fail);

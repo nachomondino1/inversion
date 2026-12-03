@@ -2,7 +2,7 @@
 #nav{position:sticky;top:0;z-index:10;background:var(--nav-bg);backdrop-filter:blur(14px);border-bottom:1px solid var(--border-soft);box-shadow:var(--shadow-sm)}
 .nav-inner{max-width:1240px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:16px}
 .brand{font-weight:800;letter-spacing:-.01em;color:var(--text);text-decoration:none;white-space:nowrap}
-nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-left:auto;min-width:0}
 nav::-webkit-scrollbar{display:none}
 nav a{white-space:nowrap;padding:5px 14px;border:1px solid var(--border);background:var(--surface);border-radius:999px;color:var(--muted);text-decoration:none;font-size:.9rem;transition:background .15s ease,color .15s ease,border-color .15s ease}
 nav a:hover{background:var(--accent-soft);color:var(--text)}
