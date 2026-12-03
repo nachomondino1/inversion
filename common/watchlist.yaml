@@ -23,6 +23,7 @@ assets:
 ratios:
   - {key: GOLD_SILVER, num: GOLD, den: SILVER, name: Oro / Plata, num_label: Oro, den_label: Plata,
      link: "https://www.bullionbypost.com/price-ratio/gold/silver/threemonth/", link_label: BullionByPost}
-  - {key: SP500_GOLD, num: SP500, den: GOLD, name: S&P 500 / Oro, num_label: S&P 500, den_label: Oro}
+  - {key: SP500_GOLD, num: SP500, den: GOLD, name: S&P 500 / Oro, num_label: S&P 500, den_label: Oro,
+     link: "https://www.macrotrends.net/1437/sp500-to-gold-ratio-chart", link_label: Macrotrends}
   - {key: US_EXUS, num: VTI, den: VXUS, name: US / Ex-US, num_label: US, den_label: Ex-US}
   - {key: SP500_TLT, num: SP500, den: TLT, name: Acciones / Bonos largos, num_label: Acciones, den_label: Bonos largos}
