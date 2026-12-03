@@ -35,15 +35,17 @@ function spark(dates, values) {
     <p class="chart-note">Máx ${fmtNum(max)} (${fmtDate(dates[iMax], true)}) · Mín ${fmtNum(min)} (${fmtDate(dates[iMin], true)}) · Mediana ${fmtNum(median)} · Último ${fmtNum(last)}</p>`;
 }
 
+// CAGR: retorno total de un período de `years` años -> retorno anualizado.
+const cagr = (total, years) => total == null ? null : (1 + total) ** (1 / years) - 1;
 const td = (v, html) => `<td data-v="${v ?? ""}">${html}</td>`;  // data-v = valor crudo para ordenar
 
 function assets(list) {
   const groups = [...new Set(list.map(a => a.group))];
-  let h = "<table class=\"sortable\"><thead><tr><th>Activo</th><th>Último</th><th>1d</th><th>1m</th><th>YTD</th><th>1a</th><th>5a</th><th>Vs. máx</th></tr></thead><tbody>";
+  let h = "<table class=\"sortable\"><thead><tr><th>Activo</th><th>Último</th><th>1d</th><th>1m</th><th>YTD</th><th>1a</th><th>5a</th><th title=\"Retorno anualizado (CAGR) de los últimos 5 años\">5a / año</th><th>Vs. máx</th></tr></thead><tbody>";
   for (const g of groups) {
-    h += `<tr class="group-row"><td colspan="8" class="group">${g}</td></tr>`;
+    h += `<tr class="group-row"><td colspan="9" class="group">${g}</td></tr>`;
     for (const a of list.filter(a => a.group === g))
-      h += `<tr>${td(a.name, `${a.name} <span class="muted">${a.key}</span>`)}${td(a.last, a.last.toLocaleString("en-US", {maximumFractionDigits: 2}))}${td(a.d1, pct(a.d1, 1))}${td(a.m1, pct(a.m1, 1))}${td(a.ytd, pct(a.ytd))}${td(a.y1, pct(a.y1))}${td(a.y5, pct(a.y5))}${td(a.drawdown, pct(a.drawdown))}</tr>`;
+      h += `<tr>${td(a.name, `${a.name} <span class="muted">${a.key}</span>`)}${td(a.last, a.last.toLocaleString("en-US", {maximumFractionDigits: 2}))}${td(a.d1, pct(a.d1, 1))}${td(a.m1, pct(a.m1, 1))}${td(a.ytd, pct(a.ytd))}${td(a.y1, pct(a.y1))}${td(a.y5, pct(a.y5))}${td(cagr(a.y5, 5), pct(cagr(a.y5, 5), 1))}${td(a.drawdown, pct(a.drawdown))}</tr>`;
   }
   return h + "</tbody></table>";
 }
