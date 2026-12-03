@@ -1,5 +1,5 @@
 # Reglas de alerta. Se evalúan en cada actualización; si una se cumple, llega un mail.
-# kind: price (precio), ratio (valor del ratio), ratio_pctile (percentil histórico 0-100),
+# kind: price (precio), ratio (valor del ratio), ratio_pctile (percentil histórico 0-100), ratio_zscore (desvíos estándar respecto de la media histórica),
 #       return (retorno total de un período: agregar `period: d1|m1|m3|m6|ytd|y1|y5|drawdown`; value en fracción, -0.05 = -5%)
 # op: ">=" o "<="
 # Si una regla se sigue cumpliendo, avisa en cada corrida (lunes a viernes) hasta que deje de cumplirse.
@@ -10,19 +10,21 @@ rules:
     op: "<="
     value: 6500
     message: "SP500 tocó 6500: vender renta fija (SHY) y comprar SP500."
-  # S&P 500 / Oro se aleja de su media (mismos umbrales 80/20 que el veredicto del sitio): avisa hacia qué lado inclinar.
+  # S&P 500 / Oro lejos de su media: ±2 desvíos estándar (el "límite de advertencia" de un gráfico de control; con una normal
+  # solo ~2,3% de los casos cae más allá de cada lado). El ratio en nivel es casi normal (asimetría 0,08, curtosis -0,09, desde 2000),
+  # pero es muy persistente (autocorrelación 0,86 a un año): el aviso se repite mientras dure, no cuenta eventos independientes.
   - id: sp500-caro-vs-oro
-    kind: ratio_pctile
+    kind: ratio_zscore
     key: SP500_GOLD
     op: ">="
-    value: 80
-    message: "S&P 500 / Oro se alejó de su media: el S&P 500 está caro frente al oro (percentil 80+). Conviene inclinar hacia oro."
+    value: 2
+    message: "S&P 500 / Oro está 2 desvíos o más por encima de su media: el S&P 500 está caro frente al oro. Conviene inclinar hacia oro."
   - id: oro-caro-vs-sp500
-    kind: ratio_pctile
+    kind: ratio_zscore
     key: SP500_GOLD
     op: "<="
-    value: 20
-    message: "S&P 500 / Oro se alejó de su media: el oro está caro frente al S&P 500 (percentil 20-). Conviene inclinar hacia el S&P 500."
+    value: -2
+    message: "S&P 500 / Oro está 2 desvíos o más por debajo de su media: el oro está caro frente al S&P 500. Conviene inclinar hacia el S&P 500."
   - id: sp500-cae-3m
     kind: return
     key: SP500

@@ -35,7 +35,7 @@ def current_value(rule: dict, ind: dict):
     r = next((r for r in ind["ratios"] if r["key"] == key), None)
     if r is None:
         return None
-    return r["last"] if rule["kind"] == "ratio" else r["pctile"]
+    return {"ratio": r["last"], "ratio_pctile": r["pctile"], "ratio_zscore": r.get("zscore")}[rule["kind"]]
 
 
 def evaluate(rules: list, ind: dict) -> list:

@@ -55,6 +55,12 @@ class Indicators(unittest.TestCase):
 class Alerts(unittest.TestCase):
     ind = {"assets": [{"key": "SP500", "last": 6000}], "ratios": [{"key": "R", "last": 2.0, "pctile": 95}]}
 
+    def test_zscore(self):
+        ind = {"assets": [], "ratios": [{"key": "R", "last": 5, "pctile": 99, "zscore": 2.3}]}
+        rules = [{"id": "hi", "kind": "ratio_zscore", "key": "R", "op": ">=", "value": 2, "message": "m"},
+                 {"id": "lo", "kind": "ratio_zscore", "key": "R", "op": "<=", "value": -2, "message": "m"}]
+        self.assertEqual([f["id"] for f in evaluate(rules, ind)], ["hi"])
+
     def test_fires(self):
         rules = [{"id": "a", "kind": "price", "key": "SP500", "op": "<=", "value": 6500, "message": "m"},
                  {"id": "b", "kind": "ratio_pctile", "key": "R", "op": ">=", "value": 90, "message": "m"}]
