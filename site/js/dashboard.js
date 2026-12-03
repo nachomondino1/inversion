@@ -1,5 +1,6 @@
 const pct = v => v == null ? "–" : `<span class="${v >= 0 ? "up" : "down"}">${(v * 100).toFixed(1)}%</span>`;
 const $ = id => document.getElementById(id);
+const show = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
 
 function spark(dates, values, extra = {}) {
   const n = values.length, min = Math.min(...values), max = Math.max(...values), W = 400, H = 100;
@@ -84,16 +85,16 @@ function wireMine() {
 }
 
 fetch("data/indicators.json").then(r => r.json()).then(d => {
-  $("updated").textContent = "Actualizado: " + d.generated;
-  $("assets").innerHTML = assets(d.assets);
-  $("ratios").innerHTML = ratios(d.ratios);
-  if (d.cape) $("cape").innerHTML = cape(d.cape);
-  $("corr").innerHTML = corr(d.correlations);
-  if (d.diversification) { $("div").innerHTML = diversification(d.diversification); wireMine(); }
+  show("updated", "Actualizado: " + d.generated);
+  show("assets", assets(d.assets));
+  show("ratios", ratios(d.ratios));
+  if (d.cape) show("cape", cape(d.cape));
+  show("corr", corr(d.correlations));
+  if (d.diversification && $("div")) { show("div", diversification(d.diversification)); wireMine(); }
 });
 
 fetch("data/corr_countries.json").then(r => r.ok ? r.json() : null).then(c => {
-  if (!c) return;
+  if (!c || !$("corr-countries")) return;
   $("corr-countries-note").textContent = `Pearson sobre retornos mensuales, ${c.months} meses (${c.from} a ${c.to}). Con tan pocos meses, tomalo como orientativo.`;
-  $("corr-countries").innerHTML = corr(c);
+  show("corr-countries", corr(c));
 });
