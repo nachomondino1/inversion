@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset allocation · Tablero de inversión</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>📈</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/components/base.css">
+<link rel="stylesheet" href="css/components/nav.css">
+<link rel="stylesheet" href="css/components/cards.css">
+<link rel="stylesheet" href="css/components/tables.css">
+</head>
+<body data-page="asset-allocation.html">
+<div id="nav"></div>
+<header><h1>📈 Asset allocation</h1><p class="muted lead">¿Cuánto pongo en cada clase de activo? Los ratios te dicen hacia dónde inclinar y las correlaciones, qué activo diversifica de verdad.</p><p id="updated" class="muted"></p></header>
+<main>
+  <section><h2>Entre clases de activos</h2>
+    <p class="muted">Cada ratio es el precio de A sobre el de B. Percentil alto (80+) = A caro frente a B, favorece B. Percentil bajo (20-) favorece A. En el medio, sin señal clara. Es histórico, no una predicción.</p><div id="ratios-clases" class="grid"></div></section>
+  <section><h2>Dentro de commodities: oro o plata</h2><div id="ratios-commodities" class="grid"></div></section>
+  <section><h2>Correlaciones entre activos</h2>
+    <p class="muted">Retornos mensuales, últimos 3 años. Cerca de 0 o negativa = diversifica; cerca de 1 = se mueven juntos.</p>
+    <div id="corr" class="table-wrap"></div></section>
+</main>
+<script src="js/nav.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

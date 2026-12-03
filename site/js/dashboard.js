@@ -1,7 +1,7 @@
 const pct = (v, d = 0) => v == null ? "–" : `<span class="${v >= 0 ? "up" : "down"}">${(v * 100).toFixed(d)}%</span>`;
 const $ = id => document.getElementById(id);
 const show = (id, html) => { const el = $(id); if (el) el.innerHTML = html || `<p class="empty">Sin datos.</p>`; };
-const IDS = ["assets", "ratios", "cape", "corr", "div", "corr-countries"];
+const IDS = ["assets", "ratios-clases", "ratios-commodities", "ratios-rv", "cape", "corr", "div", "corr-countries"];
 IDS.forEach(id => show(id, '<div class="skeleton" aria-busy="true"></div>'));
 const fail = () => IDS.forEach(id => show(id, '<p class="error">No pude cargar los datos. Probá recargar.</p>'));
 
@@ -97,7 +97,7 @@ function wireMine() {
 fetch("data/indicators.json").then(r => r.json()).then(d => {
   show("updated", "Actualizado: " + d.generated);
   show("assets", assets(d.assets));
-  show("ratios", ratios(d.ratios));
+  for (const g of ["clases", "commodities", "rv"]) show("ratios-" + g, ratios(d.ratios.filter(r => r.group === g)));
   if (d.cape) show("cape", cape(d.cape));
   show("corr", corr(d.correlations));
   if (d.diversification && $("div")) { show("div", diversification(d.diversification)); wireMine(); }

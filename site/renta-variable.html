@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Diversificación · Tablero de inversión</title>
+<title>Renta variable · Tablero de inversión</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>📈</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,13 +13,18 @@
 <link rel="stylesheet" href="css/components/cards.css">
 <link rel="stylesheet" href="css/components/tables.css">
 </head>
-<body data-page="diversificacion.html">
+<body data-page="renta-variable.html">
 <div id="nav"></div>
-<header><h1>📈 Diversificación</h1><p id="updated" class="muted"></p></header>
+<header><h1>📈 Renta variable: dónde</h1><p class="muted lead">Dentro de las acciones, ¿en qué países y sectores estoy? Qué está caro, qué barato y cómo me comparo con el mercado mundial.</p><p id="updated" class="muted"></p></header>
 <main>
-  <section>
+  <section><h2>US o resto del mundo</h2>
+    <p class="muted">Cada ratio es el precio de A sobre el de B. Percentil alto (80+) = A caro frente a B, favorece B. Percentil bajo (20-) favorece A. En el medio, sin señal clara. Es histórico, no una predicción.</p><div id="ratios-rv" class="grid"></div></section>
+  <section><h2>CAPE por país</h2><p class="muted">Valuación ajustada por ciclo: más alto = más caro frente a su propia historia.</p><div id="cape"></div></section>
+  <section><h2>Mi diversificación vs. el mercado</h2>
     <p class="muted">Peso de cada categoría en el mercado mundial. Escribí tu % en la columna «Yo»: se guarda solo en este navegador (no se sube a ningún lado) y te muestra la diferencia contra la referencia.</p>
     <div id="div" class="grid"></div></section>
+  <section><h2>Correlación entre países</h2>
+    <p class="muted" id="corr-countries-note"></p><div id="corr-countries" class="table-wrap"></div></section>
 </main>
 <script src="js/nav.js"></script>
 <script src="js/dashboard.js"></script>
