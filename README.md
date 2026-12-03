@@ -14,11 +14,11 @@ Un solo lugar con lo que uso para decidir el portafolio: precios, ratios (SP500/
 
 ## Estructura (CRISP-DM, ver playbook en `utils/`)
 - `common/`: `config.py`, `watchlist.yaml` (qué activos y ratios), `alerts.yaml`.
-- `P2_data_understanding/collect_initial_data/`: `yfinance/` (precios), `sheet/` (CAPE por país).
+- `P2_data_understanding/collect_initial_data/`: `yfinance/` (precios), `sheet/` (CAPE por país), `selenium/` (scrapers de finviz e investing, se corren a mano).
 - `P3_data_preparation/construct_indicators.py`: retornos, ratios, percentiles, correlaciones.
 - `P6_deployment/`: `generate_site.py`, `check_alerts.py`.
 - `site/`: lo que se publica. `data/`: datos generados (no versionados).
-- `collect_data/`, `value/`, `trading/`: código previo, pendiente de migrar (ver `DECISIONS.md`).
+- `old/`: código viejo (valuación, estrategias Pine, correlación en Excel). Gitignoreada, solo local.
 
 ## Agregar cosas
 - Un activo o ratio: editarlo en `common/watchlist.yaml` y `make update`.

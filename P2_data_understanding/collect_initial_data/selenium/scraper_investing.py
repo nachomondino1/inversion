@@ -1,16 +1,22 @@
 
 # Importo librerias
 import sys
-sys.path.append('.')  # Fallaba el import de main
+sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[3]))
 import pandas as pd
 from web_scraping_selenium import Crawler
 from tqdm import tqdm
 from datetime import datetime, timedelta
+from common.set_up_logging import logger
+from common import config
 import re
-from set_up_logging import logger
+from random import randint
+from time import sleep
+
+# Investing.com
+# Investing.com es una de las mayores plataformas de información financiera y tiene un interés muy alto en proteger sus datos, su infraestructura y su experiencia de usuario.
 
 
-class FinvizCrawler(Crawler):
+class InvestingCrawler(Crawler):
 
     def __init__(self, headless: bool = True, browser: str = "Chrome", _print: bool = False):
         super().__init__(headless, browser)
@@ -52,13 +58,35 @@ class FinvizCrawler(Crawler):
         if self._print:
             print(f"Data:: {d_row}")
         return d_row
+    
+    def extract_income_statement(self):
+
+        table = super().extract_tag(xpath='//table[contains(@class, "indicators-table_table--freeze-column")]', sec_wait=self.SEC_WAIT_MAX)
+        print(table)
+
+        rows = super().extract_tags(tag_inicial=table, xpath='./tbody/tr[contains(@class, "cursor-pointer")]', sec_wait=self.SEC_WAIT_MAX)
+        print(len(rows))
+
+        # cursor-pointer [&:not(.no-hover):hover_svg]:text-link indicators-table_row__Q16TJ # row
+        # indicators-table_row__Q16TJ indicators-table_no-hover__RZkJC # no row
+
+        pass
+
+
+    def extract_balance_sheet(self):
+        pass
+
+    def extract_cashflow(self):
+        pass
    
 def extract_data(l_tickers):
 
+    tickers = pd.read_excel(config.P2_DATA / 'investing' / 'tickers.xlsx')
+
     # DEFINCION DE PARAMETROS & VARIABLES
-    crawler = FinvizCrawler(headless=False)
+    crawler = InvestingCrawler(headless=False)
     df = pd.DataFrame()
-    progress_bar = tqdm(total=len(l_tickers), ncols=80)  # Inicializo barra de progreso
+    
     current_datetime = datetime.now()
     current_date = current_datetime.date()
     print(current_date)
@@ -66,34 +94,52 @@ def extract_data(l_tickers):
     # Accept cookies (a veces no llega a cargar, igual creo que no afecta)
     # crawler.accept_cookies()
 
-    # Ingreso a finviz
-    crawler.driver.get('https://finviz.com')
+    # Ingreso a pagina
+    crawler.driver.get('https://www.investing.com/')
+    progress_bar = tqdm(total=len(l_tickers), ncols=80)  # Inicializo barra de progreso
+
+    l_statements = ['income-statement', 'balance-sheet']
 
     for ticker in l_tickers:
         print(f'TICKER: {ticker}')
 
-        # Busco ticker
-        crawler.search_ticker(ticker)
+        url_statement = tickers.loc[tickers['ticker'] == ticker, 'investing'].values
+        crawler.driver.get(url_statement)
 
-        # Extraccion de campos        
-        d_data = crawler.extract_fields()
-        print(d_data)
-        
-        # Guardo datos del partido
-        df = pd.concat([df, pd.DataFrame(d_data, index=[ticker])])
-        progress_bar.update(1)
+        # name = ...
+
+        # Por estado financiero
+        for statement in l_statements:
+
+            # entro a pagina del sticker y al statement
+            # url = f"https://www.investing.com/equities/{name}-{statement}"
+            # crawler.driver.get(url)
+
+            # Extraccion de campos        
+            sleep(randint(2,5))
+            d_data = crawler.extract_income_statement()
+            print(d_data)
+            
+            
+            crawler.driver.close()
+            raise ValueError
+            
+            # Guardo datos del partido
+            df = pd.concat([df, pd.DataFrame(d_data, index=[ticker])])
+            progress_bar.update(1)
 
     # Finalizada la extraccion, cierro el web browser automático
     progress_bar.close()
     crawler.driver.close()
 
     # Guardo partidos de la season (por seguridad)
-    df.to_excel(f'./data/{current_date}.xlsx', index=True)
+    df.to_excel(config.P2_DATA / 'investing' / f'{current_date}.xlsx', index=True)
     return df
     
 # Código que se ejecuta solo cuando el archivo se ejecuta directamente
 if __name__ == "__main__":
     # Parametros de corrida
     l_tickers = ["GOOG", "AMZN", "NFLX", "TSLA", "MELI", "UBER", "ABNB", "CRWD", "RYAAY", "DESP", "YPF", "IBKR", "NVDA", "BABA"]
+    l_tickers = ["NVDA"]
 
     df = extract_data(l_tickers)
