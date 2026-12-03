@@ -6,3 +6,4 @@
 - **Sheet por CSV export público** (sin credenciales); el link tiene que seguir siendo "cualquiera con el enlace".
 - **Correlación sobre retornos mensuales de 3 años**, no diarios: evita ruido de husos horarios entre mercados.
 - **Fases P1, P4, P5 vacías** por ahora (README mínimo).
+- **Una sola rama permanente (`master`)** + ramas temporales por cambio: se prueba en local, PR a `master`, y se borra la temporal al mergear. Sin `staging`/`prod` hasta que el proyecto lo necesite.
