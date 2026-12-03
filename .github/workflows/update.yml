@@ -14,10 +14,14 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install pandas numpy pyyaml requests yfinance openpyxl
+      # Precios: críticos (sin ellos no hay indicadores ni alertas). CAPE y sectores son secundarios:
+      # si su fuente falla ese día, el resto sigue (y las alertas también).
+      - run: python P2_data_understanding/collect_initial_data/yfinance/collect_prices.py
+      - run: python P2_data_understanding/collect_initial_data/sheet/collect_cape.py
+        continue-on-error: true
+      - run: python P2_data_understanding/collect_initial_data/yfinance/collect_sector_weights.py
+        continue-on-error: true
       - run: |
-          python P2_data_understanding/collect_initial_data/yfinance/collect_prices.py
-          python P2_data_understanding/collect_initial_data/sheet/collect_cape.py
-          python P2_data_understanding/collect_initial_data/yfinance/collect_sector_weights.py
           python P3_data_preparation/construct_indicators.py
           python P3_data_preparation/construct_drawdowns.py
           python P3_data_preparation/construct_investors.py
