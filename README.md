@@ -1,0 +1,26 @@
+# Inversión: tablero personal
+
+## Comandos
+
+```bash
+make update   # baja precios (Yahoo) + CAPE (Sheet), recalcula indicadores
+make serve    # tablero en http://localhost:8123
+make test     # tests
+make alerts   # evalúa common/alerts.yaml (manda mail si hay SMTP_*)
+```
+
+## Qué es
+Un solo lugar con lo que uso para decidir el portafolio: precios, ratios (SP500/Oro, US/Ex-US, Acciones/Bonos) con su percentil histórico, CAPE por país y correlaciones. Las reglas de alerta ("cuando SP500 toque X, hacé Y") viven en `common/alerts.yaml`.
+
+## Estructura (CRISP-DM, ver playbook en `utils/`)
+- `common/`: `config.py`, `watchlist.yaml` (qué activos y ratios), `alerts.yaml`.
+- `P2_data_understanding/collect_initial_data/`: `yfinance/` (precios), `sheet/` (CAPE por país), `selenium/` (scrapers de finviz e investing, se corren a mano).
+- `P3_data_preparation/construct_indicators.py`: retornos, ratios, percentiles, correlaciones.
+- `P6_deployment/`: `generate_site.py`, `check_alerts.py`.
+- `site/`: lo que se publica. `data/`: datos generados (no versionados).
+- `old/`: código viejo (valuación, estrategias Pine, correlación en Excel). Gitignoreada, solo local.
+
+## Agregar cosas
+- Un activo o ratio: editarlo en `common/watchlist.yaml` y `make update`.
+- Una alerta: `common/alerts.yaml` (`price`, `ratio`, `ratio_pctile`).
+- Mail: secrets `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `ALERT_TO` en GitHub (o `.env` local).

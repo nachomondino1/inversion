@@ -1,6 +1,10 @@
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+import sys
 sys.path.append('.')  # Fallaba el import de main
-from set_up_logging import logger
+from common.set_up_logging import logger
 from selenium import webdriver
 from webdriver_manager.chrome import ChromeDriverManager
 from webdriver_manager.firefox import GeckoDriverManager
@@ -31,7 +35,7 @@ class Crawler:
 
     def get_chrome_version(self):
         """
-        Detecta la version de mi Google Chrome. Esto es para poder crear el chrome driver con la misma version para evitar el problema de incompatibilidad de versiones.
+        Detecta la version de Google Chrome en mi compu local. Esto es para poder crear el chrome driver con la misma version para evitar el problema de incompatibilidad de versiones.
         """
         system = platform.system()
         try:
@@ -94,18 +98,17 @@ class Crawler:
             options.add_argument("--headless")
 
         try:
-            # Intentar instalar la última versión del ChromeDriver
+            # 1) Inicializar ChromeDriver con la última versión disponible 
             chrome_driver = ChromeDriverManager().install()
             driver = webdriver.Chrome(service=Service(chrome_driver), options=options)
             logger.critical("ChromeDriver initialized with the latest version")
             return driver
         
         except Exception as e:
-            # logger.error(f"Failed to inicialize the ChromeDriver with the latest version: {e}")
-            logger.error(f"Failed to inicialize the ChromeDriver with the latest version.")
+            logger.error(f"Failed to inicialize the ChromeDriver with the latest version: {e}. \n Posibles soluciones: \n1) Tenes una actualizacion de software pendiente en tu compu. \n2) Tenes que eliminar caché de webdriver-manager (abri terminal y ejecutá 'rm -rf ~/.wdm') \n3) Cerrar Google Chrome y volver a ejecutar el script.")
 
             try:
-                # Obtener la versión de Chrome instalada
+                # 2) Inicializar ChromeDriver con la versión de Google Chorme en mi compu
                 chrome_version = self.get_chrome_version()
                 if chrome_version:
                     logger.info(f"Detected Google Chrome version: {chrome_version}")
@@ -117,13 +120,12 @@ class Crawler:
                     logger.error("Failed to detect Google Chrome version")
                 
             except Exception as e:
-                # logger.error(f"Failed to inicialize the chromedriver with the same version of yout Google Chrome: {e}")
-                logger.error(f"Failed to inicialize the chromedriver with the same version of yout Google Chrome.")
+                logger.error(f"Failed to inicialize the chromedriver with the same version of yout Google Chrome.")  # logger.error(f"Failed to inicialize the chromedriver with the same version of yout Google Chrome: {e}")
 
                 try:
-                    # Inicializar chrome desde archivo ejecutable
+                    # 3) Inicializar ChromeDriver desde archivo ejecutable (actualizar versión desde https://googlechromelabs.github.io/chrome-for-testing/)
                     chrome_driver_path = '/Users/nachomondino/Documents/chromedriver' # Ultima actualizacion: 31 Agosto 2024
-                    return webdriver.Chrome(service=Service(chrome_driver_path), options=options)  # Es none cuando lo inicializo en driver y despues 
+                    return webdriver.Chrome(service=Service(chrome_driver_path), options=options)  # Es none si retorno la variable "driver" con el chorme driver desde ejecutable
                 
                 except Exception as e:
                     logger.error(f"Failed to inicialize the chromedriver from executable")
@@ -152,11 +154,16 @@ class Crawler:
     def extract_tag(self, xpath: str, xpath_alt: str = None, tag_inicial=None, attribute: str = None, text:bool = False, sec_wait: float = 10, print_fail: bool = True):
         """
         Extrae texto de un tag
-        :param xpath: XPATH del tag del cual extraer datos
-        :param tag_inicial: Selenium Web Element desde el cual se busca el xpath
-        :param attribute: String con el nombre del atributo a extraer del tag
-        :param text: True para extraer texto del tag
-        :return: String. En caso que falle la extraccion, None
+        
+        # Parameters
+            xpath: XPATH del tag del cual extraer datos
+            tag_inicial: Selenium Web Element desde el cual se busca el xpath. 
+                Si usas tag_inicial el xpath debe empezar con un punto (".//") para buscar dicho xpath desde el tag (y desde todo el html)
+            attribute: String con el nombre del atributo a extraer del tag (e.g. "href")
+            text: True para extraer texto del tag
+        
+        # Return
+            String. En caso que falle la extraccion, None
         """
         tag_inicial = self.driver if tag_inicial is None else tag_inicial  # Tag desde el que buscar el xpath
         xpaths = [xpath] if xpath_alt is None else [xpath, xpath_alt]
@@ -203,9 +210,10 @@ class Crawler:
     def click_boton(self, tag_boton, sec_wait: float = 10):
         """
         Click en boton
-        :param tag_boton: Selenium Web Element. Tag HTML (y no xpath) sobre el cual hacer click.
-        :param sec_wait: Integer. Espera maxima para encontrar el boton y hacer click.
-        :return:
+
+        # Parameters:
+            tag_boton: Selenium Web Element. Tag HTML (y no xpath) sobre el cual hacer click.
+            sec_wait: Integer. Espera maxima para encontrar el boton y hacer click.            
         """
         if tag_boton is not None:
             try:
@@ -250,11 +258,18 @@ class Crawler:
         tag_boton = self.extract_tag(xpath=xpath_boton)
         self.click_boton(tag_boton)
 
-    def fill_form(self, xpath_input, text):
+    # Login website
+    def fill_form(self, xpath_input, text, enter=True):
+        """
+        Carga de texto en input.
+        """
         # Busco tag input para el usuario y escribo el usuario
         input_tag = WebDriverWait(self.driver, 10).until(EC.presence_of_element_located((By.XPATH, xpath_input)))
         input_tag.send_keys(text)
-        input_tag.send_keys(Keys.ENTER)
+
+        # Si no hay opciones que elegir
+        if enter:
+            input_tag.send_keys(Keys.ENTER)
 
         # Si hay opciones que elegir
         # ...
@@ -262,6 +277,13 @@ class Crawler:
     def login_website(self, user, password, xpath_user, xpath_pass, xpath_boton_login, xpath_boton_validate_user=None):
         """
         Login website
+
+        # Parameters:
+            user: Tu usuario (string).
+            password: Tu password (string).
+            xpath_user: Xpath del input donde cargar usuario (string)
+            xpath_pass: Xpath del input donde cargar password (string)
+            xpath_boton_login: Xpath del boton donde clickear para hacer login (string)
         """
         # Busco tag input para el usuario y escribo el usuario
         self.fill_form(xpath_user, user, enter=False)
@@ -279,3 +301,28 @@ class Crawler:
         # Localizo el boton "Iniciar sesion" y lo clickeo
         tag_boton = self.extract_tag(xpath=xpath_boton_login)
         self.click_boton(tag_boton)
+
+    # Select option in multiple choice input
+    def select_option(self, option, xpath_flechita, xpath_input):
+        """
+        Seleccionar una opcion de un input multiple choice
+
+        # Parameters
+            option: Opcion a seleccionar (string)
+            xpath_input: Xpath del input multiple choice (string)
+            xpath_options: Xpath del listado de opciones (string)
+        """
+        # Click en flechita para desplegar opciones
+        tag_flechita = self.extract_tag(xpath=xpath_flechita)
+        self.click_boton(tag_boton=tag_flechita)
+        sleep(1) # Tiempo para que despliegue las opciones y cargen
+
+        # Ubicar tag input donde escribir
+        tag_input = self.extract_tag(xpath=xpath_input)
+
+        # Cargo opcion
+        tag_input.send_keys(option)
+
+        # Click en primera opcion
+        tag_input.send_keys(Keys.RETURN)
+        sleep(1) # Tiempo para que carue la pagina luego del enter

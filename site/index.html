@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi tablero de inversión</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header>
+  <h1>Tablero de inversión</h1>
+  <p id="updated" class="muted"></p>
+</header>
+<main>
+  <section><h2>Precios</h2><div id="assets" class="table-wrap"></div></section>
+  <section><h2>Ratios: ¿qué está caro y qué barato?</h2>
+    <p class="muted">Percentil alto = el primero rindió mucho más que el segundo históricamente (favorece al segundo si creés en reversión a la media).</p>
+    <div id="ratios" class="grid"></div></section>
+  <section><h2>Valuación (CAPE) por país</h2><div id="cape"></div></section>
+  <section><h2>Correlaciones (retornos mensuales, últimos 3 años)</h2><div id="corr" class="table-wrap"></div></section>
+</main>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

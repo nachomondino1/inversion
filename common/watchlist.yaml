@@ -1,0 +1,24 @@
+# Activos a seguir. key = nombre de columna; ticker = símbolo de Yahoo Finance.
+assets:
+  - {key: SP500, ticker: "^GSPC", name: S&P 500, group: Indices}
+  - {key: NASDAQ, ticker: "^NDX", name: Nasdaq 100, group: Indices}
+  - {key: GOLD, ticker: "GC=F", name: Oro (futuro), group: Commodities}
+  - {key: SILVER, ticker: "SI=F", name: Plata (futuro), group: Commodities}
+  - {key: TLT, ticker: TLT, name: Bonos US 20+ años, group: Renta fija}
+  - {key: SHY, ticker: SHY, name: Bonos US 1-3 años, group: Renta fija}
+  - {key: VT, ticker: VT, name: Mundo (VT), group: Regiones}
+  - {key: VTI, ticker: VTI, name: US total, group: Regiones}
+  - {key: VXUS, ticker: VXUS, name: Ex-US, group: Regiones}
+  - {key: EEM, ticker: EEM, name: Emergentes, group: Regiones}
+  - {key: EWG, ticker: EWG, name: Alemania, group: Paises}
+  - {key: EWJ, ticker: EWJ, name: Japón, group: Paises}
+  - {key: EWZ, ticker: EWZ, name: Brasil, group: Paises}
+  - {key: FXI, ticker: FXI, name: China, group: Paises}
+  - {key: INDA, ticker: INDA, name: India, group: Paises}
+  - {key: ARGT, ticker: ARGT, name: Argentina, group: Paises}
+
+# Ratios A/B: sube cuando A rinde más que B.
+ratios:
+  - {key: SP500_GOLD, num: SP500, den: GOLD, name: S&P 500 / Oro}
+  - {key: US_EXUS, num: VTI, den: VXUS, name: US / Ex-US}
+  - {key: SP500_TLT, num: SP500, den: TLT, name: Acciones / Bonos largos}
