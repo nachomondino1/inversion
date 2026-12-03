@@ -46,10 +46,48 @@ function corr(c) {
   return h + "</table>";
 }
 
+const MINE_KEY = "mi-portafolio";
+const loadMine = () => JSON.parse(localStorage.getItem(MINE_KEY) || "{}");
+
+function diversification(dv) {
+  const blocks = [["country", "País"], ["sector", "Sector"], ["size", "Tamaño"]].filter(([k]) => dv[k]);
+  return blocks.map(([k, title]) => {
+    let h = `<div class="card"><h3>${title}</h3>${k === "size" ? `<p class="muted">${dv.size_note}</p>` : ""}
+      <table><tr><th></th><th>Ref. %</th><th>Yo %</th><th>Dif.</th></tr>`;
+    for (const r of dv[k])
+      h += `<tr><td>${r.name}</td><td>${r.weight.toFixed(1)}</td>
+        <td><input class="mine" data-k="${k}|${r.name}" data-ref="${r.weight}" type="number" min="0" max="100" step="0.1"></td>
+        <td class="diff"></td></tr>`;
+    return h + `<tr><td>Total</td><td>${dv[k].reduce((a, r) => a + r.weight, 0).toFixed(0)}</td><td class="tot" data-block="${k}"></td><td></td></tr></table></div>`;
+  }).join("");
+}
+
+function wireMine() {
+  const mine = loadMine();
+  const refresh = () => {
+    document.querySelectorAll("input.mine").forEach(i => {
+      const d = i.parentElement.nextElementSibling;
+      const dv = i.value - i.dataset.ref; d.textContent = i.value === "" ? "" : (dv > 0 ? "+" : "") + dv.toFixed(1) + " pp";
+    });
+    document.querySelectorAll(".tot").forEach(t => {
+      const sum = [...document.querySelectorAll("input.mine")].filter(i => i.dataset.k.startsWith(t.dataset.block + "|")).reduce((a, i) => a + (parseFloat(i.value) || 0), 0);
+      t.textContent = sum ? sum.toFixed(0) : "";
+    });
+  };
+  document.querySelectorAll("input.mine").forEach(i => {
+    i.value = mine[i.dataset.k] ?? "";
+    i.addEventListener("input", () => {
+      const m = loadMine(); m[i.dataset.k] = i.value; localStorage.setItem(MINE_KEY, JSON.stringify(m)); refresh();
+    });
+  });
+  refresh();
+}
+
 fetch("data/indicators.json").then(r => r.json()).then(d => {
   $("updated").textContent = "Actualizado: " + d.generated;
   $("assets").innerHTML = assets(d.assets);
   $("ratios").innerHTML = ratios(d.ratios);
   if (d.cape) $("cape").innerHTML = cape(d.cape);
   $("corr").innerHTML = corr(d.correlations);
+  if (d.diversification) { $("div").innerHTML = diversification(d.diversification); wireMine(); }
 });

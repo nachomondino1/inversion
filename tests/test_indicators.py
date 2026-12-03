@@ -40,3 +40,17 @@ class Alerts(unittest.TestCase):
     def test_unknown_key_ignored(self):
         rules = [{"id": "x", "kind": "price", "key": "NOPE", "op": ">=", "value": 1, "message": "m"}]
         self.assertEqual(evaluate(rules, self.ind), [])
+
+
+class Diversification(unittest.TestCase):
+    def test_weights_block_adds_other(self):
+        from P3_data_preparation.construct_indicators import weights_block
+        df = pd.DataFrame({"country": ["A", "B"], "weight_pct": [60.0, 30.0]})
+        rows = weights_block(df, "country", add_other=True)
+        self.assertEqual(rows[-1], {"name": "Otros", "weight": 10.0})
+
+    def test_parse_weights(self):
+        from P2_data_understanding.collect_initial_data.sheet.collect_cape import parse_weights
+        text = ',1.50%,62.40%,97.2%\nDate,Australia,USA,Promedio\n'
+        s = parse_weights(text)
+        self.assertEqual(s.to_dict(), {"Australia": 1.5, "USA": 62.4})

@@ -18,3 +18,4 @@ svg{width:100%;height:110px;display:block;margin-top:6px}
 .bar{background:var(--line);height:6px;border-radius:3px;margin:6px 0}
 .bar i{display:block;height:6px;border-radius:3px;background:var(--accent)}
 td.cell{text-align:center;color:#fff;min-width:44px}
+input.mine{width:64px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:2px 4px;text-align:right}

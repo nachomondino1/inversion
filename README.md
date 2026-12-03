@@ -21,6 +21,7 @@ Un solo lugar con lo que uso para decidir el portafolio: precios, ratios (SP500/
 - `old/`: código viejo (valuación, estrategias Pine, correlación en Excel). Gitignoreada, solo local.
 
 ## Agregar cosas
+- Referencia de tamaño (large/mid/small): editar `common/reference.yaml`. País y sector se bajan solos.
 - Un activo o ratio: editarlo en `common/watchlist.yaml` y `make update`.
 - Una alerta: `common/alerts.yaml` (`price`, `ratio`, `ratio_pctile`).
 - Mail: secrets `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `ALERT_TO` en GitHub (o `.env` local).

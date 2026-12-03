@@ -99,12 +99,34 @@ def cape_stats(cape: pd.DataFrame) -> dict:
     }
 
 
+def weights_block(df: pd.DataFrame, label_col: str, add_other: bool = False) -> list:
+    rows = [{"name": r[label_col], "weight": round(float(r["weight_pct"]), 2)} for _, r in df.iterrows()]
+    rows.sort(key=lambda x: -x["weight"])
+    other = 100 - sum(r["weight"] for r in rows)
+    if add_other and other > 0.5:
+        rows.append({"name": "Otros", "weight": round(other, 2)})
+    return rows
+
+
+def diversification() -> dict:
+    """Referencia de diversificación: país (Sheet), sector (VT, Yahoo) y tamaño (a mano)."""
+    out = {}
+    if config.COUNTRY_WEIGHTS_CSV.exists():
+        out["country"] = weights_block(pd.read_csv(config.COUNTRY_WEIGHTS_CSV), "country", add_other=True)
+    if config.SECTOR_WEIGHTS_CSV.exists():
+        out["sector"] = weights_block(pd.read_csv(config.SECTOR_WEIGHTS_CSV), "sector")
+    ref = yaml.safe_load(config.REFERENCE_YAML.read_text())["size"]
+    out["size"] = [{"name": k, "weight": float(v)} for k, v in ref["weights_pct"].items()]
+    out["size_note"] = f"{ref['source']} · {ref['as_of']}"
+    return out
+
+
 def build() -> dict:
     wl = yaml.safe_load(config.WATCHLIST.read_text())
     prices = pd.read_csv(config.PRICES_CSV, index_col="date", parse_dates=True)
     out = {"generated": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"),
            "assets": asset_stats(prices, wl["assets"]), "ratios": ratio_stats(prices, wl["ratios"]),
-           "correlations": correlations(prices)}
+           "correlations": correlations(prices), "diversification": diversification()}
     if config.CAPE_CSV.exists():
         out["cape"] = cape_stats(pd.read_csv(config.CAPE_CSV, index_col="date", parse_dates=True))
     return out

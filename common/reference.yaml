@@ -1,0 +1,10 @@
+# Referencias que no hay forma confiable de bajar automáticamente. Editalas a mano.
+# Tamaño de empresas: % del valor de mercado de acciones (por capitalización).
+# OJO: valores aproximados de arranque; reemplazalos por la fuente que uses (fecha abajo).
+size:
+  as_of: "2026-12-03 (aproximado, sin verificar)"
+  source: "Aproximación inicial; actualizar con la distribución que uses como referencia"
+  weights_pct:
+    Large cap: 72
+    Mid cap: 20
+    Small cap: 8
