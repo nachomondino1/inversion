@@ -18,7 +18,7 @@
 <header><h1>🌍 Renta variable por país</h1><p class="muted lead">Dentro de las acciones, ¿en qué países estoy? Qué está caro, qué barato y cómo me comparo con el mercado mundial.</p><p id="updated" class="muted"></p></header>
 <main>
   <section><h2>US o resto del mundo</h2>
-    <p class="muted">Cada ratio es el precio de A sobre el de B. Se lee en desvíos de su media (z): arriba de +1 conviene comprar B, debajo de −1 conviene comprar A, ±2 es extremo (igual que las alertas). La balanza muestra dónde está hoy el ratio frente a su historia: si el punto se corre hacia un lado, ese activo se encareció contra el otro, y lo que dice la historia es comprar el que quedó más barato. Cuando «Comprar» se resalta, el desvío ya pasó ±1. Es histórico, no una predicción.</p><div id="ratios-rv" class="grid"></div></section>
+    <p class="muted"><b>Ratio:</b> precio de A sobre el de B. Lejos de su media suele volver hacia ella; la balanza marca cuál conviene comprar.</p><div id="ratios-rv" class="grid"></div></section>
   <section><h2>CAPE por país</h2><p class="muted">Valuación ajustada por ciclo: más alto = más caro frente a su propia historia. Se mide en <strong>percentiles</strong> y no en desvíos estándar: la distribución del CAPE no es normal (tiene cola hacia los valores caros y es muy persistente), así que "±2 desvíos" no equivale a "pasa el 5% de las veces". Un percentil 95 sí significa que solo el 5% de su historia estuvo más caro.</p><div id="cape"></div></section>
   <section><h2>Correlación entre países</h2>
     <p class="muted" id="corr-countries-note"></p><div id="corr-countries" class="table-wrap"></div></section>
