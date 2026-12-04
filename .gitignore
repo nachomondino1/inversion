@@ -4,11 +4,7 @@ venv/
 .env
 data/P2_data_understanding/*
 !data/P2_data_understanding/price_countries/
-!data/P2_data_understanding/prices.csv
-!data/P2_data_understanding/prices_price_only.csv
-!data/P2_data_understanding/macro.csv
 data/P3_data_preparation/*
-!data/P3_data_preparation/corr_matrix.xlsx
 !data/P3_data_preparation/corr_countries.json
 data/P6_deployment/
 site/data/indicators.json

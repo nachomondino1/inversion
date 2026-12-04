@@ -1,7 +1,7 @@
 """Matriz de correlación (Pearson) de retornos mensuales entre ETFs por país.
 
 Lee los CSV de Investing de data/P2_data_understanding/price_countries/ (columna "Change %"),
-escribe data/P3_data_preparation/corr_matrix.xlsx y corr_countries.json (lo muestra la página).
+escribe data/P3_data_preparation/corr_countries.json (lo muestra la página).
 Se corre a mano cuando se actualizan los CSV: python P3_data_preparation/construct_correlation_matrix.py
 """
 import json
@@ -40,13 +40,12 @@ def main():
         sys.exit(f"No hay CSV en {folder}")
     corr = build_matrix(folder)
     config.P3_DATA.mkdir(parents=True, exist_ok=True)
-    corr.to_excel(config.CORR_XLSX)
     months = pd.concat({f.stem: read_returns(f) for f in folder.glob("*.csv") if read_returns(f) is not None}, axis=1)
     payload = {"keys": list(corr.columns), "months": int(months.dropna(how="all").shape[0]),
                "from": months.index.min().strftime("%Y-%m"), "to": months.index.max().strftime("%Y-%m"),
                "matrix": [[None if pd.isna(v) else round(float(v), 2) for v in row] for row in corr.values]}
     config.CORR_COUNTRIES_JSON.write_text(json.dumps(payload, ensure_ascii=False))
-    print(f"OK {len(corr)} ETFs, {payload['months']} meses ({payload['from']} a {payload['to']}) -> {config.CORR_XLSX.name}")
+    print(f"OK {len(corr)} ETFs, {payload['months']} meses ({payload['from']} a {payload['to']}) -> {config.CORR_COUNTRIES_JSON.name}")
 
 
 if __name__ == "__main__":

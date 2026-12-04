@@ -1,6 +1,7 @@
 import json
 import os
 import unittest
+import unittest.mock
 from unittest import mock
 
 import numpy as np
@@ -137,11 +138,25 @@ class RespaldoDePrecios(unittest.TestCase):
         d = pd.date_range("2000-01-03", periods=6, freq="B")
         old = pd.DataFrame({"A": [1, 2, 3, 4, 5, 6.], "B": [9.0] * 6}, index=d)
         old.index.name = "date"
-        f = Path(tempfile.mkdtemp()) / "x.csv"
-        old.to_csv(f)
-        out = with_backup(pd.DataFrame({"A": [8, 10, 12.]}, index=d[3:]), f)   # Yahoo acortó el historial y perdió B
+        folder = Path(tempfile.mkdtemp())
+        old.to_csv(folder / "x.csv")
+        with unittest.mock.patch("common.config.backup_dir", return_value=folder):
+            out = with_backup(pd.DataFrame({"A": [8, 10, 12.]}, index=d[3:]), Path("data/x.csv"))   # Yahoo acortó el historial y perdió B
         self.assertEqual(out["A"].tolist(), [2, 4, 6, 8, 10, 12])               # tramo viejo reescalado para empalmar
         self.assertEqual(out["B"].tolist(), [9.0] * 6)
+
+
+class RenovarRespaldo(unittest.TestCase):
+    def test_no_pierde_datos(self):
+        from P2_data_understanding.collect_initial_data.yfinance.backup_prices import compare
+        d = pd.date_range("2000-01-03", periods=10, freq="B")
+        old = pd.DataFrame({"A": range(10), "B": range(10)}, index=d, dtype=float)
+        mejor = old.reindex(pd.date_range("2000-01-03", periods=12, freq="B"))
+        mejor["A"] = range(12)                                                      # A ganó dos días; B quedó igual (con NaN al final)
+        self.assertEqual(compare(old, mejor), ([], ["A"]))                          # A ganó dos días, B quedó igual
+        acortado = old.copy(); acortado.loc[d[:3], "A"] = float("nan")              # Yahoo perdió el comienzo de A
+        self.assertEqual(len(compare(old, acortado)[0]), 1)
+        self.assertEqual(len(compare(old, old.drop(columns="B"))[0]), 1)           # falta una serie
 
 
 class Diversification(unittest.TestCase):

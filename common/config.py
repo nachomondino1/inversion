@@ -6,6 +6,7 @@ DATA_DIR = ROOT / "data"
 P2_DATA = DATA_DIR / "P2_data_understanding"
 P3_DATA = DATA_DIR / "P3_data_preparation"
 P6_DATA = DATA_DIR / "P6_deployment"
+BACKUP_DIR = DATA_DIR / "backup"   # COPIA DE SEGURIDAD de los precios de Yahoo, en una carpeta con la fecha (AAAA-MM-DD); hay una sola
 SITE_DIR = ROOT / "site"
 
 WATCHLIST = ROOT / "common" / "watchlist.yaml"
@@ -19,11 +20,15 @@ COUNTRY_WEIGHTS_CSV = P2_DATA / "country_weights.csv"  # peso de cada país en e
 SECTOR_WEIGHTS_CSV = P2_DATA / "sector_weights.csv"    # pesos sectoriales de VT (Yahoo)
 REFERENCE_YAML = ROOT / "common" / "reference.yaml"    # referencias cargadas a mano (tamaño)
 PRICE_COUNTRIES_DIR = P2_DATA / "price_countries"       # CSV mensuales exportados a mano de Investing (versionados)
-CORR_XLSX = P3_DATA / "corr_matrix.xlsx"               # matriz de correlación entre países (versionada)
-CORR_COUNTRIES_JSON = P3_DATA / "corr_countries.json"  # la misma matriz para la página
+CORR_COUNTRIES_JSON = P3_DATA / "corr_countries.json"  # matriz de correlación entre países, para la página (versionada)
 INDICATORS_JSON = P3_DATA / "indicators.json"
 INVESTORS_JSON = P3_DATA / "investors.json"            # experimento de los cinco inversores (página Caídas)
 DRAWDOWNS_JSON = P3_DATA / "drawdowns.json"            # caídas del S&P 500 (página Caídas)
 
 CAPE_SHEET_ID = "1NugBR4SzWKnUJThRaT7ivS48YJxmaFV6HJMUQ9AIhrE"
 CAPE_SHEET_GID = "1021625034"  # pestaña "Data"
+
+
+def backup_dir():
+    """Carpeta de la copia de seguridad vigente (la de fecha más reciente), o None si no hay."""
+    return max((d for d in BACKUP_DIR.glob("*") if d.is_dir()), default=None)

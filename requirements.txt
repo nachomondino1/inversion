@@ -3,8 +3,3 @@ pandas
 pyyaml
 requests
 yfinance
-# solo para los scrapers de Selenium (P2_data_understanding/collect_initial_data/selenium)
-selenium
-webdriver-manager
-tqdm
-openpyxl

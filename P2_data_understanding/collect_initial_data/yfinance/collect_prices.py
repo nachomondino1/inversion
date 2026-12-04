@@ -67,11 +67,13 @@ def collect(assets, macro=()):
     return total[[k for k in keys if k in total.columns]], price[[k for k in keys if k in price.columns]], macro_df
 
 
-def with_backup(new, path):
+def with_backup(new, path):  # path = CSV de salida; el respaldo es el del mismo nombre en la copia vigente de data/backup/
     """Completa lo que Yahoo no devolvió con el CSV guardado (el respaldo del repo): columnas que faltan y fechas anteriores
     al primer dato nuevo (si Yahoo acortara el historial). Lo nuevo manda donde hay datos de los dos; el tramo viejo se
     reescala para empalmar en la primera fecha en común (los dividendos reescriben el retorno total hacia atrás)."""
-    if not path.exists():
+    folder = config.backup_dir()
+    path = folder / path.name if folder else None
+    if path is None or not path.exists():
         return new
     old = pd.read_csv(path, index_col="date", parse_dates=True)
     out = new.copy()
