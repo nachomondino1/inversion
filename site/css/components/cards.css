@@ -57,3 +57,6 @@ svg.spark .sigma.s2{opacity:1;stroke-dasharray:2 2}
 .chips-actions{display:flex;gap:8px;margin-top:8px}
 .chips-actions button{font:inherit;font-size:.8rem;padding:2px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer}
 .chips-actions button:hover{background:var(--accent-soft);color:var(--text)}
+details.example{margin:10px 0 4px}
+details.example>summary{cursor:pointer;color:var(--accent);font-size:.85rem;font-weight:600}
+details.example>summary:hover{text-decoration:underline}

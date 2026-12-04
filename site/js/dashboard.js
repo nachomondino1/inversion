@@ -25,32 +25,43 @@ function verdict(r) {
   return `<p class="verdict ${cls}">${txt}</p>`;
 }
 
-function trendingCard(r) {
-  const pct = v => (v * 100).toFixed(1) + "%";
-  const state = r.last >= 0 ? `${r.num_label} en máximos relativos` : `${r.num_label} lleva ${r.years_below} años abajo de su máximo vs. ${r.den_label}`;
-  const chart = spark(r.series.dates, r.series.values.map(v => v * 100)).replace(/ ?<p class="chart-note">.*?<\/p>/s, "");  // eje en %, sin la nota de extremos
-  return `<div class="card"><h3>${r.name}<span class="kind dd">Caída relativa</span></h3><p class="verdict muted">${state}</p>
-    <div><span class="big">${pct(r.last)}</span><span class="muted"> hoy · peor ${pct(r.max_dd)} · racha más larga ${r.longest_below} años abajo</span></div>
-    ${chart}</div>`;
+// Balanza compartida por ratios y caídas relativas: el punto grande es la posición de hoy (0-100) y los claros, la de hace 12 y 6 meses.
+const TRAIL = [[12, .22], [6, .5]];  // [meses atrás, opacidad]: más viejo, más clarito
+const rankUp = (vs, v) => vs.filter(x => x <= v).length / vs.length * 100;    // ratio: percentil histórico
+const rankDeep = (vs, v) => vs.filter(x => x >= v).length / vs.length * 100;  // caída: 100 = tan abajo como en su peor momento
+function scale(r, rank, pos, left, right, onLeft, onRight, note) {
+  const {dates, values} = r.series, t = new Date(dates.at(-1));
+  const past = TRAIL.map(([m, o]) => {
+    const d = new Date(t); d.setMonth(d.getMonth() - m);
+    const i = dates.findLastIndex(x => x <= d.toISOString().slice(0, 10));
+    if (i < 0) return "";
+    const p = rank(values, values[i]);
+    return `<i class="past" style="left:${p.toFixed(1)}%;opacity:${o}" title="Hace ${m} meses: ${p.toFixed(0)}"></i>`;
+  }).join("");
+  return `<div class="scale"><div class="scale-track">${past}<i style="left:${pos}%"></i></div>
+    <div class="scale-ends"><span${onLeft ? ' class="on"' : ""}>${left}</span><span${onRight ? ' class="on"' : ""}>${right}</span></div>
+    <p class="scale-note">Puntos claros: dónde estaba hace 6 y 12 meses. ${note}</p></div>`;
 }
 
-// Percentil histórico que tenía el ratio hace `months` meses (sobre la misma serie), para mostrar la tendencia en la balanza.
-function pastPctile(r, months) {
-  const {dates, values} = r.series, t = new Date(dates.at(-1));
-  t.setMonth(t.getMonth() - months);
-  const i = dates.findLastIndex(d => d <= t.toISOString().slice(0, 10));
-  return i < 0 ? null : values.filter(x => x <= values[i]).length / values.length * 100;
+// Caída relativa: la balanza va de "en máximos" (sin señal) a "muy abajo" (la historia suele premiar comprar A). Se activa desde el 75%.
+function trendingCard(r) {
+  const pct = v => (v * 100).toFixed(1) + "%";
+  const pos = rankDeep(r.series.values, r.last), deep = pos >= 75;
+  const state = r.last >= 0 ? `${r.num_label} en máximos relativos` : `${r.num_label} lleva ${r.years_below} años abajo de su máximo vs. ${r.den_label}`;
+  const verdict = deep ? `<p class="verdict accent">Más abajo que el ${pos.toFixed(0)}% de su historia: tiende a convenir comprar ${r.num_label}</p>` : `<p class="verdict muted">Sin señal clara: no está especialmente abajo</p>`;
+  const chart = spark(r.series.dates, r.series.values.map(v => v * 100)).replace(/ ?<p class="chart-note">.*?<\/p>/s, "");  // eje en %, sin la nota de extremos
+  return `<div class="card"><h3>${r.name}<span class="kind dd">Caída relativa</span></h3>${verdict}<p class="muted">${state}</p>
+    <div><span class="big">${pct(r.last)}</span><span class="muted"> hoy · peor ${pct(r.max_dd)} · racha más larga ${r.longest_below} años abajo</span></div>
+    ${r.last < 0 ? `<p class="muted">Qué significa: si en el máximo hubieras puesto lo mismo en ${r.num_label} y en ${r.den_label}, hoy lo invertido en ${r.num_label} vale $${(100 * (1 + r.last)).toFixed(1)} por cada $100 de lo invertido en ${r.den_label}.</p>` : ""}
+    ${scale(r, rankDeep, pos.toFixed(1), "◀ En máximos: sin señal", `Muy abajo: comprar ${r.num_label} ▶`, false, deep, "A la derecha, más raro que lleve tanto perdiendo.")}
+    ${chart}</div>`;
 }
-const TRAIL = [[12, .22], [6, .5]];  // [meses atrás, opacidad]: más viejo, más clarito
-const trail = r => TRAIL.map(([m, o]) => { const p = pastPctile(r, m); return p == null ? "" : `<i class="past" style="left:${p.toFixed(1)}%;opacity:${o}" title="Hace ${m} meses: percentil ${p.toFixed(0)}"></i>`; }).join("");
 
 function ratios(list) {
   return list.map(r => r.kind === "drawdown" ? trendingCard(r) : `<div class="card"><h3>${r.name}<span class="kind">Ratio</span></h3>${verdict(r)}
     <div><span class="big">${r.last.toLocaleString("en-US", {maximumFractionDigits: 2})}</span>
     <span class="muted"> percentil ${r.pctile} · z ${r.zscore} · desde ${r.since.slice(0, 4)}</span></div>
-    <div class="scale"><div class="scale-track">${trail(r)}<i style="left:${r.pctile}%"></i></div>
-      <div class="scale-ends"><span${r.zscore <= -1 ? ' class="on"' : ""}>◀ Comprar ${r.num_label}</span><span${r.zscore >= 1 ? ' class="on"' : ""}>Comprar ${r.den_label} ▶</span></div>
-      <p class="scale-note">Puntos claros: dónde estaba hace 6 y 12 meses</p></div>
+    ${scale(r, rankUp, r.pctile, `◀ Comprar ${r.num_label}`, `Comprar ${r.den_label} ▶`, r.zscore <= -1, r.zscore >= 1, "")}
     ${spark(r.series.dates, r.series.values, {mean: r.mean, std: r.std})}
     ${r.link ? `<p class="muted"><a href="${r.link}" target="_blank" rel="noopener">Segunda opinión: ${r.link_label || "ver fuente"} ↗</a></p>` : ""}</div>`).join("");
 }
