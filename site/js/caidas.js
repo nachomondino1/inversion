@@ -1,14 +1,4 @@
-// Página Caídas: todo sale de data/drawdowns.json (P3_data_preparation/construct_drawdowns.py). Usa spark(), pct(), td(), dur(), fdate() y makeSortable() de dashboard.js.
-
-function ddNow(d) {
-  const c = d.current, inDd = c.drawdown < -0.001;
-  const head = inDd ? `Desde el máximo de ${fdate(c.peak_date)} (hace ${dur(c.days_since_peak)})` : "En máximos históricos";
-  const time = d.time_in.map(t => `<p class="muted">Estuvo ${Math.abs(t.threshold * 100)}% o más debajo del máximo el <b>${pc(t.share)}</b> del tiempo.</p>`).join("");
-  return `<div class="card"><h3>${d.key === "SP500" ? "S&P 500" : d.key}</h3><p class="verdict muted">${head}</p>
-    <div><span class="big">${pct(c.drawdown, 1)}</span> <span class="muted">${c.last.toLocaleString("en-US")} vs. máx ${c.peak.toLocaleString("en-US")}</span></div>
-    <p class="muted">Desde ${d.since.slice(0, 4)} (${d.years} años), el ${c.pctile.toFixed(0)}% de los días estuvo igual o más lejos del máximo que hoy.</p></div>
-    <div class="card"><h3>Cuánto tiempo pasa el mercado en caída</h3>${time}</div>`;
-}
+// Página Caídas: todo sale de data/drawdowns.json (P3_data_preparation/construct_drawdowns.py). Usa spark(), pct(), td(), dur(), fdate() y makeSortable() de lib.js.
 
 function ddBuckets(b) {
   let h = "<table><thead><tr><th>Caída</th><th>Cuántas</th><th>Una cada</th><th>Máx. → piso</th><th>Piso → recuperar</th><th>Total</th></tr></thead><tbody>";
@@ -43,13 +33,12 @@ function ddEpisodes(list) {
 
 fetch("data/drawdowns.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   show("updated", `Datos al ${d.last_date} (${hace(d.last_date)}) · caídas de 10% o más`);
-  show("dd-now", ddNow(d));
   show("dd-chart", spark(d.series.dates, d.series.values.map(v => v * 100)).replace(/ ?<p class="chart-note">.*?<\/p>/s, ""));
   show("dd-buckets", ddBuckets(d.buckets));
   show("dd-entry", ddEntry(d.entry));
   show("dd-episodes", ddEpisodes(d.episodes));
   makeSortable($("dd-episodes"));
-}).catch(() => ["dd-now", "dd-chart", "dd-buckets", "dd-entry", "dd-episodes"].forEach(id => show(id, '<p class="error">No pude cargar los datos. Probá recargar.</p>')));
+}).catch(() => ["dd-chart", "dd-buckets", "dd-entry", "dd-episodes"].forEach(id => show(id, '<p class="error">No pude cargar los datos. Probá recargar.</p>')));
 
 // ---- Experimento de los cinco inversores (data/investors.json, P3_data_preparation/construct_investors.py)
 const money = v => "$" + Math.round(v).toLocaleString("es-AR");

@@ -5,10 +5,8 @@ sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[3]
 import pandas as pd
 from web_scraping_selenium import Crawler
 from tqdm import tqdm
-from datetime import datetime, timedelta
-from common.set_up_logging import logger
+from datetime import datetime
 from common import config
-import re
 from random import randint
 from time import sleep
 
@@ -72,12 +70,6 @@ class InvestingCrawler(Crawler):
 
         pass
 
-
-    def extract_balance_sheet(self):
-        pass
-
-    def extract_cashflow(self):
-        pass
    
 def extract_data(l_tickers):
 

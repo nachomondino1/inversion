@@ -5,9 +5,7 @@ sys.path.insert(0, str(__import__('pathlib').Path(__file__).resolve().parents[3]
 import pandas as pd
 from web_scraping_selenium import Crawler
 from tqdm import tqdm
-from datetime import datetime, timedelta
-import re
-from common.set_up_logging import logger
+from datetime import datetime
 from common import config
 
 

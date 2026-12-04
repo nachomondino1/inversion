@@ -1,4 +1,4 @@
-// "¿Cuánta caída aguanto?": cruza el % en renta variable con las peores caídas del S&P 500 (data/drawdowns.json). Usa dur(), fdate(), pct() de dashboard.js.
+// "¿Cuánta caída aguanto?": cruza el % en renta variable con las peores caídas del S&P 500 (data/drawdowns.json). Usa dur(), fdate(), pct() de lib.js.
 // Supuestos: el resto está en efectivo que ni sube ni baja y no se rebalancea; recuperar el máximo del portafolio = recuperar el del S&P.
 const CALC_KEY = "caidas-calc";
 const calcLoad = () => { try { return {eq: 60, tol: 30, ...JSON.parse(localStorage.getItem(CALC_KEY) || "{}")}; } catch { return {eq: 60, tol: 30}; } };
