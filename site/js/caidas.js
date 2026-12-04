@@ -42,7 +42,7 @@ function ddEpisodes(list) {
 }
 
 fetch("data/drawdowns.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
-  show("updated", `Datos al ${d.last_date} · caídas de 10% o más`);
+  show("updated", `Datos al ${d.last_date} (${hace(d.last_date)}) · caídas de 10% o más`);
   show("dd-now", ddNow(d));
   show("dd-chart", spark(d.series.dates, d.series.values.map(v => v * 100)).replace(/ ?<p class="chart-note">.*?<\/p>/s, ""));
   show("dd-buckets", ddBuckets(d.buckets));

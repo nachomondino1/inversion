@@ -1,4 +1,10 @@
 const pct = (v, d = 0) => v == null ? "–" : `<span class="${v >= 0 ? "up" : "down"}">${(v * 100).toFixed(d)}%</span>`;
+// "hace cuántos días" respecto de hoy, por día calendario (no por horas): hoy / ayer / hace N días.
+const hace = ds => {
+  const d = new Date(ds.slice(0, 10) + "T00:00"), t = new Date(), hoy = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  const n = Math.round((hoy - d) / 864e5);
+  return n <= 0 ? "hoy" : n === 1 ? "ayer" : `hace ${n} días`;
+};
 const $ = id => document.getElementById(id);
 const show = (id, html) => { const el = $(id); if (el) el.innerHTML = html || `<p class="empty">Sin datos.</p>`; };
 const IDS = ["assets", "corr-vs", "ratios-clases", "ratios-commodities", "ratios-rv", "cape", "corr", "div-country", "div-sector", "div-size", "corr-countries"];
@@ -230,7 +236,7 @@ function wireMine() {
 }
 
 fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
-  show("updated", "Actualizado: " + d.generated);
+  show("updated", `Actualizado: ${d.generated} (${hace(d.generated)})`);
   show("assets", assets(d.assets));
   for (const g of ["clases", "commodities", "rv"]) show("ratios-" + g, ratios(d.ratios.filter(r => r.group === g)));
   if (d.cape && $("cape")) { show("cape", cape(d.cape)); wireCape(d.cape); }
