@@ -35,7 +35,9 @@ def current_value(rule: dict, ind: dict):
     r = next((r for r in ind["ratios"] if r["key"] == key), None)
     if r is None:
         return None
-    return {"ratio": r["last"], "ratio_pctile": r["pctile"], "ratio_zscore": r.get("zscore")}[rule["kind"]]
+    if r.get("kind") == "drawdown" and rule["kind"] != "ratio_zscore":  # ratio que no revierte: nivel y percentil no significan nada
+        return None
+    return {"ratio": r["last"], "ratio_pctile": r.get("pctile"), "ratio_zscore": r.get("zscore")}[rule["kind"]]
 
 
 def previous_value(rule: dict, ind: dict):
