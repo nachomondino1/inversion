@@ -1,7 +1,7 @@
 // Páginas con datos de indicators.json (Mercado, Asset allocation, Renta variable): arma cada bloque y lo cablea. Usa js/lib.js.
 // Qué ratios va en cada caja de las páginas (claves de common/watchlist.yaml).
-const RATIO_BOXES = {"ratios-renta-fija": ["SP500_TLT", "SP500_SGOV"], "ratios-commodities": ["SP500_GOLD", "SP500_SILVER"], "ratios-oro": ["GOLD_SILVER", "BTC_GOLD"], "ratios-rv": ["US_EXUS"], "ratios-sector": ["IHAK_SP500", "CIBR_SP500", "XLK_SP500", "SMH_SP500", "XLV_SP500", "XLF_SP500", "XLE_SP500"]};
-const IDS = ["assets", "corr-vs", ...Object.keys(RATIO_BOXES), "macro", "cape", "corr", "div-country", "div-sector", "div-size", "corr-countries"];
+const RATIO_BOXES = {"ratios-renta-fija": ["SP500_TLT", "SP500_SGOV"], "ratios-commodities": ["SP500_GOLD", "SP500_SILVER"], "ratios-oro": ["GOLD_SILVER", "BTC_GOLD"], "ratios-rv": ["US_EXUS"], "ratios-tamano": ["IJH_SP500", "IWM_SP500"], "ratios-sector": ["IHAK_SP500", "CIBR_SP500", "XLK_SP500", "SMH_SP500", "XLV_SP500", "XLF_SP500", "XLE_SP500"]};
+const IDS = ["assets", "size-falls", "corr-vs", ...Object.keys(RATIO_BOXES), "macro", "cape", "corr", "div-country", "div-sector", "div-size", "corr-countries"];
 IDS.forEach(id => show(id, '<div class="skeleton" aria-busy="true"></div>'));
 const fail = () => IDS.forEach(id => show(id, '<p class="error">No pude cargar los datos. Probá recargar.</p>'));
 // CAGR: retorno total de un período de `years` años -> retorno anualizado.
@@ -161,6 +161,15 @@ function corr(c) {
   return h + "</table>";
 }
 
+// Caídas por tamaño: una fila por caída grande del mercado, con la caída máxima y el rebote a 1 año del piso de cada tamaño.
+function sizeFalls(eps, names) {
+  const keys = Object.keys(eps[0].assets);
+  const cell = a => a ? `<td>${pct(a.drop)}</td><td>${a.rebound == null ? "–" : pct(a.rebound)}</td>` : `<td colspan="2" class="muted">sin datos</td>`;
+  return `<div class="table-wrap"><table><thead><tr><th rowspan="2">Caída</th>${keys.map(k => `<th colspan="2">${names[k]}</th>`).join("")}</tr>
+    <tr>${keys.map(() => "<th>Cayó</th><th>Rebote 1 año</th>").join("")}</tr></thead>
+    <tbody>${eps.map(e => `<tr><td>${e.name} <span class="muted">${e.from === e.to ? e.from : e.from + "-" + e.to}</span></td>${keys.map(k => cell(e.assets[k])).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
 const MINE_KEY = "mi-portafolio";
 const loadMine = () => JSON.parse(localStorage.getItem(MINE_KEY) || "{}");
 
@@ -201,6 +210,7 @@ fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d =>
   show("updated", `Actualizado: ${d.generated} (${hace(d.generated)})`);
   show("assets", assets(d.assets));
   for (const [id, keys] of Object.entries(RATIO_BOXES)) show(id, ratios(d.ratios.filter(r => keys.includes(r.key))));
+  if ($("size-falls") && d.size_episodes) show("size-falls", sizeFalls(d.size_episodes, Object.fromEntries(d.assets.map(a => [a.key, a.name]))));
   if ($("macro")) show("macro", d.macro && macroCards(d.macro));
   if (d.cape && $("cape")) { show("cape", cape(d.cape)); wireCape(d.cape); }
   show("corr", corr(d.correlations));

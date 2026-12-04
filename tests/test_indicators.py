@@ -159,6 +159,17 @@ class RenovarRespaldo(unittest.TestCase):
         self.assertEqual(len(compare(old, old.drop(columns="B"))[0]), 1)           # falta una serie
 
 
+class CaidasPorTamano(unittest.TestCase):
+    def test_caida_y_rebote(self):
+        from P3_data_preparation.construct_indicators import size_episodes
+        d = pd.bdate_range("2019-12-02", "2021-12-31")
+        p = pd.Series(100.0, index=d); p["2020-03-01":"2020-04-30"] = 50.0; p["2020-05-01":] = 75.0
+        out = size_episodes(pd.DataFrame({"A": p}), keys=["A", "Z"], episodes=[("x", "2020-02-01", "2020-04-30")])[0]["assets"]
+        self.assertEqual(out["A"]["drop"], -0.5)
+        self.assertEqual(out["A"]["rebound"], 0.5)     # del piso (50) a un año después (75)
+        self.assertIsNone(out["Z"])                    # activo que no existe
+
+
 class Diversification(unittest.TestCase):
     def test_weights_block_adds_other(self):
         from P3_data_preparation.construct_indicators import weights_block

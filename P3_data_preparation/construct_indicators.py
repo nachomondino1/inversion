@@ -11,6 +11,10 @@ import yaml
 from common import config
 
 CORR_YEARS = 3
+# Caídas grandes del mercado para comparar tamaños: (nombre, desde, hasta). Se mide la caída máxima dentro de la ventana.
+EPISODES = [("Crisis financiera", "2007-10-01", "2009-03-31"), ("Fines de 2018", "2018-09-01", "2018-12-31"),
+            ("COVID", "2020-02-01", "2020-04-30"), ("Suba de tasas", "2022-01-01", "2022-12-31")]
+SIZE_KEYS = ["SP500", "IJH", "IWM"]
 
 
 def pctile(series: pd.Series) -> float:
@@ -109,11 +113,35 @@ def ratio_stats(prices: pd.DataFrame, ratios: list) -> list:
 
 def correlations(prices: pd.DataFrame, assets: list) -> dict:
     """Correlación entre clases de activos. Los ETF por país y por sector quedan afuera: los países tienen su correlación en la página País."""
-    keep = [a["key"] for a in assets if a.get("group") not in ("Paises", "Sectores") and a["key"] in prices.columns]
+    keep = [a["key"] for a in assets if a.get("group") not in ("Paises", "Sectores", "Tamaño") and a["key"] in prices.columns]
     monthly = prices[keep].resample("ME").last().pct_change(fill_method=None)
     recent = monthly[monthly.index >= monthly.index[-1] - pd.DateOffset(years=CORR_YEARS)].dropna(axis=1, thresh=24)
     c = recent.corr()
     return {"years": CORR_YEARS, "keys": list(c.columns), "matrix": [[None if np.isnan(v) else round(float(v), 2) for v in row] for row in c.values]}
+
+
+def size_episodes(prices: pd.DataFrame, keys=SIZE_KEYS, episodes=EPISODES) -> list:
+    """Cómo cayó cada tamaño en las grandes caídas: caída máxima dentro de la ventana y rebote en el año siguiente al piso.
+    None si el activo no existía (o no hay un año de datos después del piso)."""
+    out = []
+    for name, start, end in episodes:
+        row = {"name": name, "from": start[:4], "to": end[:4], "assets": {}}
+        for k in keys:
+            if k not in prices:
+                row["assets"][k] = None
+                continue
+            s = prices[k].dropna()
+            w = s[start:end]
+            if len(w) < 20 or s.index[0] > pd.Timestamp(start):
+                row["assets"][k] = None
+                continue
+            dd = w / w.cummax() - 1
+            low = dd.idxmin()
+            after = s[low:low + pd.DateOffset(years=1)]
+            rebound = float(after.iloc[-1] / s[low] - 1) if s.index[-1] >= low + pd.DateOffset(years=1) - pd.Timedelta(days=5) else None
+            row["assets"][k] = {"drop": round(float(dd.min()), 4), "rebound": None if rebound is None else round(rebound, 4)}
+        out.append(row)
+    return out
 
 
 def cape_stats(cape: pd.DataFrame) -> dict:
@@ -190,7 +218,8 @@ def build() -> dict:
     price_only = pd.read_csv(config.PRICE_ONLY_CSV, index_col="date", parse_dates=True) if config.PRICE_ONLY_CSV.exists() else prices
     out = {"generated": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"),
            "assets": asset_stats(prices, wl["assets"], price_only), "ratios": ratio_stats(prices, wl["ratios"]),
-           "correlations": correlations(prices, wl["assets"]), "diversification": diversification()}
+           "correlations": correlations(prices, wl["assets"]), "diversification": diversification(),
+           "size_episodes": size_episodes(prices)}
     if config.MACRO_CSV.exists():
         out["macro"] = macro_stats(pd.read_csv(config.MACRO_CSV, index_col="date", parse_dates=True), wl.get("macro", []))
     if config.CAPE_CSV.exists():

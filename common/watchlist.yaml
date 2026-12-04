@@ -30,8 +30,10 @@ assets:
   - {key: XLV, ticker: XLV, name: Salud (XLV), group: Sectores}
   - {key: XLF, ticker: XLF, name: Financiero (XLF), group: Sectores}
   - {key: XLE, ticker: XLE, name: Energía (XLE), group: Sectores}
+  - {key: IJH, ticker: IJH, name: Medianas US (S&P 400), group: Tamaño}
+  - {key: IWM, ticker: IWM, name: Chicas US (Russell 2000), group: Tamaño}
 
-# Ratios A/B (group: clases | commodities | rv | sector = en qué sección de qué página aparece): sube cuando A rinde más que B. num_label/den_label = qué activo conviene comprar en cada extremo
+# Ratios A/B (group: clases | commodities | rv | sector | tamano = en qué sección de qué página aparece): sube cuando A rinde más que B. num_label/den_label = qué activo conviene comprar en cada extremo
 # trending: true = el ratio tiene tendencia estructural (prima de riesgo) y no revierte a la media: se muestra el drawdown relativo en vez del nivel/percentil.
 # link/link_label (opcional) = segunda opinión externa para chequear el ratio.
 # (percentil alto = A caro vs B -> conviene comprar B; percentil bajo -> conviene comprar A).
@@ -52,6 +54,8 @@ ratios:
   - {key: XLV_SP500, group: sector, num: XLV, den: SP500, name: Salud (XLV) / S&P 500, num_label: Salud (XLV), den_label: S&P 500}
   - {key: XLF_SP500, group: sector, num: XLF, den: SP500, name: Financiero (XLF) / S&P 500, num_label: Financiero (XLF), den_label: S&P 500}
   - {key: XLE_SP500, group: sector, num: XLE, den: SP500, name: Energía (XLE) / S&P 500, num_label: Energía (XLE), den_label: S&P 500}
+  - {key: IJH_SP500, group: tamano, num: IJH, den: SP500, trending: true, name: Medianas / Grandes, num_label: Medianas (S&P 400), den_label: Grandes (S&P 500)}
+  - {key: IWM_SP500, group: tamano, num: IWM, den: SP500, trending: true, name: Chicas / Grandes, num_label: Chicas (Russell 2000), den_label: Grandes (S&P 500)}
 
 # Clima del mercado (no son activos para comprar: se muestran como indicadores en Mercado). key = columna de macro.csv.
 macro:
