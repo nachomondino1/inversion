@@ -45,8 +45,8 @@ ratios:
   - {key: BTC_GOLD, group: commodities, num: BTC, den: GOLD, name: Bitcoin / Oro, num_label: Bitcoin, den_label: Oro}
   - {key: SP500_SILVER, group: clases, num: SP500, den: SILVER, name: S&P 500 / Plata, num_label: S&P 500, den_label: Plata}
   - {key: US_EXUS, group: rv, num: VTI, den: VXUS, name: US / Ex-US, num_label: US, den_label: Ex-US}
-  - {key: SP500_TLT, group: clases, num: SP500, den: TLT, name: Acciones / Bonos largos, num_label: Acciones, den_label: Bonos largos, tickers: true}
-  - {key: SP500_SGOV, group: clases, num: SP500, den: SGOV, name: S&P 500 / Letras, num_label: S&P 500, den_label: Letras de corto plazo, tickers: true}
+  - {key: SP500_TLT, group: clases, num: SP500, den: TLT, name: Acciones (^SP500TR) / Bonos largos (TLT), num_label: Acciones, den_label: Bonos largos}
+  - {key: SP500_SGOV, group: clases, num: SP500, den: SGOV, name: S&P 500 (^SP500TR) / Letras (SGOV), num_label: S&P 500, den_label: Letras de corto plazo}
   - {key: IHAK_SP500, group: industria, num: IHAK, den: SP500, name: Ciberseguridad (IHAK) / S&P 500, num_label: Ciberseguridad (IHAK), den_label: S&P 500}
   - {key: CIBR_SP500, group: industria, num: CIBR, den: SP500, name: Ciberseguridad (CIBR) / S&P 500, num_label: Ciberseguridad (CIBR), den_label: S&P 500}
   - {key: XLK_SP500, group: sector, num: XLK, den: SP500, name: Tecnología (XLK) / S&P 500, num_label: Tecnología (XLK), den_label: S&P 500}
