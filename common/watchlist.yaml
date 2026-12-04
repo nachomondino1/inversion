@@ -23,8 +23,15 @@ assets:
   - {key: FXI, ticker: FXI, name: China, group: Paises}
   - {key: INDA, ticker: INDA, name: India, group: Paises}
   - {key: ARGT, ticker: ARGT, name: Argentina, group: Paises}
+  - {key: IHAK, ticker: IHAK, name: Ciberseguridad (IHAK), group: Sectores}
+  - {key: CIBR, ticker: CIBR, name: Ciberseguridad (CIBR), group: Sectores}
+  - {key: XLK, ticker: XLK, name: Tecnología (XLK), group: Sectores}
+  - {key: SMH, ticker: SMH, name: Semiconductores (SMH), group: Sectores}
+  - {key: XLV, ticker: XLV, name: Salud (XLV), group: Sectores}
+  - {key: XLF, ticker: XLF, name: Financiero (XLF), group: Sectores}
+  - {key: XLE, ticker: XLE, name: Energía (XLE), group: Sectores}
 
-# Ratios A/B (group: clases | commodities | rv = en qué sección de qué página aparece): sube cuando A rinde más que B. num_label/den_label = qué activo conviene comprar en cada extremo
+# Ratios A/B (group: clases | commodities | rv | sector = en qué sección de qué página aparece): sube cuando A rinde más que B. num_label/den_label = qué activo conviene comprar en cada extremo
 # trending: true = el ratio tiene tendencia estructural (prima de riesgo) y no revierte a la media: se muestra el drawdown relativo en vez del nivel/percentil.
 # link/link_label (opcional) = segunda opinión externa para chequear el ratio.
 # (percentil alto = A caro vs B -> conviene comprar B; percentil bajo -> conviene comprar A).
@@ -38,6 +45,13 @@ ratios:
   - {key: US_EXUS, group: rv, num: VTI, den: VXUS, name: US / Ex-US, num_label: US, den_label: Ex-US}
   - {key: SP500_TLT, group: clases, num: SP500, den: TLT, trending: true, name: Acciones / Bonos largos, num_label: Acciones, den_label: Bonos largos}
   - {key: SP500_SGOV, group: clases, num: SP500, den: SGOV, trending: true, name: S&P 500 / Letras, num_label: S&P 500, den_label: Letras de corto plazo}
+  - {key: IHAK_SP500, group: sector, num: IHAK, den: SP500, trending: true, name: Ciberseguridad (IHAK) / S&P 500, num_label: Ciberseguridad (IHAK), den_label: S&P 500}
+  - {key: CIBR_SP500, group: sector, num: CIBR, den: SP500, trending: true, name: Ciberseguridad (CIBR) / S&P 500, num_label: Ciberseguridad (CIBR), den_label: S&P 500}
+  - {key: XLK_SP500, group: sector, num: XLK, den: SP500, trending: true, name: Tecnología (XLK) / S&P 500, num_label: Tecnología (XLK), den_label: S&P 500}
+  - {key: SMH_SP500, group: sector, num: SMH, den: SP500, trending: true, name: Semiconductores (SMH) / S&P 500, num_label: Semiconductores (SMH), den_label: S&P 500}
+  - {key: XLV_SP500, group: sector, num: XLV, den: SP500, name: Salud (XLV) / S&P 500, num_label: Salud (XLV), den_label: S&P 500}
+  - {key: XLF_SP500, group: sector, num: XLF, den: SP500, name: Financiero (XLF) / S&P 500, num_label: Financiero (XLF), den_label: S&P 500}
+  - {key: XLE_SP500, group: sector, num: XLE, den: SP500, name: Energía (XLE) / S&P 500, num_label: Energía (XLE), den_label: S&P 500}
 
 # Clima del mercado (no son activos para comprar: se muestran como indicadores en Mercado). key = columna de macro.csv.
 macro:

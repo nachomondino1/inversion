@@ -108,8 +108,8 @@ def ratio_stats(prices: pd.DataFrame, ratios: list) -> list:
 
 
 def correlations(prices: pd.DataFrame, assets: list) -> dict:
-    """Correlación entre clases de activos. Los ETF por país quedan afuera: su correlación está en la página País."""
-    keep = [a["key"] for a in assets if a.get("group") != "Paises" and a["key"] in prices.columns]
+    """Correlación entre clases de activos. Los ETF por país y por sector quedan afuera: los países tienen su correlación en la página País."""
+    keep = [a["key"] for a in assets if a.get("group") not in ("Paises", "Sectores") and a["key"] in prices.columns]
     monthly = prices[keep].resample("ME").last().pct_change(fill_method=None)
     recent = monthly[monthly.index >= monthly.index[-1] - pd.DateOffset(years=CORR_YEARS)].dropna(axis=1, thresh=24)
     c = recent.corr()
