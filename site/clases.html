@@ -17,9 +17,12 @@
 <div id="nav"></div>
 <header><h1>⚖️ Entre clases de activos</h1><p class="muted lead">¿Cuánto pongo en cada clase de activo? Los ratios te dicen hacia dónde inclinar.</p><p id="updated" class="muted"></p></header>
 <main>
-  <section><h2>Entre clases de activos</h2>
-    <p class="muted">Cada ratio es el precio de A sobre el de B. Se lee en desvíos de su media (z): arriba de +1 favorece B, debajo de −1 favorece A, ±2 es extremo (igual que las alertas). Es histórico, no una predicción. Acciones contra bonos o letras muestran la caída relativa desde su máximo, porque ese ratio siempre sube.</p><div id="ratios-clases" class="grid"></div></section>
-  <section><h2>Dentro de commodities: oro o plata</h2><div id="ratios-commodities" class="grid"></div></section>
+  <section><h2>Acciones vs. renta fija</h2>
+    <p class="muted">Acá se muestra la <b>caída relativa</b>. A largo plazo las acciones rinden más que los bonos y las letras (esa es su prima por el riesgo), así que su ratio sube casi siempre y su nivel no dice nada contra la media. Por eso se mira cuánto está el ratio por debajo de su propio máximo: <b>0%</b> = las acciones están en su mejor momento contra la renta fija; <b>−20%</b> = desde ese máximo, rindieron 20% menos. «Peor» es la mayor caída relativa de la historia y «racha» los años más largos seguidos sin recuperar el máximo.</p><div id="ratios-renta-fija" class="grid"></div></section>
+  <section><h2>Acciones vs. commodities</h2>
+    <p class="muted">Acá se muestra un <b>ratio</b>: el precio de A dividido el de B. Si sube, A rinde más que B; si baja, rinde menos. Lo útil es compararlo con su propia historia: lejos de su media, suele volver hacia ella (no siempre). Se lee en desvíos (z): arriba de +1 favorece B, debajo de −1 favorece A, ±2 es extremo (igual que las alertas). Es histórico, no una predicción.</p><div id="ratios-commodities" class="grid"></div></section>
+  <section><h2>Oro vs. plata</h2>
+    <p class="muted">Dentro de commodities: también un <b>ratio</b>, se lee igual que el de arriba. Sube cuando el oro rinde más que la plata.</p><div id="ratios-oro-plata" class="grid"></div></section>
 </main>
 <script src="js/nav.js"></script>
 <script src="js/lib.js"></script>

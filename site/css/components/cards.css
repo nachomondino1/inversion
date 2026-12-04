@@ -43,3 +43,5 @@ svg.spark .sigma{stroke:var(--muted-soft);stroke-width:1;stroke-dasharray:1 3;op
 svg.spark .sigma.s2{opacity:1;stroke-dasharray:2 2}
 .chips{display:flex;flex-wrap:wrap;gap:.25rem .75rem;margin:.5rem 0;max-height:7.5rem;overflow:auto;font-size:.85rem}
 .chip{white-space:nowrap;cursor:pointer}
+.kind{margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--bg-subtle);color:var(--muted);font-size:.65rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle}
+.kind.dd{background:var(--accent-soft);color:var(--accent)}

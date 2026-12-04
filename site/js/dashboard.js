@@ -1,5 +1,7 @@
 // Páginas con datos de indicators.json (Mercado, Asset allocation, Renta variable): arma cada bloque y lo cablea. Usa js/lib.js.
-const IDS = ["assets", "corr-vs", "ratios-clases", "ratios-commodities", "ratios-rv", "cape", "corr", "div-country", "div-sector", "div-size", "corr-countries"];
+// Qué ratios va en cada caja de las páginas (claves de common/watchlist.yaml).
+const RATIO_BOXES = {"ratios-renta-fija": ["SP500_TLT", "SP500_SGOV"], "ratios-commodities": ["SP500_GOLD"], "ratios-oro-plata": ["GOLD_SILVER"], "ratios-rv": ["US_EXUS"]};
+const IDS = ["assets", "corr-vs", ...Object.keys(RATIO_BOXES), "cape", "corr", "div-country", "div-sector", "div-size", "corr-countries"];
 IDS.forEach(id => show(id, '<div class="skeleton" aria-busy="true"></div>'));
 const fail = () => IDS.forEach(id => show(id, '<p class="error">No pude cargar los datos. Probá recargar.</p>'));
 // CAGR: retorno total de un período de `years` años -> retorno anualizado.
@@ -27,13 +29,13 @@ function trendingCard(r) {
   const pct = v => (v * 100).toFixed(1) + "%";
   const state = r.last >= 0 ? `${r.num_label} en máximos relativos` : `${r.num_label} lleva ${r.years_below} años abajo de su máximo vs. ${r.den_label}`;
   const chart = spark(r.series.dates, r.series.values.map(v => v * 100)).replace(/ ?<p class="chart-note">.*?<\/p>/s, "");  // eje en %, sin la nota de extremos
-  return `<div class="card"><h3>${r.name}</h3><p class="verdict muted">${state}</p>
-    <div><span class="big">${pct(r.last)}</span><span class="muted"> peor ${pct(r.max_dd)} · racha máx. ${r.longest_below} años</span></div>
+  return `<div class="card"><h3>${r.name}<span class="kind dd">Caída relativa</span></h3><p class="verdict muted">${state}</p>
+    <div><span class="big">${pct(r.last)}</span><span class="muted"> hoy · peor ${pct(r.max_dd)} · racha más larga ${r.longest_below} años abajo</span></div>
     ${chart}</div>`;
 }
 
 function ratios(list) {
-  return list.map(r => r.kind === "drawdown" ? trendingCard(r) : `<div class="card"><h3>${r.name}</h3>${verdict(r)}
+  return list.map(r => r.kind === "drawdown" ? trendingCard(r) : `<div class="card"><h3>${r.name}<span class="kind">Ratio</span></h3>${verdict(r)}
     <div><span class="big">${r.last.toLocaleString("en-US", {maximumFractionDigits: 2})}</span>
     <span class="muted"> percentil ${r.pctile} · z ${r.zscore} · desde ${r.since.slice(0, 4)}</span></div>
     <div class="bar"><i style="width:${r.pctile}%"></i></div>
@@ -74,9 +76,11 @@ function cape(c) {
   let h = `<p class="muted">Dato al ${c.date}. USA / mundo: ${c.usa_vs_world.last} (percentil ${c.usa_vs_world.pctile}).</p><div class="grid">
     <div class="card"><h3>CAPE por país en el tiempo</h3><p class="muted">Elegí uno para ver su CAPE con bandas de percentiles, o varios para superponerlos (en percentil, para compararlos).</p>
     <div class="chips">${chips}</div><div id="cape-chart"></div></div></div>
-    <div class="table-wrap"><table class="sortable"><thead><tr><th>País</th><th title="Año desde el que hay datos de este país">Historia desde</th><th title="Mediana del CAPE en toda su historia">Mediana histórica</th><th>CAPE actual</th><th title="Qué porcentaje de su historia tuvo un CAPE igual o menor al actual">Percentil del CAPE actual</th></tr></thead><tbody>`;
-  for (const p of c.countries)
-    h += `<tr>${td(p.country, p.country)}${td(p.since, p.since)}${td(p.median, p.median)}${td(p.last, p.last)}${td(p.pctile, p.pctile)}</tr>`;
+    <div class="table-wrap"><table class="sortable"><thead><tr><th>País</th><th title="Año desde el que hay datos de este país">Historia desde</th><th title="CAPE más bajo de su historia">Mínimo histórico</th><th title="Mediana del CAPE en toda su historia">Mediana histórica</th><th title="CAPE más alto de su historia">Máximo histórico</th><th>CAPE actual</th><th title="Qué porcentaje de su historia tuvo un CAPE igual o menor al actual">Percentil del CAPE actual</th></tr></thead><tbody>`;
+  for (const p of c.countries) {
+    const v = p.values.filter(x => x != null); p.min = Math.min(...v); p.max = Math.max(...v);
+    h += `<tr>${td(p.country, p.country)}${td(p.since, p.since)}${td(p.min, p.min)}${td(p.median, p.median)}${td(p.max, p.max)}${td(p.last, p.last)}${td(p.pctile, p.pctile)}</tr>`;
+  }
   return h + "</tbody></table></div>";
 }
 
@@ -149,7 +153,7 @@ function wireMine() {
 fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   show("updated", `Actualizado: ${d.generated} (${hace(d.generated)})`);
   show("assets", assets(d.assets));
-  for (const g of ["clases", "commodities", "rv"]) show("ratios-" + g, ratios(d.ratios.filter(r => r.group === g)));
+  for (const [id, keys] of Object.entries(RATIO_BOXES)) show(id, ratios(d.ratios.filter(r => keys.includes(r.key))));
   if (d.cape && $("cape")) { show("cape", cape(d.cape)); wireCape(d.cape); }
   show("corr", corr(d.correlations));
   if ($("corr-vs")) {
