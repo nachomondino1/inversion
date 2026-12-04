@@ -1,11 +1,21 @@
 // Navegación compartida: se escribe una sola vez y se inyecta en cada página.
-// Eje único: la pregunta que responde cada página.
-const PAGES = [
-  ["index.html", "Mercado", "¿cómo viene todo?"],
-  ["asset-allocation.html", "Asset allocation", "¿cuánto en cada clase de activo?"],
-  ["renta-variable.html", "Renta variable", "¿en qué países y sectores?"],
-  ["caidas.html", "Caídas", "¿qué tan grave es y cuándo entro?"],
+// Dos niveles: la barra de arriba tiene las áreas (Asset allocation, Renta variable); el logo vuelve al Mercado (home).
+// Cada área tiene una sub-barra con sus páginas, en el orden en que se recorren.
+const SECTIONS = [
+  ["Asset allocation", "¿cuánto en cada clase de activo?", [
+    ["riesgo.html", "Riesgo", "¿cuánta caída aguanto?"],
+    ["clases.html", "Entre clases", "¿cuánto en cada clase?"],
+    ["diversificacion.html", "Diversificación", "¿realmente diversifico?"],
+  ]],
+  ["Renta variable", "¿en qué países, sectores y tamaños?", [
+    ["pais.html", "País", "¿en qué países?"],
+    ["sector.html", "Sector", "¿en qué sectores?"],
+    ["tamano.html", "Tamaño", "¿grandes, medianas o chicas?"],
+  ]],
 ];
 const current = document.body.dataset.page;
-document.getElementById("nav").innerHTML = `<div class="nav-inner"><a class="brand" href="index.html">Inversión</a>
-  <nav>${PAGES.map(([href, label, hint]) => `<a href="${href}" title="${hint}"${href === current ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav></div>`;
+const active = SECTIONS.find(([, , pages]) => pages.some(p => p[0] === current));
+const link = (href, label, hint, on) => `<a href="${href}" title="${hint}"${on ? ' aria-current="page"' : ""}>${label}</a>`;
+document.getElementById("nav").innerHTML = `<div class="nav-inner"><a class="brand" href="index.html" title="¿cómo viene todo?"${current === "index.html" ? ' aria-current="page"' : ""}>Inversión</a>
+  <nav aria-label="Áreas">${SECTIONS.map(s => link(s[2][0][0], s[0], s[1], s === active)).join("")}</nav></div>
+  ${active ? `<div class="subnav"><nav aria-label="${active[0]}">${active[2].map(([href, label, hint]) => link(href, label, hint, href === current)).join("")}</nav></div>` : ""}`;

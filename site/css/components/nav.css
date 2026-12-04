@@ -9,3 +9,10 @@ nav a:hover{background:var(--accent-soft);color:var(--text)}
 nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 nav a[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast);font-weight:600}
 @media (max-width:767px){.nav-inner{padding:10px 16px}}
+/* sub-barra: las páginas del área actual, debajo de la barra principal */
+.subnav{max-width:1240px;margin:0 auto;padding:0 24px 10px;display:flex}
+.subnav nav{margin-left:0}
+.subnav nav a{padding:3px 12px;font-size:.85rem;background:transparent}
+.subnav nav a[aria-current="page"]{background:var(--accent);border-color:var(--accent)}
+.brand[aria-current="page"]{color:var(--accent)}
+@media (max-width:767px){.subnav{padding:0 16px 10px}}

@@ -1,7 +1,7 @@
 const pct = (v, d = 0) => v == null ? "–" : `<span class="${v >= 0 ? "up" : "down"}">${(v * 100).toFixed(d)}%</span>`;
 const $ = id => document.getElementById(id);
 const show = (id, html) => { const el = $(id); if (el) el.innerHTML = html || `<p class="empty">Sin datos.</p>`; };
-const IDS = ["assets", "corr-vs", "ratios-clases", "ratios-commodities", "ratios-rv", "cape", "corr", "div", "corr-countries"];
+const IDS = ["assets", "corr-vs", "ratios-clases", "ratios-commodities", "ratios-rv", "cape", "corr", "div-country", "div-sector", "div-size", "corr-countries"];
 IDS.forEach(id => show(id, '<div class="skeleton" aria-busy="true"></div>'));
 const fail = () => IDS.forEach(id => show(id, '<p class="error">No pude cargar los datos. Probá recargar.</p>'));
 
@@ -195,9 +195,8 @@ const dur = days => days == null ? "–" : days < 60 ? `${days} días` : days < 
 const fdate = d => d ? `${MES[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : "–";
 const pc = (v, d = 0) => v == null ? "–" : `${(v * 100).toFixed(d)}%`;
 
-function diversification(dv) {
-  const blocks = [["country", "País"], ["sector", "Sector"], ["size", "Tamaño"]].filter(([k]) => dv[k]);
-  return blocks.map(([k, title]) => {
+function diversification(dv, k, title) {  // un bloque (country / sector / size) en su propia página
+  return [[k, title]].map(([k, title]) => {
     let h = `<div class="card"><h3>${title}</h3>${k === "size" ? `<p class="muted">${dv.size_note}</p>` : ""}
       <table><tr><th></th><th>Ref. %</th><th>Yo %</th><th>Dif.</th></tr>`;
     for (const r of dv[k])
@@ -241,7 +240,10 @@ fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d =>
     const draw = base => { show("corr-vs", corrVs(d.correlations, names, base)); $("corr-base").addEventListener("change", e => draw(e.target.value)); };
     draw("SP500");
   }
-  if (d.diversification && $("div")) { show("div", diversification(d.diversification)); wireMine(); }
+  if (d.diversification) {
+    [["country", "País"], ["sector", "Sector"], ["size", "Tamaño"]].forEach(([k, t]) => { if ($("div-" + k) && d.diversification[k]) show("div-" + k, diversification(d.diversification, k, t)); });
+    wireMine();
+  }
   IDS.forEach(id => $(id)?.querySelector(".skeleton") && show(id, ""));
   makeSortable(document);
 }).catch(fail);
