@@ -67,9 +67,38 @@ def collect(assets, macro=()):
     return total[[k for k in keys if k in total.columns]], price[[k for k in keys if k in price.columns]], macro_df
 
 
+def with_backup(new, path):
+    """Completa lo que Yahoo no devolvió con el CSV guardado (el respaldo del repo): columnas que faltan y fechas anteriores
+    al primer dato nuevo (si Yahoo acortara el historial). Lo nuevo manda donde hay datos de los dos; el tramo viejo se
+    reescala para empalmar en la primera fecha en común (los dividendos reescriben el retorno total hacia atrás)."""
+    if not path.exists():
+        return new
+    old = pd.read_csv(path, index_col="date", parse_dates=True)
+    out = new.copy()
+    for col in old.columns:
+        o = old[col].dropna()
+        if col not in out.columns:
+            print(f"WARNING {path.name}: Yahoo no devolvió {col}; se usa el dato guardado")
+            out = out.join(o)
+            continue
+        n = out[col].dropna()
+        if n.empty or o.index[0] >= n.index[0]:
+            continue
+        common = o.index.intersection(n.index)
+        if len(common) == 0:
+            continue
+        print(f"WARNING {path.name}: {col} llega a {n.index[0].date()} en Yahoo; se completa hasta {o.index[0].date()} con el dato guardado")
+        before = o[o.index < n.index[0]] * (n[common[0]] / o[common[0]])
+        out = out.reindex(out.index.union(before.index))
+        out[col] = n.combine_first(before)
+    return out.sort_index()
+
+
 def main():
     assets, macro = load_watchlist()
     total, price, macro_df = collect(assets, macro)
+    total, price, macro_df = (with_backup(df, path) for df, path in
+                              ((total, config.PRICES_CSV), (price, config.PRICE_ONLY_CSV), (macro_df, config.MACRO_CSV)))
     config.P2_DATA.mkdir(parents=True, exist_ok=True)
     total.to_csv(config.PRICES_CSV, index_label="date")
     price.to_csv(config.PRICE_ONLY_CSV, index_label="date")

@@ -17,7 +17,7 @@ Un solo lugar con lo que uso para decidir el portafolio: precios, ratios (SP500/
 - `P2_data_understanding/collect_initial_data/`: `yfinance/` (precios), `sheet/` (CAPE por país), `selenium/` (scrapers de finviz e investing, se corren a mano).
 - `P3_data_preparation/construct_indicators.py`: retornos, ratios, percentiles, correlaciones. `construct_drawdowns.py` y `construct_investors.py`: caídas del S&P 500 (episodios, duración, qué rindió entrar a -10/-20/-30%) y el experimento de los cinco inversores -> página Caídas.
 - `P6_deployment/`: `generate_site.py`, `check_alerts.py`.
-- `site/`: lo que se publica. `index.html` (Mercado) es la home: se llega con el logo. Dos áreas en la navbar, cada una con su sub-nav: **Asset allocation** (Riesgo, Entre clases, Diversificación) y **Renta variable** (País, Sector, Tamaño). La navegación está en `js/nav.js` (`SECTIONS`); lo compartido (formatos, gráfico, tablas ordenables) en `js/lib.js`; `asset-allocation.html`, `caidas.html` y `renta-variable.html` son redirects de los links viejos. `data/`: datos generados (no versionados).
+- `site/`: lo que se publica. `index.html` (Mercado) es la home: se llega con el logo. Dos áreas en la navbar, cada una con su sub-nav: **Asset allocation** (Riesgo, Entre clases, Correlación) y **Renta variable** (País, Sector, Tamaño). La navegación está en `js/nav.js` (`SECTIONS`); lo compartido (formatos, gráfico, tablas ordenables) en `js/lib.js`; `asset-allocation.html`, `caidas.html` y `renta-variable.html` son redirects de los links viejos. `data/`: datos generados (no versionados).
 - `old/`: código viejo (valuación, estrategias Pine, correlación en Excel). Gitignoreada, solo local.
 
 ## Agregar cosas

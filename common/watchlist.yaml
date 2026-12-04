@@ -9,6 +9,7 @@ assets:
   - {key: GOLD, ticker: "GC=F", income: none, name: Oro (futuro), group: Commodities}
   - {key: SILVER, ticker: "SI=F", income: none, name: Plata (futuro), group: Commodities}
   - {key: BTC, ticker: BTC-USD, income: none, name: Bitcoin, group: Cripto}
+  - {key: VNQ, ticker: VNQ, name: Inmuebles US (REITs), group: Real estate}
   - {key: TLT, ticker: TLT, name: Bonos US 20+ años, group: Renta fija}
   - {key: SHY, ticker: SHY, name: Bonos US 1-3 años, group: Renta fija}
   - {key: SGOV, ticker: SGOV, name: Letras US 0-3 meses, group: Renta fija}

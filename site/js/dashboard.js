@@ -137,7 +137,7 @@ function wireCape(c) {
   draw();
 }
 
-// "¿Realmente diversifico?": correlación de cada activo contra uno base, ordenada de menor a mayor.
+// "¿Se mueven distinto?": correlación de cada activo contra uno base, ordenada de menor a mayor.
 const corrLabel = v => v < 0.3 ? ["Diversifica", "good"] : v <= 0.7 ? ["Parcial", "muted"] : ["Se mueve igual", "bad"];
 function corrVs(c, names, base) {
   const i = c.keys.indexOf(base);

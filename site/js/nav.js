@@ -6,7 +6,7 @@ const SECTIONS = [
   ["Asset allocation", "¿cuánto en cada clase de activo?", [
     ["riesgo.html", "Riesgo", "¿cuánta caída aguanto?"],
     ["clases.html", "Entre clases", "¿cuánto en cada clase?"],
-    ["diversificacion.html", "Diversificación", "¿realmente diversifico?"],
+    ["correlacion.html", "Correlación", "¿se mueven distinto?"],
   ]],
   ["Renta variable", "¿en qué países, sectores y tamaños?", [
     ["pais.html", "País", "¿en qué países?"],

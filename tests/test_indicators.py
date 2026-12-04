@@ -129,6 +129,21 @@ class AvisoAlCruzar(unittest.TestCase):
         self.assertEqual(len(evaluate([r], self.ind(-0.02, -0.01))), 1)
 
 
+class RespaldoDePrecios(unittest.TestCase):
+    def test_completa_historial_corto_y_columnas_perdidas(self):
+        import tempfile
+        from pathlib import Path
+        from P2_data_understanding.collect_initial_data.yfinance.collect_prices import with_backup
+        d = pd.date_range("2000-01-03", periods=6, freq="B")
+        old = pd.DataFrame({"A": [1, 2, 3, 4, 5, 6.], "B": [9.0] * 6}, index=d)
+        old.index.name = "date"
+        f = Path(tempfile.mkdtemp()) / "x.csv"
+        old.to_csv(f)
+        out = with_backup(pd.DataFrame({"A": [8, 10, 12.]}, index=d[3:]), f)   # Yahoo acortó el historial y perdió B
+        self.assertEqual(out["A"].tolist(), [2, 4, 6, 8, 10, 12])               # tramo viejo reescalado para empalmar
+        self.assertEqual(out["B"].tolist(), [9.0] * 6)
+
+
 class Diversification(unittest.TestCase):
     def test_weights_block_adds_other(self):
         from P3_data_preparation.construct_indicators import weights_block

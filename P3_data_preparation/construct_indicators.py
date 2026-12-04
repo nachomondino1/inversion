@@ -107,8 +107,10 @@ def ratio_stats(prices: pd.DataFrame, ratios: list) -> list:
     return out
 
 
-def correlations(prices: pd.DataFrame) -> dict:
-    monthly = prices.resample("ME").last().pct_change(fill_method=None)
+def correlations(prices: pd.DataFrame, assets: list) -> dict:
+    """Correlación entre clases de activos. Los ETF por país quedan afuera: su correlación está en la página País."""
+    keep = [a["key"] for a in assets if a.get("group") != "Paises" and a["key"] in prices.columns]
+    monthly = prices[keep].resample("ME").last().pct_change(fill_method=None)
     recent = monthly[monthly.index >= monthly.index[-1] - pd.DateOffset(years=CORR_YEARS)].dropna(axis=1, thresh=24)
     c = recent.corr()
     return {"years": CORR_YEARS, "keys": list(c.columns), "matrix": [[None if np.isnan(v) else round(float(v), 2) for v in row] for row in c.values]}
@@ -188,7 +190,7 @@ def build() -> dict:
     price_only = pd.read_csv(config.PRICE_ONLY_CSV, index_col="date", parse_dates=True) if config.PRICE_ONLY_CSV.exists() else prices
     out = {"generated": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"),
            "assets": asset_stats(prices, wl["assets"], price_only), "ratios": ratio_stats(prices, wl["ratios"]),
-           "correlations": correlations(prices), "diversification": diversification()}
+           "correlations": correlations(prices, wl["assets"]), "diversification": diversification()}
     if config.MACRO_CSV.exists():
         out["macro"] = macro_stats(pd.read_csv(config.MACRO_CSV, index_col="date", parse_dates=True), wl.get("macro", []))
     if config.CAPE_CSV.exists():
