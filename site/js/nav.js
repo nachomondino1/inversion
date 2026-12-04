@@ -2,11 +2,11 @@
 // Dos niveles: la barra de arriba tiene las áreas (Asset allocation, Renta variable); el logo vuelve al Mercado (home).
 // Cada área tiene sus páginas, en el orden en que se recorren: en desktop con mouse se despliegan al pasar sobre el área
 // (menú); en mobile/táctil hay un botón ☰ con todo el árbol.
+// Páginas de consulta ocasional: no van en la navbar sino en el pie.
+const FOOTER = [["riesgo.html", "Riesgo", "¿cuánta caída aguanto?"], ["correlacion.html", "Todas las correlaciones", "tabla completa"]];
 const SECTIONS = [
   ["Asset allocation", "¿cuánto en cada clase de activo?", [
-    ["riesgo.html", "Riesgo", "¿cuánta caída aguanto?"],
-    ["clases.html", "Entre clases", "¿cuánto en cada clase?"],
-    ["correlacion.html", "Correlación", "¿se mueven distinto?"],
+    ["clases.html", "Entre clases", "¿cuánto en cada clase y se mueven distinto?"],
   ]],
   ["Renta variable", "¿en qué países, sectores y tamaños?", [
     ["pais.html", "País", "¿en qué países?"],
@@ -22,4 +22,5 @@ const burger = `<details class="burger"><summary aria-label="Menú">☰</summary
   ${SECTIONS.map(([name, , pages]) => `<p class="burger-group">${name}</p>${pages.map(([href, label, hint]) => link(href, label, hint, href === current)).join("")}`).join("")}</div></details>`;
 document.getElementById("nav").innerHTML = `<div class="nav-inner"><a class="brand" href="index.html" title="¿cómo viene todo?"${current === "index.html" ? ' aria-current="page"' : ""}>Inversión</a>
   <nav aria-label="Áreas">${SECTIONS.map(s => `<div class="dd">${link(s[2][0][0], s[0], s[1], s === active)}
-    <div class="dd-menu">${s[2].map(([href, label, hint]) => link(href, label, hint, href === current)).join("")}</div></div>`).join("")}</nav>${burger}</div>`;
+    ${s[2].length > 1 ? `<div class="dd-menu">${s[2].map(([href, label, hint]) => link(href, label, hint, href === current)).join("")}</div>` : ""}</div>`).join("")}</nav>${burger}</div>`;
+document.body.insertAdjacentHTML("beforeend", `<footer class="foot"><span>Más:</span> ${FOOTER.map(([href, label, hint]) => link(href, label, hint, href === current)).join(" · ")}</footer>`);

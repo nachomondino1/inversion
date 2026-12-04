@@ -44,6 +44,8 @@ function scale(r, rank, pos, left, right, onLeft, onRight, note) {
 }
 
 // Caída relativa: la balanza va de "en máximos" (sin señal) a "muy abajo" (la historia suele premiar comprar A). Se activa desde el 75%.
+const corrLabel = v => v < 0.3 ? ["Diversifica", "good"] : v <= 0.7 ? ["Parcial", "muted"] : ["Se mueve igual", "bad"];
+const corrNote = r => r.corr == null ? "" : `<p class="muted">Correlación entre los dos (3 años, retornos mensuales): <b class="num">${r.corr.toFixed(2)}</b> <span class="tag ${corrLabel(r.corr)[1]}">${corrLabel(r.corr)[0]}</span></p>`;
 function trendingCard(r) {
   const pct = v => (v * 100).toFixed(1) + "%";
   const pos = rankDeep(r.series.values, r.last), deep = pos >= 75;
@@ -53,6 +55,7 @@ function trendingCard(r) {
   return `<div class="card"><h3>${r.name}<span class="kind dd">Caída relativa</span></h3>${verdict}<p class="muted">${state}</p>
     <div><span class="big">${pct(r.last)}</span><span class="muted"> hoy · peor ${pct(r.max_dd)} · racha más larga ${r.longest_below} años abajo</span></div>
     ${r.last < 0 ? `<p class="muted">Qué significa: si en el máximo hubieras puesto lo mismo en ${r.num_label} y en ${r.den_label}, hoy lo invertido en ${r.num_label} vale $${(100 * (1 + r.last)).toFixed(1)} por cada $100 de lo invertido en ${r.den_label}.</p>` : ""}
+    ${corrNote(r)}
     ${scale(r, rankDeep, pos.toFixed(1), "◀ En máximos: sin señal", `Muy abajo: comprar ${r.num_label} ▶`, false, deep, "A la derecha, más raro que lleve tanto perdiendo.")}
     ${chart}</div>`;
 }
@@ -61,6 +64,7 @@ function ratios(list) {
   return list.map(r => r.kind === "drawdown" ? trendingCard(r) : `<div class="card"><h3>${r.name}<span class="kind">Ratio</span></h3>${verdict(r)}
     <div><span class="big">${r.last.toLocaleString("en-US", {maximumFractionDigits: 2})}</span>
     <span class="muted"> percentil ${r.pctile} · z ${r.zscore} · desde ${r.since.slice(0, 4)}</span></div>
+    ${corrNote(r)}
     ${scale(r, rankUp, r.pctile, `◀ Comprar ${r.num_label}`, `Comprar ${r.den_label} ▶`, r.zscore <= -1, r.zscore >= 1, "")}
     ${spark(r.series.dates, r.series.values, {mean: r.mean, std: r.std})}
     ${r.link ? `<p class="muted"><a href="${r.link}" target="_blank" rel="noopener">Segunda opinión: ${r.link_label || "ver fuente"} ↗</a></p>` : ""}</div>`).join("");
@@ -138,7 +142,6 @@ function wireCape(c) {
 }
 
 // "¿Se mueven distinto?": correlación de cada activo contra uno base, ordenada de menor a mayor.
-const corrLabel = v => v < 0.3 ? ["Diversifica", "good"] : v <= 0.7 ? ["Parcial", "muted"] : ["Se mueve igual", "bad"];
 function corrVs(c, names, base) {
   const i = c.keys.indexOf(base);
   const rows = c.keys.map((k, j) => [k, c.matrix[i][j]]).filter(([k, v]) => k !== base && v != null).sort((a, b) => a[1] - b[1]);

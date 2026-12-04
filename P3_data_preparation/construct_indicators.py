@@ -90,6 +90,13 @@ def trending_stats(r: dict, s: pd.Series) -> dict:
     }
 
 
+def pair_corr(prices: pd.DataFrame, a: str, b: str):
+    """Correlación de los retornos mensuales de dos activos en los últimos CORR_YEARS años (None si hay pocos datos)."""
+    monthly = prices[[a, b]].resample("ME").last().pct_change(fill_method=None)
+    recent = monthly[monthly.index >= monthly.index[-1] - pd.DateOffset(years=CORR_YEARS)].dropna()
+    return round(float(recent[a].corr(recent[b])), 2) if len(recent) >= 24 else None
+
+
 def ratio_stats(prices: pd.DataFrame, ratios: list) -> list:
     out = []
     for r in ratios:
@@ -98,11 +105,12 @@ def ratio_stats(prices: pd.DataFrame, ratios: list) -> list:
         s = (prices[r["num"]] / prices[r["den"]]).dropna()
         if s.empty:
             continue
+        corr = pair_corr(prices, r["num"], r["den"])
         if r.get("trending"):
-            out.append(trending_stats(r, s))
+            out.append({**trending_stats(r, s), "corr": corr})
             continue
         mean, std = s.mean(), s.std()
-        out.append({
+        out.append({"corr": corr,
             **r, "last": round(float(s.iloc[-1]), 4), "pctile": round(pctile(s), 1),
             "zscore": round(float((s.iloc[-1] - mean) / std), 2), "mean": round(float(mean), 4),
             "std": round(float(std), 4), "since": s.index[0].strftime("%Y-%m-%d"),
