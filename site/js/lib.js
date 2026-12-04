@@ -84,3 +84,27 @@ function makeSortable(root) {
   });
 }
 
+
+// Gráfico de líneas o barras con eje Y (máx / mín / 0) y años en X. Lo usan Gráficos y las tarjetas de pares.
+// lineChart: series = [{v: [...], cls}] (null = sin dato); opts: bars (una barra por valor), zero, refs [{y, cls}], area, fmt
+function lineChart(labels, series, o = {}) {
+  const W = 400, H = 140, L = 34, R = 8, T = 8, B = 18;
+  const all = series.flatMap(s => s.v).filter(v => v != null).concat((o.refs || []).map(r => r.y), o.zero ? [0] : []);
+  const min = Math.min(...all), max = Math.max(...all), span = max - min || 1;
+  const n = labels.length, x = i => o.bars ? L + (i + .5) * (W - L - R) / n : L + i * (W - L - R) / (n - 1);
+  const y = v => T + (max - v) / span * (H - T - B);
+  const fmt = o.fmt || (v => v.toFixed(2));
+  const refs = (o.refs || []).map(r => `<line class="${r.cls}" x1="${L}" x2="${W - R}" y1="${y(r.y)}" y2="${y(r.y)}"/>`).join("");
+  const zero = o.zero ? `<line class="zero" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>` : "";
+  const body = series.map(s => {
+    if (o.bars) return s.v.map((v, i) => `<rect class="${v >= 0 ? "pos" : "neg"}" x="${x(i) - 11}" width="22" y="${Math.min(y(v), y(0))}" height="${Math.abs(y(v) - y(0))}"/>`).join("");
+    const pts = s.v.map((v, i) => v == null ? null : `${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean);
+    const first = s.v.findIndex(v => v != null), lastI = s.v.length - 1;
+    const area = o.area ? `<polygon class="area" points="${x(first)},${y(0)} ${pts.join(" ")} ${x(lastI)},${y(0)}"/>` : "";
+    return `${area}<polyline class="ln ${s.cls}" points="${pts.join(" ")}"/><circle class="dot" cx="${x(lastI)}" cy="${y(s.v[lastI])}" r="3"/>`;
+  }).join("");
+  const ticks = [max, min].concat(o.zero ? [0] : []).map(v => `<text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${fmt(v)}</text>`).join("");
+  const step = o.bars ? 1 : Math.round(n / 5);
+  const xl = labels.map((l, i) => i % step === 0 || i === n - 1 && n - 1 - Math.floor((n - 1) / step) * step > step / 2 ? `<text x="${x(i)}" y="${H - 4}" text-anchor="${i === n - 1 ? "end" : "middle"}">${l}</text>` : "").join("");
+  return `<svg class="gchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">${refs}${zero}${body}${ticks}${xl}</svg>`;
+}

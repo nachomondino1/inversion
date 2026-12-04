@@ -28,3 +28,5 @@ td.diff{font-weight:600}
   td:first-child .muted{display:block;font-size:.7rem}
 }
 .gsearch{color:inherit;text-decoration:none}.gsearch:hover{text-decoration:underline}
+/* tablas de texto (no numéricas): todo a la izquierda */
+.table-wrap.text th,.table-wrap.text td{text-align:left}

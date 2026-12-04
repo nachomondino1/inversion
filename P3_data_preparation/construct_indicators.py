@@ -111,7 +111,7 @@ def trending_stats(r: dict, s: pd.Series) -> dict:
     groups = (below != below.shift()).cumsum()
     runs = below.groupby(groups).agg("sum")
     return {
-        **r, "last": round(float(dd.iloc[-1]), 4), "kind": "drawdown", "max_dd": round(float(dd.min()), 4),
+        **r, "last": round(float(dd.iloc[-1]), 4), "kind": "drawdown", "peak": peak.strftime("%Y-%m-%d"), "max_dd": round(float(dd.min()), 4),
         "years_below": round(float(len(under) / 252), 1) if dd.iloc[-1] < 0 else 0.0,
         "longest_below": round(float(runs.max() / 252), 1), "since": s.index[0].strftime("%Y-%m-%d"),
         "series": series_payload(weekly(dd), 4),

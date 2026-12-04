@@ -74,3 +74,20 @@ svg.theory .lbl.strong{font-weight:700}
 svg.theory .lbl.muted{fill:var(--muted);font-size:12px}
 .theory-card{max-width:520px}
 .theory-list{margin:14px 0 0;padding-left:20px;display:grid;gap:6px;color:var(--muted);font-size:.95rem}
+/* gráficos de la página Gráficos: seis vistas del mismo par */
+.gchart{width:100%;height:auto;display:block}
+.gchart text{font-size:9px;fill:var(--muted);font-family:var(--font)}
+.gchart .ln{fill:none;stroke-width:1.6;stroke-linejoin:round}
+.gchart .a{stroke:var(--accent)}.gchart .b{stroke:#b7791f}
+.gchart .zero{stroke:var(--muted);stroke-width:1}
+.gchart .ref{stroke:var(--border);stroke-dasharray:3 3}
+.gchart .mid{stroke:var(--muted);stroke-dasharray:4 3}
+.gchart .area{fill:var(--bad);opacity:.14}
+.gchart .pos{fill:var(--good)}.gchart .neg{fill:var(--bad)}
+.gchart .dot{fill:var(--accent)}
+.gkey{font-size:.8rem;color:var(--muted)}.gkey i{display:inline-block;width:10px;height:3px;margin:0 4px 2px 8px;border-radius:2px}
+.pair{width:100%;margin:6px 0 4px;font-variant-numeric:tabular-nums;font-size:.9rem}
+.pair th,.pair td,.pair th:first-child,.pair td:first-child{padding:3px 0;text-align:right;font-weight:400;background:none;border:0;text-transform:none;letter-spacing:0;white-space:nowrap;position:static}
+.pair thead th{color:var(--muted);font-size:.75rem;font-weight:600}
+.pair tbody th,.pair tbody th:first-child{text-align:left;color:var(--muted)}
+.pair td.win{font-weight:700;color:var(--accent)}

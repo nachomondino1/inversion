@@ -25,10 +25,9 @@ function verdict(r) {
   return `<p class="verdict ${cls}">${txt}</p>`;
 }
 
-// Balanza compartida por ratios y caídas relativas: el punto grande es la posición de hoy (0-100) y los claros, la de hace 12 y 6 meses.
+// Balanza de los ratios: el punto grande es la posición de hoy (0-100) y los claros, la de hace 12 y 6 meses.
 const TRAIL = [[12, .22], [6, .5]];  // [meses atrás, opacidad]: más viejo, más clarito
 const rankUp = (vs, v) => vs.filter(x => x <= v).length / vs.length * 100;    // ratio: percentil histórico
-const rankDeep = (vs, v) => vs.filter(x => x >= v).length / vs.length * 100;  // caída: 100 = tan abajo como en su peor momento
 function scale(r, rank, pos, left, right, onLeft, onRight) {
   const {dates, values} = r.series, t = new Date(dates.at(-1));
   const past = TRAIL.map(([m, o]) => {
@@ -43,24 +42,42 @@ function scale(r, rank, pos, left, right, onLeft, onRight) {
     <p class="scale-note">● hoy · ○ hace 6 y 12 meses</p></div>`;
 }
 
-// Caída relativa: la balanza va de "en máximos" (sin señal) a "muy abajo" (la historia suele premiar comprar A). Se activa desde el 75%.
 const corrLabel = v => v < 0.3 ? ["Diversifica", "good"] : v <= 0.7 ? ["Parcial", "muted"] : ["Se mueve igual", "bad"];
 const corrNote = r => r.corr == null ? "" : `<p class="muted">Correlación <b class="num">${r.corr.toFixed(2)}</b> <span class="tag ${corrLabel(r.corr)[1]}">${corrLabel(r.corr)[0]}</span></p>`;
-function trendingCard(r) {
-  const pct = v => (v * 100).toFixed(1) + "%";
-  const pos = rankDeep(r.series.values, r.last), deep = pos >= 75;
-  const verdict = deep ? `<p class="verdict accent">Más abajo que el ${pos.toFixed(0)}% de su historia: tiende a convenir comprar ${r.num_label}</p>` : `<p class="verdict muted">Sin señal clara: no está especialmente abajo</p>`;
-  const chart = spark(r.series.dates, r.series.values.map(v => v * 100)).replace(/ ?<p class="chart-note">.*?<\/p>/s, "");  // eje en %, sin la nota de extremos
-  return `<div class="card"><h3>${r.name}<span class="kind dd">Caída relativa</span></h3>${verdict}
-    <div><span class="big">${pct(r.last)}</span><span class="muted"> hoy · peor ${pct(r.max_dd)}</span></div>
-    ${corrNote(r)}
-    ${scale(r, rankDeep, pos.toFixed(1), "◀ En máximos", `Muy abajo: comprar ${r.num_label} ▶`, false, deep)}
-    ${chart}
-    ${r.last < 0 ? `<details class="example"><summary>¿Qué significa?</summary><p class="muted">Si en el máximo hubieras puesto lo mismo en ${r.num_label} y en ${r.den_label}, hoy lo de ${r.num_label} vale $${(100 * (1 + r.last)).toFixed(1)} por cada $100 de ${r.den_label}. Hace ${r.years_below} años que no recupera el máximo; la racha más larga fue de ${r.longest_below}.</p></details>` : ""}</div>`;
+// Par sin reversión a la media: dos retornos lado a lado (1, 3 y 5 años) y las dos líneas en base 100. Sin cocientes ni máximos.
+const PERIODS = [[1, "1 año"], [3, "3 años"], [5, "5 años"]];
+function periodReturn(s, years) {  // retorno de los últimos `years` años; null si la serie no llega tan atrás
+  const last = s.dates.length - 1, t = new Date(s.dates[last]);
+  t.setFullYear(t.getFullYear() - years);
+  const target = t.toISOString().slice(0, 10);
+  if (s.dates[0] > target) return null;
+  let i = last; while (i > 0 && s.dates[i] > target) i--;
+  return s.values[last] / s.values[i] - 1;
+}
+function pairCard(r, byKey) {
+  const A = byKey[r.num], B = byKey[r.den];
+  if (!A || !B) return "";
+  const sgn = v => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(0) + "%";
+  const rows = PERIODS.map(([y, label]) => [label, periodReturn(A, y), periodReturn(B, y)]).filter(([, a, b]) => a != null && b != null);
+  const wins = rows.filter(([, a, b]) => a > b).length;
+  const verdict = rows.length ? `<p class="verdict ${wins === rows.length ? "accent" : "muted"}">${r.num_label} le ganó a ${r.den_label} en ${wins} de ${rows.length} períodos</p>` : "";
+  const cell = (v, other) => v == null ? "–" : `<td class="${v > other ? "win" : ""}">${sgn(v)}</td>`;
+  const table = `<table class="pair"><thead><tr><th></th><th>${r.num_label}</th><th>${r.den_label}</th></tr></thead><tbody>${rows.map(([l, a, b]) => `<tr><th>${l}</th>${cell(a, b)}${cell(b, a)}</tr>`).join("")}</tbody></table>`;
+  // base 100: ambos arrancan en 100 hace 5 años (o al empezar el más corto), alineados por fecha
+  const bAt = Object.fromEntries(B.dates.map((d, i) => [d, B.values[i]]));
+  const from = new Date(A.dates[A.dates.length - 1]); from.setFullYear(from.getFullYear() - 5);
+  const idx = A.dates.map((d, i) => i).filter(i => A.dates[i] >= from.toISOString().slice(0, 10) && bAt[A.dates[i]] != null);
+  const base = vs => idx.map(i => vs(i) / vs(idx[0]) * 100);
+  // el S&P 500 va siempre del mismo color (azul), esté de numerador o de denominador; la otra línea, dorada
+  const [cA, cB] = r.den === "SP500" ? ["b", "a"] : ["a", "b"], col = c => c === "a" ? "var(--accent)" : "#b7791f";
+  const yrsBack = Math.min(5, (new Date(A.dates.at(-1)) - new Date(A.dates[idx[0]])) / 3.156e10).toFixed(0);
+  const chart = idx.length > 8 ? lineChart(idx.map(i => A.dates[i].slice(0, 4)), [{v: base(i => bAt[A.dates[i]]), cls: cB}, {v: base(i => A.values[i]), cls: cA}], {fmt: v => v.toFixed(0), label: `${r.num_label} y ${r.den_label}, base 100`})
+    + `<p class="gkey"><i style="background:${col(cA)}"></i>${r.num_label}<i style="background:${col(cB)}"></i>${r.den_label} · base 100 hace ${yrsBack} años</p>` : "";
+  return `<div class="card"><h3>${r.name}<span class="kind dd">Comparación</span></h3>${verdict}${table}${corrNote(r)}${chart}</div>`;
 }
 
-function ratios(list) {
-  return list.map(r => r.kind === "drawdown" ? trendingCard(r) : `<div class="card"><h3>${r.name}<span class="kind">Ratio</span></h3>${verdict(r)}
+function ratios(list, byKey) {
+  return list.map(r => r.kind === "drawdown" ? pairCard(r, byKey) : `<div class="card"><h3>${r.name}<span class="kind">Ratio</span></h3>${verdict(r)}
     <div><span class="big">${r.last.toLocaleString("en-US", {maximumFractionDigits: 2})}</span>
     <span class="muted"> percentil ${r.pctile} · z ${r.zscore} · desde ${r.since.slice(0, 4)}</span></div>
     ${corrNote(r)}
@@ -211,7 +228,7 @@ function wireMine() {
 fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   show("updated", `Actualizado: ${d.generated} (${hace(d.generated)})`);
   show("assets", assets(d.assets));
-  for (const [id, keys] of Object.entries(RATIO_BOXES)) show(id, ratios(d.ratios.filter(r => keys.includes(r.key))));
+  for (const [id, keys] of Object.entries(RATIO_BOXES)) show(id, ratios(d.ratios.filter(r => keys.includes(r.key)), Object.fromEntries(d.assets.map(a => [a.key, a.series]))));
   if ($("size-falls") && d.size_episodes) show("size-falls", sizeFalls(d.size_episodes, Object.fromEntries(d.assets.map(a => [a.key, a.name]))));
   if ($("macro")) show("macro", d.macro && macroCards(d.macro));
   if (d.cape && $("cape")) { show("cape", cape(d.cape)); wireCape(d.cape); }
