@@ -278,6 +278,7 @@ class Drawdowns(unittest.TestCase):
         self.assertEqual(len(d["buckets"]), 4)
         self.assertEqual(len(d["time_in"]), 3)
         self.assertLessEqual(d["current"]["drawdown"], 0)
+        self.assertGreater(len(d["weekly"]["values"]), 10)  # precio semanal para recalcular el drawdown por período
 
 
 class Investors(unittest.TestCase):

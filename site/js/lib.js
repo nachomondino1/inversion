@@ -105,8 +105,8 @@ function lineChart(labels, series, o = {}) {
   }).join("");
   const ticks = [max, min].concat(o.zero ? [0] : [], o.ticks || []).map(v => `<text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${fmt(v)}</text>`).join("");
   const step = o.bars ? 1 : Math.round(n / 5);
-  const dec = o.vlines === "decade", isDecade = (l, i) => +l % 10 === 0 && (i === 0 || labels[i - 1] !== l);
-  const vl = o.vlines ? labels.map((l, i) => (dec ? isDecade(l, i) : i % step === 0) ? `<line class="vref" x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H - B}"/>` : "").join("") : "";  // líneas tenues: en los años rotulados, o una por década (con su año) con vlines: "decade"
+  const dec = typeof o.vlines === "number", isDecade = (l, i) => +l % o.vlines === 0 && i > 0 && labels[i - 1] !== l;
+  const vl = o.vlines ? labels.map((l, i) => (dec ? isDecade(l, i) : i % step === 0) ? `<line class="vref" x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H - B}"/>` : "").join("") : "";  // líneas tenues: en los años rotulados, o una cada `vlines` años (número), con su año
   const xl = labels.map((l, i) => (dec ? isDecade(l, i) : i % step === 0 || i === n - 1 && n - 1 - Math.floor((n - 1) / step) * step > step / 2) ? `<text x="${x(i)}" y="${H - 4}" text-anchor="${i === n - 1 && !dec ? "end" : "middle"}">${l}</text>` : "").join("");
   const marks = (o.marks || []).map(m => `<circle class="mark" cx="${x(m.i).toFixed(1)}" cy="${y(m.v).toFixed(1)}" r="2.6"><title>${m.title}</title></circle>`).join("");  // puntos con tooltip (opts.marks: [{i, v, title}])
   return `<svg class="gchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">${vl}${refs}${zero}${body}${marks}${ticks}${xl}</svg>`;

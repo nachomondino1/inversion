@@ -121,6 +121,7 @@ def build(s: pd.Series) -> dict:
     peak_d = s.index[(s == s.cummax()).values][-1]  # último máximo histórico
     cur = float(dd.iloc[-1])
     monthly = dd.resample("ME").min().dropna()
+    weekly = s.resample("W-FRI").last().ffill()
     return {
         "generated": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"), "key": KEY, "since": s.index[0].strftime("%Y-%m-%d"),
         "last_date": s.index[-1].strftime("%Y-%m-%d"), "years": round(years, 1),
@@ -130,6 +131,8 @@ def build(s: pd.Series) -> dict:
         "time_in": [{"threshold": t, "share": round(float((dd <= t).mean()), 4)} for t in THRESHOLDS],
         "buckets": bucket_stats(eps, years), "episodes": sorted(eps, key=lambda e: e["depth"]),
         "entry": entry_stats(s),
+        # precio semanal (viernes): la página recalcula el drawdown, la mediana y los cuartiles sobre el período que se elija
+        "weekly": {"start": weekly.index[0].strftime("%Y-%m-%d"), "values": [round(float(v), 2) for v in weekly.values]},
         "series": {"dates": [d.strftime("%Y-%m-%d") for d in monthly.index], "values": [round(float(v), 4) for v in monthly.values]},
     }
 
