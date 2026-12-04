@@ -151,9 +151,9 @@ function cape(c) {
   let h = `<p class="muted">Dato al ${c.date}. USA / mundo: ${c.usa_vs_world.last} (percentil ${c.usa_vs_world.pctile}).</p><div class="grid">
     <div class="card"><h3>CAPE por país en el tiempo</h3><p class="muted">Elegí uno para ver su CAPE con bandas de percentiles, o varios para superponerlos (en percentil, para compararlos).</p>
     <div class="chips">${chips}</div><div id="cape-chart"></div></div></div>
-    <div class="table-wrap"><table class="sortable"><thead><tr><th>País</th><th>CAPE</th><th>Mediana</th><th>Percentil</th><th>Desde</th></tr></thead><tbody>`;
+    <div class="table-wrap"><table class="sortable"><thead><tr><th>País</th><th title="Año desde el que hay datos de este país">Historia desde</th><th title="Mediana del CAPE en toda su historia">Mediana histórica</th><th>CAPE actual</th><th title="Qué porcentaje de su historia tuvo un CAPE igual o menor al actual">Percentil del CAPE actual</th></tr></thead><tbody>`;
   for (const p of c.countries)
-    h += `<tr>${td(p.country, p.country)}${td(p.last, p.last)}${td(p.median, p.median)}${td(p.pctile, p.pctile)}${td(p.since, p.since)}</tr>`;
+    h += `<tr>${td(p.country, p.country)}${td(p.since, p.since)}${td(p.median, p.median)}${td(p.last, p.last)}${td(p.pctile, p.pctile)}</tr>`;
   return h + "</tbody></table></div>";
 }
 
@@ -234,7 +234,7 @@ fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d =>
   show("updated", "Actualizado: " + d.generated);
   show("assets", assets(d.assets));
   for (const g of ["clases", "commodities", "rv"]) show("ratios-" + g, ratios(d.ratios.filter(r => r.group === g)));
-  if (d.cape) { show("cape", cape(d.cape)); wireCape(d.cape); }
+  if (d.cape && $("cape")) { show("cape", cape(d.cape)); wireCape(d.cape); }
   show("corr", corr(d.correlations));
   if ($("corr-vs")) {
     const names = Object.fromEntries(d.assets.map(a => [a.key, a.name]));
