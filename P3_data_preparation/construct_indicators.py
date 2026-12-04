@@ -117,13 +117,17 @@ def cape_stats(cape: pd.DataFrame) -> dict:
         s = cape[col].dropna()
         if col in ("Promedio", "Promedio ponderado tamaño") or s.empty:
             continue
+        mean, std = float(s.mean()), float(s.std())
         countries.append({"country": col, "last": round(float(s.iloc[-1]), 2), "pctile": round(pctile(s), 1),
-                          "median": round(float(s.median()), 2), "since": s.index[0].strftime("%Y")})
+                          "median": round(float(s.median()), 2), "since": s.index[0].strftime("%Y"),
+                          "mean": round(mean, 2), "std": round(std, 2), "zscore": round((float(s.iloc[-1]) - mean) / std, 2),
+                          "values": [None if np.isnan(v) else round(float(v), 2) for v in cape[col].values]})
     countries.sort(key=lambda x: -x["pctile"])
     usa, world = cape["USA"].dropna(), cape["Promedio ponderado tamaño"].dropna()
     rel = (cape["USA"] / cape["Promedio ponderado tamaño"]).dropna()
     return {
         "date": last.name.strftime("%Y-%m-%d"), "countries": countries,
+        "dates": [d.strftime("%Y-%m-%d") for d in cape.index],  # eje común; cada país trae `values` alineado (null = sin dato)
         "usa": series_payload(usa, 2), "world": series_payload(world, 2),
         "usa_vs_world": {"last": round(float(rel.iloc[-1]), 2), "pctile": round(pctile(rel), 1)},
     }

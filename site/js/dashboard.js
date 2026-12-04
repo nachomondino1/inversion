@@ -117,13 +117,47 @@ function ratios(list) {
     ${r.link ? `<p class="muted"><a href="${r.link}" target="_blank" rel="noopener">Segunda opinión: ${r.link_label || "ver fuente"} ↗</a></p>` : ""}</div>`).join("");
 }
 
+const CAPE_COLORS = ["#2563eb", "#dc2626", "#16a34a", "#d97706", "#7c3aed", "#0891b2", "#db2777", "#4b5563"];
+// Varios países superpuestos: cada uno en desvíos estándar de su propia media (comparables entre sí), con líneas en 0, ±1 y ±2.
+function capeOverlay(c, sel) {
+  const W = 400, H = 140, n = c.dates.length, lim = 3.5, y = z => H / 2 - (Math.max(-lim, Math.min(lim, z)) / lim) * (H / 2 - 4);
+  const lines = sel.map((p, k) => {
+    const pts = p.values.map((v, i) => v == null ? null : `${(i / (n - 1) * W).toFixed(1)},${y((v - p.mean) / p.std).toFixed(1)}`).filter(Boolean).join(" ");
+    return `<polyline fill="none" stroke="${CAPE_COLORS[k % 8]}" stroke-width="1.5" vector-effect="non-scaling-stroke" points="${pts}"/>`;
+  }).join("");
+  const guides = [-2, -1, 0, 1, 2].map(k => `<line class="${k ? "sigma s" + Math.abs(k) : "mean"}" x1="0" x2="${W}" y1="${y(k)}" y2="${y(k)}"/>`).join("");
+  const yl = [2, 1, 0, -1, -2].map(k => `<span style="top:${(y(k) / H * 100).toFixed(1)}%">${k > 0 ? "+" : ""}${k}σ</span>`).join("");
+  const xt = [0, 1, 2, 3].map(k => `<span>${fmtDate(c.dates[Math.round(k * (n - 1) / 3)])}</span>`).join("");
+  const legend = sel.map((p, k) => `<span style="color:${CAPE_COLORS[k % 8]}">● ${p.country} (${p.zscore > 0 ? "+" : ""}${p.zscore}σ)</span>`).join(" &nbsp; ");
+  return `<div class="chart"><div class="chart-y">${yl}</div><div class="chart-plot"><svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="CAPE en desvíos estándar de cada país">${guides}${lines}</svg></div>
+    <div class="chart-x">${xt}</div></div><p class="chart-note">${legend}<br>Cada país medido en desvíos de su propia media histórica (0 = media; líneas finas: ±1 y ±2).</p>`;
+}
+
+function capeChart(c, names) {
+  const sel = c.countries.filter(p => names.includes(p.country));
+  if (!sel.length) return `<p class="empty">Elegí al menos un país.</p>`;
+  if (sel.length > 1) return capeOverlay(c, sel);
+  const p = sel[0], i0 = p.values.findIndex(v => v != null);
+  const dates = c.dates.slice(i0), values = p.values.slice(i0).map(v => v == null ? NaN : v);
+  const ok = values.map((v, i) => [dates[i], v]).filter(([, v]) => !isNaN(v));
+  return spark(ok.map(r => r[0]), ok.map(r => r[1]), {mean: p.mean, std: p.std});
+}
+
 function cape(c) {
+  const chips = c.countries.map(p => `<label class="chip"><input type="checkbox" class="cape-sel" value="${p.country}"${p.country === "USA" ? " checked" : ""}> ${p.country}</label>`).join("");
   let h = `<p class="muted">Dato al ${c.date}. USA / mundo: ${c.usa_vs_world.last} (percentil ${c.usa_vs_world.pctile}).</p><div class="grid">
-    <div class="card"><h3>CAPE USA en el tiempo</h3>${spark(c.usa.dates, c.usa.values)}</div></div>
-    <div class="table-wrap"><table class="sortable"><thead><tr><th>País</th><th>CAPE</th><th>Mediana</th><th>Percentil</th><th>Desde</th></tr></thead><tbody>`;
+    <div class="card"><h3>CAPE por país en el tiempo</h3><p class="muted">Elegí uno para ver su CAPE con bandas de desvíos, o varios para superponerlos (en desvíos, para compararlos).</p>
+    <div class="chips">${chips}</div><div id="cape-chart"></div></div></div>
+    <div class="table-wrap"><table class="sortable"><thead><tr><th>País</th><th>CAPE</th><th>Mediana</th><th>Percentil</th><th title="Distancia a su media histórica, en desvíos estándar">Desvíos</th><th>Desde</th></tr></thead><tbody>`;
   for (const p of c.countries)
-    h += `<tr>${td(p.country, p.country)}${td(p.last, p.last)}${td(p.median, p.median)}${td(p.pctile, p.pctile)}${td(p.since, p.since)}</tr>`;
+    h += `<tr>${td(p.country, p.country)}${td(p.last, p.last)}${td(p.median, p.median)}${td(p.pctile, p.pctile)}${td(p.zscore, (p.zscore > 0 ? "+" : "") + p.zscore + "σ")}${td(p.since, p.since)}</tr>`;
   return h + "</tbody></table></div>";
+}
+
+function wireCape(c) {
+  const draw = () => { $("cape-chart").innerHTML = capeChart(c, [...document.querySelectorAll(".cape-sel:checked")].map(i => i.value)); };
+  document.querySelectorAll(".cape-sel").forEach(i => i.addEventListener("change", draw));
+  draw();
 }
 
 // "¿Realmente diversifico?": correlación de cada activo contra uno base, ordenada de menor a mayor.
@@ -197,7 +231,7 @@ fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d =>
   show("updated", "Actualizado: " + d.generated);
   show("assets", assets(d.assets));
   for (const g of ["clases", "commodities", "rv"]) show("ratios-" + g, ratios(d.ratios.filter(r => r.group === g)));
-  if (d.cape) show("cape", cape(d.cape));
+  if (d.cape) { show("cape", cape(d.cape)); wireCape(d.cape); }
   show("corr", corr(d.correlations));
   if ($("corr-vs")) {
     const names = Object.fromEntries(d.assets.map(a => [a.key, a.name]));
