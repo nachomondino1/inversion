@@ -54,9 +54,15 @@ function periodReturn(s, years) {  // retorno de los últimos `years` años; nul
   let i = last; while (i > 0 && s.dates[i] > target) i--;
   return s.values[last] / s.values[i] - 1;
 }
+// Qué se está midiendo, para los pares donde la etiqueta no lo dice (bonos largos, letras): activo y ticker. El S&P 500 va con dividendos (^SP500TR).
+function tickersNote(r, byKey) {
+  if (!r.tickers) return "";
+  const part = (label, a) => (label === a.name ? "" : `${label} = `) + `${a.name} (${a.tr_ticker || a.ticker}${a.tr_ticker ? ", con dividendos" : ""})`;
+  return `<p class="muted tickers">Se mide con: ${part(r.num_label, byKey[r.num])} · ${part(r.den_label, byKey[r.den])}</p>`;
+}
 function pairCard(r, byKey) {
-  const A = byKey[r.num], B = byKey[r.den];
-  if (!A || !B) return "";
+  if (!byKey[r.num] || !byKey[r.den]) return "";
+  const A = byKey[r.num].series, B = byKey[r.den].series;
   const sgn = v => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(0) + "%";
   const rows = PERIODS.map(([y, label]) => [label, periodReturn(A, y), periodReturn(B, y)]).filter(([, a, b]) => a != null && b != null);
   const wins = rows.filter(([, a, b]) => a > b).length;
@@ -73,7 +79,7 @@ function pairCard(r, byKey) {
   const yrsBack = Math.min(5, (new Date(A.dates.at(-1)) - new Date(A.dates[idx[0]])) / 3.156e10).toFixed(0);
   const chart = idx.length > 8 ? lineChart(idx.map(i => A.dates[i].slice(0, 4)), [{v: base(i => bAt[A.dates[i]]), cls: cB}, {v: base(i => A.values[i]), cls: cA}], {fmt: v => v.toFixed(0), label: `${r.num_label} y ${r.den_label}, base 100`})
     + `<p class="gkey"><i style="background:${col(cA)}"></i>${r.num_label}<i style="background:${col(cB)}"></i>${r.den_label} · base 100 hace ${yrsBack} años</p>` : "";
-  return `<div class="card"><h3>${r.name}<span class="kind dd">Comparación</span></h3>${verdict}${table}${corrNote(r)}${chart}</div>`;
+  return `<div class="card"><h3>${r.name}<span class="kind dd">Comparación</span></h3>${verdict}${table}${corrNote(r)}${chart}${tickersNote(r, byKey)}</div>`;
 }
 
 function ratios(list, byKey) {
@@ -83,6 +89,7 @@ function ratios(list, byKey) {
     ${corrNote(r)}
     ${scale(r, rankUp, r.pctile, `◀ Comprar ${r.num_label}`, `Comprar ${r.den_label} ▶`, r.zscore <= -1, r.zscore >= 1)}
     ${spark(r.series.dates, r.series.values, {mean: r.mean, std: r.std})}
+    ${tickersNote(r, byKey)}
     ${r.link ? `<p class="muted"><a href="${r.link}" target="_blank" rel="noopener">Segunda opinión: ${r.link_label || "ver fuente"} ↗</a></p>` : ""}</div>`).join("");
 }
 
@@ -228,7 +235,7 @@ function wireMine() {
 fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   show("updated", `Actualizado: ${d.generated} (${hace(d.generated)})`);
   show("assets", assets(d.assets));
-  for (const [id, keys] of Object.entries(RATIO_BOXES)) show(id, ratios(d.ratios.filter(r => keys.includes(r.key)), Object.fromEntries(d.assets.map(a => [a.key, a.series]))));
+  for (const [id, keys] of Object.entries(RATIO_BOXES)) show(id, ratios(d.ratios.filter(r => keys.includes(r.key)), Object.fromEntries(d.assets.map(a => [a.key, a]))));
   if ($("size-falls") && d.size_episodes) show("size-falls", sizeFalls(d.size_episodes, Object.fromEntries(d.assets.map(a => [a.key, a.name]))));
   if ($("macro")) show("macro", d.macro && macroCards(d.macro));
   if (d.cape && $("cape")) { show("cape", cape(d.cape)); wireCape(d.cape); }
