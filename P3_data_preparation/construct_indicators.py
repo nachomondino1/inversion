@@ -59,6 +59,7 @@ def asset_stats(prices: pd.DataFrame, assets: list, price_only: pd.DataFrame = N
             "d1": period_return(s, 1), "m1": period_return(s, 30), "m3": period_return(s, 90), "m6": period_return(s, 180), "y1": period_return(s, 365),
             "y5": period_return(s, 365 * 5), "ytd": ytd_return(s),
             "drawdown": float(s.iloc[-1] / s.cummax().iloc[-1] - 1),
+            "vs_ma200": float(p.iloc[-1] / p.tail(200).mean() - 1) if len(p) >= 200 else None,  # tendencia: precio contra su media de 200 datos
             "series": series_payload(weekly(s).tail(52 * 10), 2),
         })
     return out
@@ -134,6 +135,28 @@ def cape_stats(cape: pd.DataFrame) -> dict:
     }
 
 
+def macro_stats(macro: pd.DataFrame, items: list) -> list:
+    """Clima del mercado: VIX, tasa a 10 años, dólar y la curva (10 años menos 3 meses). `change` es el cambio a 1 año:
+    en puntos (pp) para tasas y curva, en % para VIX y dólar. Percentiles sobre toda la historia disponible."""
+    series = {m["key"]: (macro[m["key"]].dropna(), m["name"]) for m in items if m["key"] in macro}
+    if "US10Y" in series and "US3M" in series:
+        both = pd.concat([series["US10Y"][0], series["US3M"][0]], axis=1).dropna()
+        series["CURVE"] = (both.iloc[:, 0] - both.iloc[:, 1], "Curva de tasas (10 años menos 3 meses)")
+    series.pop("US3M", None)  # solo sirve para armar la curva
+    out = []
+    for key, (s, name) in series.items():
+        if s.empty:
+            continue
+        rate = key in ("US10Y", "CURVE")
+        past = s[s.index <= s.index[-1] - pd.Timedelta(days=365)]
+        change = None if past.empty else float(s.iloc[-1] - past.iloc[-1]) if rate else float(s.iloc[-1] / past.iloc[-1] - 1)
+        out.append({"key": key, "name": name, "unit": "pp" if rate else "", "last": round(float(s.iloc[-1]), 2),
+                    "last_date": s.index[-1].strftime("%Y-%m-%d"), "change": change, "change_kind": "pp" if rate else "pct",
+                    "pctile": round(pctile(s), 1), "since": s.index[0].strftime("%Y"), "series": series_payload(weekly(s).tail(52 * 10), 2)})
+    order = ["VIX", "CURVE", "US10Y", "DXY"]
+    return sorted(out, key=lambda m: order.index(m["key"]) if m["key"] in order else 99)
+
+
 def weights_block(df: pd.DataFrame, label_col: str, add_other: bool = False) -> list:
     rows = [{"name": r[label_col], "weight": round(float(r["weight_pct"]), 2)} for _, r in df.iterrows()]
     rows.sort(key=lambda x: -x["weight"])
@@ -163,6 +186,8 @@ def build() -> dict:
     out = {"generated": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"),
            "assets": asset_stats(prices, wl["assets"], price_only), "ratios": ratio_stats(prices, wl["ratios"]),
            "correlations": correlations(prices), "diversification": diversification()}
+    if config.MACRO_CSV.exists():
+        out["macro"] = macro_stats(pd.read_csv(config.MACRO_CSV, index_col="date", parse_dates=True), wl.get("macro", []))
     if config.CAPE_CSV.exists():
         out["cape"] = cape_stats(pd.read_csv(config.CAPE_CSV, index_col="date", parse_dates=True))
     return out

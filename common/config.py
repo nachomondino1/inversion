@@ -13,6 +13,7 @@ ALERTS = ROOT / "common" / "alerts.yaml"
 
 PRICES_CSV = P2_DATA / "prices.csv"          # RETORNO TOTAL (Adj Close: con dividendos reinvertidos), columnas = key de la watchlist
 PRICE_ONLY_CSV = P2_DATA / "prices_price_only.csv"  # PRECIO sin dividendos (Close), mismas columnas
+MACRO_CSV = P2_DATA / "macro.csv"            # VIX, tasas y dólar (Close), columnas = key de `macro` en la watchlist
 CAPE_CSV = P2_DATA / "cape_by_country.csv"   # export de la pestaña Data del Sheet
 COUNTRY_WEIGHTS_CSV = P2_DATA / "country_weights.csv"  # peso de cada país en el mercado (fila 1 del Sheet)
 SECTOR_WEIGHTS_CSV = P2_DATA / "sector_weights.csv"    # pesos sectoriales de VT (Yahoo)

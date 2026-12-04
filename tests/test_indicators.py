@@ -6,7 +6,7 @@ from unittest import mock
 import numpy as np
 import pandas as pd
 
-from P3_data_preparation.construct_indicators import asset_stats, pctile, period_return, ratio_stats
+from P3_data_preparation.construct_indicators import asset_stats, macro_stats, pctile, period_return, ratio_stats
 from P6_deployment.check_alerts import describe, evaluate, send_ntfy
 
 
@@ -50,6 +50,26 @@ class Indicators(unittest.TestCase):
         self.assertEqual(r["kind"], "drawdown")
         self.assertAlmostEqual(r["last"], -0.5)
         self.assertAlmostEqual(r["max_dd"], -0.5)
+
+
+class Macro(unittest.TestCase):
+    def test_curva_invertida_y_se_ordena(self):
+        idx = pd.date_range("2023-01-01", periods=400)
+        macro = pd.DataFrame({"VIX": 20.0, "US10Y": 3.0, "US3M": 4.5, "DXY": 100.0}, index=idx)
+        items = [{"key": k, "name": k} for k in ("DXY", "US3M", "US10Y", "VIX")]
+        out = macro_stats(macro, items)
+        self.assertEqual([m["key"] for m in out], ["VIX", "CURVE", "US10Y", "DXY"])  # US3M solo arma la curva
+        curve = out[1]
+        self.assertAlmostEqual(curve["last"], -1.5)
+        self.assertEqual(curve["change_kind"], "pp")
+
+    def test_media_200d(self):
+        idx = pd.date_range("2024-01-01", periods=300)
+        prices = pd.DataFrame({"A": np.arange(1.0, 301.0), "B": np.arange(1.0, 301.0)}, index=idx)
+        prices.loc[idx[100:], "B"] = float("nan")  # B tiene solo 100 datos: sin media de 200
+        a, b = asset_stats(prices, [{"key": "A", "name": "A"}, {"key": "B", "name": "B"}])
+        self.assertGreater(a["vs_ma200"], 0)  # sube siempre: está sobre su media
+        self.assertIsNone(b["vs_ma200"])
 
 
 class Alerts(unittest.TestCase):

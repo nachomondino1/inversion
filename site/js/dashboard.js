@@ -1,7 +1,7 @@
 // Páginas con datos de indicators.json (Mercado, Asset allocation, Renta variable): arma cada bloque y lo cablea. Usa js/lib.js.
 // Qué ratios va en cada caja de las páginas (claves de common/watchlist.yaml).
-const RATIO_BOXES = {"ratios-renta-fija": ["SP500_TLT", "SP500_SGOV"], "ratios-commodities": ["SP500_GOLD", "SP500_SILVER"], "ratios-oro-plata": ["GOLD_SILVER"], "ratios-rv": ["US_EXUS"]};
-const IDS = ["assets", "corr-vs", ...Object.keys(RATIO_BOXES), "cape", "corr", "div-country", "div-sector", "div-size", "corr-countries"];
+const RATIO_BOXES = {"ratios-renta-fija": ["SP500_TLT", "SP500_SGOV"], "ratios-commodities": ["SP500_GOLD", "SP500_SILVER"], "ratios-oro": ["GOLD_SILVER", "BTC_GOLD"], "ratios-rv": ["US_EXUS"]};
+const IDS = ["assets", "corr-vs", ...Object.keys(RATIO_BOXES), "macro", "cape", "corr", "div-country", "div-sector", "div-size", "corr-countries"];
 IDS.forEach(id => show(id, '<div class="skeleton" aria-busy="true"></div>'));
 const fail = () => IDS.forEach(id => show(id, '<p class="error">No pude cargar los datos. Probá recargar.</p>'));
 // CAGR: retorno total de un período de `years` años -> retorno anualizado.
@@ -9,9 +9,9 @@ const cagr = (total, years) => total == null ? null : (1 + total) ** (1 / years)
 // Asterisco: no tenemos el dato de dividendos/intereses de este activo (income: missing en la watchlist).
 const star = a => a.income === "missing" ? "<sup class=\"star\">*</sup>" : "";
 function assets(list) {
-  let h = "<table class=\"sortable\"><thead><tr><th>Activo</th><th>Clase</th><th>Último</th><th>1d</th><th>1m</th><th>YTD</th><th>1a</th><th>5a</th><th title=\"Retorno anualizado de 5 años solo por precio (valuación)\">CAGR 5a precio</th><th title=\"Retorno anualizado de 5 años con dividendos o intereses reinvertidos\">CAGR 5a total</th><th>Vs. máx</th></tr></thead><tbody>";
+  let h = "<table class=\"sortable\"><thead><tr><th>Activo</th><th>Clase</th><th>Último</th><th>1d</th><th>1m</th><th>YTD</th><th>1a</th><th>5a</th><th title=\"Retorno anualizado de 5 años solo por precio (valuación)\">CAGR 5a precio</th><th title=\"Retorno anualizado de 5 años con dividendos o intereses reinvertidos\">CAGR 5a total</th><th>Vs. máx</th><th title=\"Distancia del precio a su media de los últimos 200 datos: positivo = por encima de su tendencia, negativo = por debajo\">Vs. media 200d</th></tr></thead><tbody>";
   for (const a of list)
-    h += `<tr>${td(a.name, `<a class="gsearch" href="https://www.google.com/search?q=${encodeURIComponent(a.name.replace(/\s*\(.*?\)/g, "") + " stock price")}" target="_blank" rel="noopener" title="Ver precio actualizado en Google">${a.name}</a>${star(a)} <span class="muted">${a.key}</span>`)}${td(a.group, a.group)}${td(a.last, a.last.toLocaleString("en-US", {maximumFractionDigits: 2}))}${td(a.d1, pct(a.d1, 1))}${td(a.m1, pct(a.m1, 1))}${td(a.ytd, pct(a.ytd))}${td(a.y1, pct(a.y1))}${td(a.y5, pct(a.y5))}${td(cagr(a.y5_price, 5), pct(cagr(a.y5_price, 5), 1))}${td(cagr(a.y5, 5), pct(cagr(a.y5, 5), 1) + star(a))}${td(a.drawdown, pct(a.drawdown))}</tr>`;
+    h += `<tr>${td(a.name, `<a class="gsearch" href="https://www.google.com/search?q=${encodeURIComponent(a.name.replace(/\s*\(.*?\)/g, "") + " stock price")}" target="_blank" rel="noopener" title="Ver precio actualizado en Google">${a.name}</a>${star(a)} <span class="muted">${a.key}</span>`)}${td(a.group, a.group)}${td(a.last, a.last.toLocaleString("en-US", {maximumFractionDigits: 2}))}${td(a.d1, pct(a.d1, 1))}${td(a.m1, pct(a.m1, 1))}${td(a.ytd, pct(a.ytd))}${td(a.y1, pct(a.y1))}${td(a.y5, pct(a.y5))}${td(cagr(a.y5_price, 5), pct(cagr(a.y5_price, 5), 1))}${td(cagr(a.y5, 5), pct(cagr(a.y5, 5), 1) + star(a))}${td(a.drawdown, pct(a.drawdown))}${td(a.vs_ma200, pct(a.vs_ma200, 1))}</tr>`;
   const missing = list.filter(a => a.income === "missing").map(a => a.name);
   const note = missing.length ? `<p class="muted note">* Ojo: de ${missing.join(", ")} no tenemos el dato de dividendos, así que su retorno es solo por precio y subestima el total real.</p>` : "";
   return h + "</tbody></table>" + note;
@@ -92,6 +92,26 @@ function capeChart(c, names) {
   const dates = c.dates.slice(i0), values = p.values.slice(i0).map(v => v == null ? NaN : v);
   const ok = values.map((v, i) => [dates[i], v]).filter(([, v]) => !isNaN(v));
   return spark(ok.map(r => r[0]), ok.map(r => r[1]), {levels: [p.p10, p.p25, p.median, p.p75, p.p90]});
+}
+
+// Clima del mercado: VIX, curva de tasas, tasa a 10 años y dólar. Etiquetas por convención (VIX) o por definición (curva invertida).
+const MACRO = {
+  VIX: {hint: "Cuánta volatilidad espera el mercado: sube cuando hay miedo.", fmt: v => v.toFixed(1),
+    verdict: v => v < 15 ? ["muted", "Calma"] : v < 20 ? ["muted", "Normal"] : v < 30 ? ["accent", "Nervioso"] : ["accent", "Miedo"]},
+  CURVE: {hint: "Tasa a 10 años menos la de 3 meses. Si es negativa, la curva está invertida.", fmt: v => (v > 0 ? "+" : "") + v.toFixed(2) + " pp",
+    verdict: v => v < 0 ? ["accent", "Invertida: históricamente anticipó recesiones (no dice cuándo)"] : ["muted", "Normal: el plazo largo paga más que el corto"]},
+  US10Y: {hint: "Lo que paga el bono del Tesoro a 10 años: si sube, los bonos largos pierden valor.", fmt: v => v.toFixed(2) + "%"},
+  DXY: {hint: "Valor del dólar contra una canasta de monedas: un dólar fuerte suele pesar sobre oro, commodities y emergentes.", fmt: v => v.toFixed(1)},
+};
+function macroCards(list) {
+  return list.map(m => {
+    const cfg = MACRO[m.key] || {fmt: v => v.toFixed(2)}, [cls, txt] = cfg.verdict ? cfg.verdict(m.last) : [];
+    const chg = m.change == null ? "" : m.change_kind === "pp" ? ` · 1 año: ${m.change > 0 ? "+" : ""}${m.change.toFixed(2)} pp` : ` · 1 año: ${m.change > 0 ? "+" : ""}${pc(m.change, 0)}`;
+    const chart = spark(m.series.dates, m.series.values).replace(/ ?<p class="chart-note">.*?<\/p>/s, "");
+    return `<div class="card"><h3>${m.name}</h3>${txt ? `<p class="verdict ${cls}">${txt}</p>` : ""}
+      <div><span class="big">${cfg.fmt(m.last)}</span><span class="muted"> percentil ${m.pctile} · desde ${m.since}${chg}</span></div>
+      <p class="muted">${cfg.hint || ""}</p>${chart}</div>`;
+  }).join("");
 }
 
 function cape(c) {
@@ -181,6 +201,7 @@ fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d =>
   show("updated", `Actualizado: ${d.generated} (${hace(d.generated)})`);
   show("assets", assets(d.assets));
   for (const [id, keys] of Object.entries(RATIO_BOXES)) show(id, ratios(d.ratios.filter(r => keys.includes(r.key))));
+  if ($("macro")) show("macro", d.macro && macroCards(d.macro));
   if (d.cape && $("cape")) { show("cape", cape(d.cape)); wireCape(d.cape); }
   show("corr", corr(d.correlations));
   if ($("corr-vs")) {

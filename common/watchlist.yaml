@@ -8,6 +8,7 @@ assets:
   - {key: NASDAQ, ticker: "^NDX", income: missing, name: Nasdaq 100, group: Indices}
   - {key: GOLD, ticker: "GC=F", income: none, name: Oro (futuro), group: Commodities}
   - {key: SILVER, ticker: "SI=F", income: none, name: Plata (futuro), group: Commodities}
+  - {key: BTC, ticker: BTC-USD, income: none, name: Bitcoin, group: Cripto}
   - {key: TLT, ticker: TLT, name: Bonos US 20+ años, group: Renta fija}
   - {key: SHY, ticker: SHY, name: Bonos US 1-3 años, group: Renta fija}
   - {key: SGOV, ticker: SGOV, name: Letras US 0-3 meses, group: Renta fija}
@@ -31,7 +32,15 @@ ratios:
      link: "https://www.bullionbypost.com/price-ratio/gold/silver/threemonth/", link_label: BullionByPost}
   - {key: SP500_GOLD, group: clases, num: SP500, den: GOLD, name: S&P 500 / Oro, num_label: S&P 500, den_label: Oro,
      link: "https://www.macrotrends.net/1437/sp500-to-gold-ratio-chart", link_label: Macrotrends}
+  - {key: BTC_GOLD, group: commodities, num: BTC, den: GOLD, trending: true, name: Bitcoin / Oro, num_label: Bitcoin, den_label: Oro}
   - {key: SP500_SILVER, group: clases, num: SP500, den: SILVER, name: S&P 500 / Plata, num_label: S&P 500, den_label: Plata}
   - {key: US_EXUS, group: rv, num: VTI, den: VXUS, name: US / Ex-US, num_label: US, den_label: Ex-US}
   - {key: SP500_TLT, group: clases, num: SP500, den: TLT, trending: true, name: Acciones / Bonos largos, num_label: Acciones, den_label: Bonos largos}
   - {key: SP500_SGOV, group: clases, num: SP500, den: SGOV, trending: true, name: S&P 500 / Letras, num_label: S&P 500, den_label: Letras de corto plazo}
+
+# Clima del mercado (no son activos para comprar: se muestran como indicadores en Mercado). key = columna de macro.csv.
+macro:
+  - {key: VIX, ticker: "^VIX", name: VIX (índice de miedo)}
+  - {key: US10Y, ticker: "^TNX", name: Tasa del bono a 10 años}
+  - {key: US3M, ticker: "^IRX", name: Tasa de la letra a 3 meses}
+  - {key: DXY, ticker: "DX-Y.NYB", name: Dólar global (DXY)}

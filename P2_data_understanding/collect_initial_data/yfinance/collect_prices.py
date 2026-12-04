@@ -1,6 +1,7 @@
 """Baja el histórico completo de la watchlist desde Yahoo Finance y guarda DOS series por activo:
 - data/P2/prices.csv             -> retorno total (Adj Close: dividendos/intereses reinvertidos)
 - data/P2/prices_price_only.csv  -> solo precio (Close)
+- data/P2/macro.csv              -> VIX, tasas y dólar (sección `macro` de la watchlist)
 Para índices de solo precio, `tr_ticker` en la watchlist apunta al índice de retorno total (ej. ^GSPC -> ^SP500TR).
 
 Uso: python P2_data_understanding/collect_initial_data/yfinance/collect_prices.py
@@ -20,7 +21,8 @@ FIELDS = ("Close", "Adj Close")
 
 
 def load_watchlist():
-    return yaml.safe_load(config.WATCHLIST.read_text())["assets"]
+    wl = yaml.safe_load(config.WATCHLIST.read_text())
+    return wl["assets"], wl.get("macro", [])
 
 
 def download(tickers, threads=True):
@@ -52,26 +54,29 @@ def tidy(df):
     return df.sort_index().dropna(how="all")
 
 
-def collect(assets):
-    """-> (retorno_total, solo_precio), columnas = key de la watchlist."""
-    tickers = sorted({t for a in assets for t in (a["ticker"], a.get("tr_ticker")) if t})
+def collect(assets, macro=()):
+    """-> (retorno_total, solo_precio, macro), columnas = key de la watchlist."""
+    tickers = sorted({t for a in assets for t in (a["ticker"], a.get("tr_ticker")) if t} | {m["ticker"] for m in macro})
     fields = fetch(tickers)
+    macro_df = tidy(pd.DataFrame({m["key"]: fields["Close"][m["ticker"]] for m in macro if m["ticker"] in fields["Close"]})).dropna(axis=1, how="all")
     price = pd.DataFrame({a["key"]: fields["Close"][a["ticker"]] for a in assets if a["ticker"] in fields["Close"]})
     total = pd.DataFrame({a["key"]: fields["Adj Close"][a.get("tr_ticker") or a["ticker"]]
                           for a in assets if (a.get("tr_ticker") or a["ticker"]) in fields["Adj Close"]})
     price, total = tidy(price).dropna(axis=1, how="all"), tidy(total).dropna(axis=1, how="all")
     keys = [a["key"] for a in assets]
-    return total[[k for k in keys if k in total.columns]], price[[k for k in keys if k in price.columns]]
+    return total[[k for k in keys if k in total.columns]], price[[k for k in keys if k in price.columns]], macro_df
 
 
 def main():
-    assets = load_watchlist()
-    total, price = collect(assets)
+    assets, macro = load_watchlist()
+    total, price, macro_df = collect(assets, macro)
     config.P2_DATA.mkdir(parents=True, exist_ok=True)
     total.to_csv(config.PRICES_CSV, index_label="date")
     price.to_csv(config.PRICE_ONLY_CSV, index_label="date")
+    macro_df.to_csv(config.MACRO_CSV, index_label="date")
     missing = [a["key"] for a in assets if a["key"] not in total.columns or a["key"] not in price.columns]
     print(f"OK {total.shape[1]} activos, {len(total)} filas, último dato {total.index[-1].date()} (retorno total + solo precio)")
+    missing += [m["key"] for m in macro if m["key"] not in macro_df.columns]
     if missing:
         print("WARNING sin datos:", missing)
 
