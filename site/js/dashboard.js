@@ -264,7 +264,10 @@ fetch("data/corr_countries.json", {cache: "no-cache"}).then(r => r.ok ? r.json()
 function ddNow(d) {
   const c = d.current, inDd = c.drawdown < -0.001;
   const head = inDd ? `Desde el máximo de ${fdate(c.peak_date)} (hace ${dur(c.days_since_peak)})` : "En máximos históricos";
-  const time = d.time_in.map(t => `<p class="muted">Estuvo ${Math.abs(t.threshold * 100)}% o más debajo del máximo el <b>${pc(t.share)}</b> del tiempo.</p>`).join("");
+  const time = `<div class="chips">${d.time_in.map(t => `<span class="chip">−${Math.abs(t.threshold * 100)}% o más · <b>${pc(t.share)}</b> del tiempo</span>`).join("")}</div>`;
+  // un punto en el máximo de cada caída de 20% o más: de ahí "cae" la curva (con un punto por cada máximo serían cientos y taparían la curva)
+  const months = d.series.dates.map(x => x.slice(0, 7));
+  const marks = d.episodes.filter(e => e.depth <= -0.2 && months.includes(e.peak_date.slice(0, 7))).map(e => ({i: months.indexOf(e.peak_date.slice(0, 7)), v: 0, title: `Máximo de ${fdate(e.peak_date)}: cayó ${(e.depth * 100).toFixed(0)}%`}));
   return `<div class="card"><h3>${d.key === "SP500" ? "S&P 500" : d.key}</h3>
     <div><span class="big">${c.last.toLocaleString("en-US")}</span> <span class="muted">al ${d.last_date} (${hace(d.last_date)})</span></div>
     <p class="verdict muted">${head}</p>
@@ -272,8 +275,8 @@ function ddNow(d) {
     <p class="muted">Desde ${d.since.slice(0, 4)} (${d.years} años), el ${c.pctile.toFixed(0)}% de los días estuvo igual o más lejos del máximo que hoy.</p>
     <h3>Cuánto tiempo pasa el mercado en caída</h3>${time}</div>
     <div class="card"><h3>Drawdown del S&P 500 desde ${d.since.slice(0, 4)}</h3>
-    ${lineChart(d.series.dates.map(x => x.slice(0, 4)), [{v: d.series.values.map(v => v * 100), cls: "a"}], {zero: true, area: true, vlines: "decade", ticks: [-25, -50, -75], fmt: v => v.toFixed(0) + "%", label: "Drawdown del S&P 500 desde " + d.since.slice(0, 4)})}
-    <p class="muted">0% = en máximos. Cada caída marca cuánto estuvo por debajo del máximo anterior.</p></div>`;
+    ${lineChart(d.series.dates.map(x => x.slice(0, 4)), [{v: d.series.values.map(v => v * 100), cls: "a"}], {zero: true, area: true, vlines: "decade", marks, ticks: [-25, -50, -75], fmt: v => v.toFixed(0) + "%", label: "Drawdown del S&P 500 desde " + d.since.slice(0, 4)})}
+    <p class="muted">0% = en máximos. Los puntos son los máximos de los que empezó cada caída de 20% o más (pasá el mouse para ver cuál).</p></div>`;
 }
 if ($("dd-now")) {
   show("dd-now", '<div class="skeleton" aria-busy="true"></div>');
