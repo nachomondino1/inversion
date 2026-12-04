@@ -20,7 +20,7 @@ function calcRender(d, st) {
       <td><b class="${over ? "down" : ""}">${pct(loss, 0)}</b>${over ? ` <span class="tag bad">te pasás</span>` : ` <span class="tag good">lo aguantás</span>`}</td>
       <td>${dur(e.days_to_trough)}</td><td>${e.days_to_recover == null ? "en curso" : dur(e.days_to_recover)}</td></tr>`;
   }
-  return h + `</tbody></table></div><p class="muted note">Pérdida = % en acciones × caída del S&amp;P (de precio, sin dividendos). Con efectivo que rinde algo, te recuperás un poco antes. "Aguantás" depende de si de verdad no vendés durante años: la 1929 tardó ${dur(d.episodes[0].days_to_recover)} en recuperarse.</p>`;
+  return h + `</tbody></table></div><p class="muted note">Pérdida = % en acciones × caída del S&amp;P (precio). Con efectivo que rinde, te recuperás antes.</p>`;
 }
 
 fetch("data/drawdowns.json", {cache: "no-cache"}).then(r => r.json()).then(d => {

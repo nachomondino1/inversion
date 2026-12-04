@@ -15,22 +15,22 @@
 </head>
 <body data-page="riesgo.html">
 <div id="nav"></div>
-<header><h1>📉 Riesgo: cuánto puedo aguantar</h1><p class="muted lead">Antes de repartir el portafolio, ¿qué tan grave puede ser una caída y cuándo conviene entrar? Todo sobre el S&amp;P 500 (precio, sin dividendos) desde 1927: cuánto cayó, cuánto duró y qué pasó después.</p><p id="updated" class="muted"></p></header>
+<header><h1>📉 Riesgo: cuánto puedo aguantar</h1><p class="muted lead">¿Qué tan grave puede ser una caída y cuándo conviene entrar? S&amp;P 500 (precio, sin dividendos) desde 1927.</p><p id="updated" class="muted"></p></header>
 <main>
   <section><h2>Todas las caídas en el tiempo</h2>
     <p class="muted">Distancia al máximo anterior en %, mes a mes (el valor del mes es el peor del mes). Cero = en máximos.</p>
     <div id="dd-chart" class="card"></div></section>
   <section><h2>Cuánto duran las caídas</h2>
-    <p class="muted">Tiempo típico (mediana) según la profundidad final de la caída: del máximo al piso, del piso a recuperar el máximo y el total. Cuenta solo caídas de 10% o más.</p>
+    <p class="muted">Tiempo típico (mediana): máximo → piso, piso → recuperar y total. Solo caídas de 10% o más.</p>
     <div id="dd-buckets" class="table-wrap"></div></section>
   <section><h2>¿Cuánta caída aguanto?</h2>
-    <p class="muted">Antes de elegir cuánto en renta variable, mirá lo peor que pasó. Poné qué porcentaje tendrías en acciones (el resto, en efectivo o letras) y cuánta pérdida podés tolerar sin vender: te muestra qué te habría pasado en cada caída histórica del S&amp;P 500 y cuánto es lo máximo que te conviene tener.</p>
+    <p class="muted">Poné tu % en acciones y cuánta pérdida aguantás: ves qué te habría pasado en cada caída histórica.</p>
     <div id="dd-calc"></div></section>
   <section><h2>¿Conviene comprar cuando ya cayó?</h2>
-    <p class="muted">Mirá qué pasó en la historia si comprabas el día en que el mercado ya estaba −10%, −20% o −30% abajo de su máximo, y cuánto ganabas después. Es el pasado, no una regla: nunca sabés dónde está el fondo.</p>
+    <p class="muted">Qué pasó al comprar con el mercado −10%, −20% o −30% bajo su máximo. Es el pasado, no una regla.</p>
     <div id="dd-entry" class="grid"></div></section>
   <section><h2>¿Importa el timing? Cinco inversores</h2>
-    <p class="muted">Todos aportan lo mismo cada año (<span id="inv-contrib"></span>) durante una ventana de años, y se prueba en todas las ventanas posibles del historial. Cambia solo <b>cuándo</b> compran: uno ahorra sin invertir, otro acierta siempre el día más barato del año, otro invierte el primer día hábil, otro lo reparte por mes y el último compra siempre en el día más caro. Es el S&amp;P 500; no incluye comisiones ni impuestos.</p>
+    <p class="muted">Todos aportan lo mismo cada año (<span id="inv-contrib"></span>); cambia solo <b>cuándo</b> compran. S&amp;P 500, sin comisiones ni impuestos.</p>
     <div id="inv-controls" class="calc-controls"></div>
     <div id="inv-summary" class="table-wrap"></div>
     <div id="inv-facts" class="grid"></div>

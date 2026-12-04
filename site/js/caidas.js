@@ -20,7 +20,7 @@ function ddEntry(e) {
   for (const r of e.rows)
     h += `<tr><td>${lvl(r)}% desde el máximo</td><td>${r.n}</td><td>${pct(r.extra_drop, 0)}</td><td>${gain(r.entry["1"])}</td><td>${gain(r.entry["3"])}</td><td>${gain(r.entry["5"])}</td></tr>`;
   h += `<tr><td><b>Un día cualquiera</b> <span class="muted">(referencia)</span></td><td>–</td><td>–</td><td>${gain(e.all_days["1"])}</td><td>${gain(e.all_days["3"])}</td><td>${gain(e.all_days["5"])}</td></tr>`;
-  return story + h + `</tbody></table></div><p class="muted note">Ganancia = mediana del retorno de precio, sin dividendos, desde el día en que la caída llegó a ese nivel. Cada fila cuenta cada caída una sola vez; con pocos casos, tomalo como orientativo.</p>`;
+  return story + h + `</tbody></table></div><p class="muted note">Mediana del retorno de precio desde que la caída llegó a ese nivel. Pocos casos: orientativo.</p>`;
 }
 
 function ddEpisodes(list) {
