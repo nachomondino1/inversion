@@ -60,6 +60,9 @@ def asset_stats(prices: pd.DataFrame, assets: list, price_only: pd.DataFrame = N
             "y5": period_return(s, 365 * 5), "ytd": ytd_return(s),
             "drawdown": float(s.iloc[-1] / s.cummax().iloc[-1] - 1),
             "vs_ma200": float(p.iloc[-1] / p.tail(200).mean() - 1) if len(p) >= 200 else None,  # tendencia: precio contra su media de 200 datos
+            # el valor del dato anterior: sirve para avisar solo el día que se cruza un umbral (regla `cross` de alerts.yaml)
+            "drawdown_prev": float(s.iloc[-2] / s.iloc[:-1].cummax().iloc[-1] - 1) if len(s) > 1 else None,
+            "vs_ma200_prev": float(p.iloc[-2] / p.iloc[:-1].tail(200).mean() - 1) if len(p) > 200 else None,
             "series": series_payload(weekly(s).tail(52 * 10), 2),
         })
     return out

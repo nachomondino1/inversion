@@ -95,6 +95,40 @@ class Alerts(unittest.TestCase):
         self.assertEqual(evaluate(rules, self.ind), [])
 
 
+class MomentoDeComprar(unittest.TestCase):
+    """Las reglas «es el momento» de common/alerts.yaml: avisan por tramos según cuánto cayó el S&P 500 de su máximo."""
+
+    def ids(self, dd):
+        import yaml
+        from common import config
+        rules = yaml.safe_load(config.ALERTS.read_text())["rules"]
+        return [f["id"] for f in evaluate(rules, {"assets": [{"key": "SP500", "drawdown": dd}], "ratios": []})]
+
+    def test_tramos(self):
+        self.assertEqual(self.ids(-0.15), [])                                    # a -10/-15% comprar no rindió más que un día cualquiera
+        self.assertEqual(self.ids(-0.22), ["momento-tramo-1"])
+        self.assertEqual(self.ids(-0.35), ["momento-tramo-1", "momento-tramo-2"])
+
+
+class AvisoAlCruzar(unittest.TestCase):
+    rule = {"id": "r", "kind": "return", "key": "X", "period": "vs_ma200", "op": "<=", "value": 0, "cross": True, "message": "m"}
+
+    def ind(self, now, prev):
+        return {"assets": [{"key": "X", "vs_ma200": now, "vs_ma200_prev": prev}], "ratios": []}
+
+    def test_avisa_solo_el_dia_que_cruza(self):
+        self.assertEqual(len(evaluate([self.rule], self.ind(-0.01, 0.01))), 1)   # ayer arriba, hoy abajo: cruzó
+        self.assertEqual(evaluate([self.rule], self.ind(-0.02, -0.01)), [])      # ya estaba abajo: no repite
+        self.assertEqual(evaluate([self.rule], self.ind(0.03, 0.01)), [])        # sigue arriba
+
+    def test_sin_dato_anterior_avisa(self):
+        self.assertEqual(len(evaluate([self.rule], self.ind(-0.01, None))), 1)
+
+    def test_sin_cross_repite(self):
+        r = {k: v for k, v in self.rule.items() if k != "cross"}
+        self.assertEqual(len(evaluate([r], self.ind(-0.02, -0.01))), 1)
+
+
 class Diversification(unittest.TestCase):
     def test_weights_block_adds_other(self):
         from P3_data_preparation.construct_indicators import weights_block

@@ -38,12 +38,24 @@ def current_value(rule: dict, ind: dict):
     return {"ratio": r["last"], "ratio_pctile": r["pctile"], "ratio_zscore": r.get("zscore")}[rule["kind"]]
 
 
+def previous_value(rule: dict, ind: dict):
+    """Valor del dato anterior (solo para reglas `return` con período que guarde `<period>_prev`); None si no hay."""
+    if rule["kind"] != "return":
+        return None
+    return next((a.get(rule["period"] + "_prev") for a in ind["assets"] if a["key"] == rule["key"]), None)
+
+
 def evaluate(rules: list, ind: dict) -> list:
+    """Reglas disparadas. Con `cross: true` avisa solo el día que se cruza el umbral (si ayer ya se cumplía, no vuelve a avisar)."""
     fired = []
     for rule in rules:
         v = current_value(rule, ind)
-        if v is not None and OPS[rule["op"]](v, rule["value"]):
-            fired.append({**rule, "current": v})
+        if v is None or not OPS[rule["op"]](v, rule["value"]):
+            continue
+        prev = previous_value(rule, ind) if rule.get("cross") else None
+        if prev is not None and OPS[rule["op"]](prev, rule["value"]):
+            continue
+        fired.append({**rule, "current": v})
     return fired
 
 

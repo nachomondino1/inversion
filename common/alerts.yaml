@@ -3,16 +3,13 @@
 #       return (retorno total de un período: agregar `period: d1|m1|m3|m6|ytd|y1|y5|drawdown`; value en fracción, -0.05 = -5%)
 # op: ">=" o "<="
 # Si una regla se sigue cumpliendo, avisa en cada corrida (lunes a viernes) hasta que deje de cumplirse.
+# cross: true -> avisa solo el día que se cruza el umbral (si ayer ya se cumplía, no repite). Hoy sirve para reglas `return` con period drawdown o vs_ma200.
 rules:
-  - id: sp500-correccion
-    kind: price
-    key: SP500
-    op: "<="
-    value: 6500
-    message: "SP500 tocó 6500: vender renta fija (SHY) y comprar SP500."
   # S&P 500 / Oro lejos de su media: ±2 desvíos estándar (el "límite de advertencia" de un gráfico de control; con una normal
   # solo ~2,3% de los casos cae más allá de cada lado). El ratio en nivel es casi normal (asimetría 0,08, curtosis -0,09, desde 2000),
   # pero es muy persistente (autocorrelación 0,86 a un año): el aviso se repite mientras dure, no cuenta eventos independientes.
+  # Nota: desde 2000 el S&P 500 / Oro solo estuvo a +2 desvíos en un episodio (ago 2000 a ago 2001); a 1 año el S&P rindió 25% menos que el oro
+  # y a 3 años 40% menos. Con +1,5 hay dos episodios (2000 y dic 2021 a ene 2022), con el mismo resultado. Es poca historia: tomalo como orientativo.
   - id: sp500-caro-vs-oro
     kind: ratio_zscore
     key: SP500_GOLD
@@ -25,17 +22,33 @@ rules:
     op: "<="
     value: -2
     message: "S&P 500 / Oro está 2 desvíos o más por debajo de su media: el oro está caro frente al S&P 500. Conviene inclinar hacia el S&P 500."
-  - id: sp500-cae-3m
-    kind: return
-    key: SP500
-    period: m3
-    op: "<="
-    value: -0.05
-    message: "El S&P 500 cayó más de 5% en los últimos 3 meses."
-  - id: sp500-drawdown
+  # "Es el momento" de mover renta fija a renta variable. Los umbrales salen de la historia del S&P 500 desde 1927 (data/P3/drawdowns.json):
+  # a -10% comprar NO rindió más que un día cualquiera (1 año: +11,8% vs +9,3%; 3 años: +26% vs +26%), por eso no hay aviso ahí.
+  # A -20% sí (12 casos): +19,9% a 1 año y +36% a 3 años, ganó a 3 años el 83% de las veces; pero todavía cayó otro 9% hasta el piso.
+  # A -30% (7 casos): +12,8% a 1 año y +20% a 3 años, y todavía cayó otro 25%. De ahí el aviso en tramos, no todo junto.
+  - id: momento-tramo-1
     kind: return
     key: SP500
     period: drawdown
     op: "<="
-    value: -0.10
-    message: "El S&P 500 está más de 10% por debajo de su máximo."
+    value: -0.20
+    message: "Es el momento de un primer tramo: el S&P 500 está 20% o más debajo de su máximo. Mové una parte de la renta fija (por ejemplo un tercio) a renta variable. Desde 1927, comprar acá rindió en la mediana +20% a 1 año y +36% a 3 años (ganó a 3 años el 83% de las veces), contra +9% y +26% de comprar un día cualquiera. Ojo: en promedio todavía cayó otro 9% hasta el piso. Es historia, no una promesa."
+  - id: momento-tramo-2
+    kind: return
+    key: SP500
+    period: drawdown
+    op: "<="
+    value: -0.30
+    message: "Segundo tramo: el S&P 500 está 30% o más debajo de su máximo. Mové otra parte de la renta fija a renta variable. Desde 1927, ya llegó 7 veces a este nivel: a 3 años ganó el 86% de las veces (mediana +20%), pero todavía cayó otro 25% hasta el piso, por eso conviene ir por partes."
+  # De renta variable a renta fija u oro. A diferencia de comprar en las caídas, vender no tiene un umbral que haya mostrado ventaja clara:
+  # la tendencia es el que mejor se defiende, y es un seguro, no una señal de ganar más. Desde 1927 (S&P 500 de precio, efectivo sin rendimiento):
+  # estar invertido solo con el precio sobre su media de 200 días rindió 6,7% anual contra 6,1% de no moverse, pero con una caída máxima de -52% en vez de -86%.
+  # Cuesta unas 3 falsas alarmas por año: tras cruzar hacia abajo, el S&P rindió en la mediana +8% a 12 meses (un día cualquiera: +10%).
+  - id: reducir-tendencia
+    kind: return
+    key: SP500
+    period: vs_ma200
+    op: "<="
+    value: 0
+    cross: true
+    message: "La tendencia del S&P 500 se rompió: cruzó por debajo de su media de 200 días. Considerá pasar una parte de la renta variable a renta fija u oro. Desde 1927, esta regla no rindió mucho más que no hacer nada (6,7% vs 6,1% anual, sin dividendos) pero evitó las peores caídas (máxima -52% vs -86%). Es un seguro, no una señal de ganar más: da falsas alarmas unas 3 veces por año."
