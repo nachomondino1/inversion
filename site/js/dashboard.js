@@ -1,6 +1,6 @@
 // Páginas con datos de indicators.json (Mercado, Asset allocation, Renta variable): arma cada bloque y lo cablea. Usa js/lib.js.
 // Qué ratios va en cada caja de las páginas (claves de common/watchlist.yaml).
-const RATIO_BOXES = {"ratios-renta-fija": ["SP500_TLT", "SP500_SGOV"], "ratios-commodities": ["SP500_GOLD"], "ratios-oro-plata": ["GOLD_SILVER"], "ratios-rv": ["US_EXUS"]};
+const RATIO_BOXES = {"ratios-renta-fija": ["SP500_TLT", "SP500_SGOV"], "ratios-commodities": ["SP500_GOLD", "SP500_SILVER"], "ratios-oro-plata": ["GOLD_SILVER"], "ratios-rv": ["US_EXUS"]};
 const IDS = ["assets", "corr-vs", ...Object.keys(RATIO_BOXES), "cape", "corr", "div-country", "div-sector", "div-size", "corr-countries"];
 IDS.forEach(id => show(id, '<div class="skeleton" aria-busy="true"></div>'));
 const fail = () => IDS.forEach(id => show(id, '<p class="error">No pude cargar los datos. Probá recargar.</p>'));
