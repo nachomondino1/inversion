@@ -12,7 +12,7 @@ const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct
 const fmtNum = v => Math.abs(v) >= 100 ? Math.round(v).toLocaleString("en-US") : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
 const fmtDate = (d, long) => long ? `${MES[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : d.slice(0, 4);
 
-function spark(dates, values, band) {  // band = {mean, std} (opcional): línea en la media y finas en ±1 y ±2 desvíos
+function spark(dates, values, band) {  // band = {mean, std}: media y ±1/±2 desvíos; o {levels:[p10,p25,p50,p75,p90]}: bandas por percentiles
   const n = values.length, W = 400, H = 100, PAD = 5;
   const min = Math.min(...values), max = Math.max(...values), span = max - min || 1;
   const sorted = [...values].sort((a, b) => a - b);
@@ -20,9 +20,10 @@ function spark(dates, values, band) {  // band = {mean, std} (opcional): línea 
   const iMin = values.indexOf(min), iMax = values.indexOf(max), last = values[n - 1];
   const x = i => (i / (n - 1)) * W, y = v => H - ((v - min) / span) * (H - 2 * PAD) - PAD;
   const pts = values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
-  const center = band ? band.mean : median;  // con bandas, la línea central es la media (el z-score se mide contra ella)
+  const lv = band && band.levels, center = lv ? lv[2] : band ? band.mean : median;  // con bandas, la línea central es la media (el z-score se mide contra ella)
   const yMed = Math.min(Math.max(y(center), y(max) + 14), y(min) - 14);
-  const sigmaLines = band ? [-2, -1, 1, 2].filter(k => band.mean + k * band.std > min && band.mean + k * band.std < max).map(k =>
+  const sigmaLines = lv ? [[0, 2], [1, 1], [3, 1], [4, 2]].filter(([i]) => lv[i] > min && lv[i] < max).map(([i, k]) =>
+    `<line class="sigma s${k}" x1="0" x2="${W}" y1="${y(lv[i])}" y2="${y(lv[i])}"/>`).join("") : band ? [-2, -1, 1, 2].filter(k => band.mean + k * band.std > min && band.mean + k * band.std < max).map(k =>
     `<line class="sigma s${Math.abs(k)}" x1="0" x2="${W}" y1="${y(band.mean + k * band.std)}" y2="${y(band.mean + k * band.std)}"/>`).join("") : ""; // la etiqueta de la mediana se corre si pisaría a máx/mín
   const yTick = (v, top, cls = "") => `<span class="${cls}" style="top:${top}%">${fmtNum(v)}</span>`;
   const dot = (i, v, cls) => `<i class="dot ${cls}" style="left:${(x(i) / W * 100).toFixed(2)}%;top:${y(v).toFixed(2)}%"></i>`;
@@ -35,7 +36,7 @@ function spark(dates, values, band) {  // band = {mean, std} (opcional): línea 
       <line class="mean" x1="0" x2="${W}" y1="${y(center)}" y2="${y(center)}"/>${sigmaLines}<polyline class="line" points="${pts}"/></svg>
       ${dot(iMax, max, "ext")}${dot(iMin, min, "ext")}${dot(n - 1, last, "last")}</div>
     <div class="chart-x">${xTicks}</div></div>
-    <p class="chart-note">Máx ${fmtNum(max)} (${fmtDate(dates[iMax], true)}) · Mín ${fmtNum(min)} (${fmtDate(dates[iMin], true)}) · ${band ? "Media" : "Mediana"} ${fmtNum(center)} · Último ${fmtNum(last)}${band ? `<br>Líneas finas: ±1 y ±2 desvíos estándar (las que usa el veredicto)` : ""}</p>`;
+    <p class="chart-note">Máx ${fmtNum(max)} (${fmtDate(dates[iMax], true)}) · Mín ${fmtNum(min)} (${fmtDate(dates[iMin], true)}) · ${band && !lv ? "Media" : "Mediana"} ${fmtNum(center)} · Último ${fmtNum(last)}${lv ? `<br>Líneas finas: percentiles 10, 25, 75 y 90 de su historia` : band ? `<br>Líneas finas: ±1 y ±2 desvíos estándar (las que usa el veredicto)` : ""}</p>`;
 }
 
 // CAGR: retorno total de un período de `years` años -> retorno anualizado.
@@ -118,19 +119,21 @@ function ratios(list) {
 }
 
 const CAPE_COLORS = ["#2563eb", "#dc2626", "#16a34a", "#d97706", "#7c3aed", "#0891b2", "#db2777", "#4b5563"];
-// Varios países superpuestos: cada uno en desvíos estándar de su propia media (comparables entre sí), con líneas en 0, ±1 y ±2.
+// Varios países superpuestos: cada uno en su percentil histórico (0-100), comparables entre sí sin suponer ninguna distribución.
 function capeOverlay(c, sel) {
-  const W = 400, H = 140, n = c.dates.length, lim = 3.5, y = z => H / 2 - (Math.max(-lim, Math.min(lim, z)) / lim) * (H / 2 - 4);
+  const W = 400, H = 140, n = c.dates.length, y = q => H - 4 - (q / 100) * (H - 8);
+  const rank = p => { const s = p.values.filter(v => v != null).sort((a, b) => a - b); return v => s.filter(x => x <= v).length / s.length * 100; };
   const lines = sel.map((p, k) => {
-    const pts = p.values.map((v, i) => v == null ? null : `${(i / (n - 1) * W).toFixed(1)},${y((v - p.mean) / p.std).toFixed(1)}`).filter(Boolean).join(" ");
+    const r = rank(p);
+    const pts = p.values.map((v, i) => v == null ? null : `${(i / (n - 1) * W).toFixed(1)},${y(r(v)).toFixed(1)}`).filter(Boolean).join(" ");
     return `<polyline fill="none" stroke="${CAPE_COLORS[k % 8]}" stroke-width="1.5" vector-effect="non-scaling-stroke" points="${pts}"/>`;
   }).join("");
-  const guides = [-2, -1, 0, 1, 2].map(k => `<line class="${k ? "sigma s" + Math.abs(k) : "mean"}" x1="0" x2="${W}" y1="${y(k)}" y2="${y(k)}"/>`).join("");
-  const yl = [2, 1, 0, -1, -2].map(k => `<span style="top:${(y(k) / H * 100).toFixed(1)}%">${k > 0 ? "+" : ""}${k}σ</span>`).join("");
+  const guides = [[10, 2], [25, 1], [50, 0], [75, 1], [90, 2]].map(([q, k]) => `<line class="${k ? "sigma s" + k : "mean"}" x1="0" x2="${W}" y1="${y(q)}" y2="${y(q)}"/>`).join("");
+  const yl = [90, 75, 50, 25, 10].map(q => `<span style="top:${(y(q) / H * 100).toFixed(1)}%">P${q}</span>`).join("");
   const xt = [0, 1, 2, 3].map(k => `<span>${fmtDate(c.dates[Math.round(k * (n - 1) / 3)])}</span>`).join("");
-  const legend = sel.map((p, k) => `<span style="color:${CAPE_COLORS[k % 8]}">● ${p.country} (${p.zscore > 0 ? "+" : ""}${p.zscore}σ)</span>`).join(" &nbsp; ");
-  return `<div class="chart"><div class="chart-y">${yl}</div><div class="chart-plot"><svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="CAPE en desvíos estándar de cada país">${guides}${lines}</svg></div>
-    <div class="chart-x">${xt}</div></div><p class="chart-note">${legend}<br>Cada país medido en desvíos de su propia media histórica (0 = media; líneas finas: ±1 y ±2).</p>`;
+  const legend = sel.map((p, k) => `<span style="color:${CAPE_COLORS[k % 8]}">● ${p.country} (P${p.pctile})</span>`).join(" &nbsp; ");
+  return `<div class="chart"><div class="chart-y">${yl}</div><div class="chart-plot"><svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="CAPE en percentil histórico de cada país">${guides}${lines}</svg></div>
+    <div class="chart-x">${xt}</div></div><p class="chart-note">${legend}<br>Cada país medido en su percentil histórico (P50 = mediana; líneas finas: P10, P25, P75 y P90).</p>`;
 }
 
 function capeChart(c, names) {
@@ -140,17 +143,17 @@ function capeChart(c, names) {
   const p = sel[0], i0 = p.values.findIndex(v => v != null);
   const dates = c.dates.slice(i0), values = p.values.slice(i0).map(v => v == null ? NaN : v);
   const ok = values.map((v, i) => [dates[i], v]).filter(([, v]) => !isNaN(v));
-  return spark(ok.map(r => r[0]), ok.map(r => r[1]), {mean: p.mean, std: p.std});
+  return spark(ok.map(r => r[0]), ok.map(r => r[1]), {levels: [p.p10, p.p25, p.median, p.p75, p.p90]});
 }
 
 function cape(c) {
   const chips = c.countries.map(p => `<label class="chip"><input type="checkbox" class="cape-sel" value="${p.country}"${p.country === "USA" ? " checked" : ""}> ${p.country}</label>`).join("");
   let h = `<p class="muted">Dato al ${c.date}. USA / mundo: ${c.usa_vs_world.last} (percentil ${c.usa_vs_world.pctile}).</p><div class="grid">
-    <div class="card"><h3>CAPE por país en el tiempo</h3><p class="muted">Elegí uno para ver su CAPE con bandas de desvíos, o varios para superponerlos (en desvíos, para compararlos).</p>
+    <div class="card"><h3>CAPE por país en el tiempo</h3><p class="muted">Elegí uno para ver su CAPE con bandas de percentiles, o varios para superponerlos (en percentil, para compararlos).</p>
     <div class="chips">${chips}</div><div id="cape-chart"></div></div></div>
-    <div class="table-wrap"><table class="sortable"><thead><tr><th>País</th><th>CAPE</th><th>Mediana</th><th>Percentil</th><th title="Distancia a su media histórica, en desvíos estándar">Desvíos</th><th>Desde</th></tr></thead><tbody>`;
+    <div class="table-wrap"><table class="sortable"><thead><tr><th>País</th><th>CAPE</th><th>Mediana</th><th>Percentil</th><th>Desde</th></tr></thead><tbody>`;
   for (const p of c.countries)
-    h += `<tr>${td(p.country, p.country)}${td(p.last, p.last)}${td(p.median, p.median)}${td(p.pctile, p.pctile)}${td(p.zscore, (p.zscore > 0 ? "+" : "") + p.zscore + "σ")}${td(p.since, p.since)}</tr>`;
+    h += `<tr>${td(p.country, p.country)}${td(p.last, p.last)}${td(p.median, p.median)}${td(p.pctile, p.pctile)}${td(p.since, p.since)}</tr>`;
   return h + "</tbody></table></div>";
 }
 

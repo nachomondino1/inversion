@@ -117,10 +117,11 @@ def cape_stats(cape: pd.DataFrame) -> dict:
         s = cape[col].dropna()
         if col in ("Promedio", "Promedio ponderado tamaño") or s.empty:
             continue
-        mean, std = float(s.mean()), float(s.std())
+        q = s.quantile([.1, .25, .75, .9])
         countries.append({"country": col, "last": round(float(s.iloc[-1]), 2), "pctile": round(pctile(s), 1),
                           "median": round(float(s.median()), 2), "since": s.index[0].strftime("%Y"),
-                          "mean": round(mean, 2), "std": round(std, 2), "zscore": round((float(s.iloc[-1]) - mean) / std, 2),
+                          "p10": round(float(q[.1]), 2), "p25": round(float(q[.25]), 2),
+                          "p75": round(float(q[.75]), 2), "p90": round(float(q[.9]), 2),
                           "values": [None if np.isnan(v) else round(float(v), 2) for v in cape[col].values]})
     countries.sort(key=lambda x: -x["pctile"])
     usa, world = cape["USA"].dropna(), cape["Promedio ponderado tamaño"].dropna()
