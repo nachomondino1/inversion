@@ -60,3 +60,17 @@ svg.spark .sigma.s2{opacity:1;stroke-dasharray:2 2}
 details.example{margin:10px 0 4px}
 details.example>summary{cursor:pointer;color:var(--accent);font-size:.85rem;font-weight:600}
 details.example>summary:hover{text-decoration:underline}
+/* página de teoría: diagramas */
+svg.theory{width:100%;height:auto;display:block;margin:8px 0 16px;font-family:var(--font)}
+svg.theory .ratioline{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}
+svg.theory .peakline{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}
+svg.theory .gap{fill:var(--bad);opacity:.14;stroke:none}
+svg.theory .axis{stroke:var(--muted);stroke-width:1.5}
+svg.theory .gridline{stroke:var(--border);stroke-width:1;stroke-dasharray:2 4}
+svg.theory .pt{fill:var(--surface);stroke:var(--accent);stroke-width:2.5}
+svg.theory .pt.now{fill:var(--accent)}
+svg.theory .lbl{font-size:13px;fill:var(--text)}
+svg.theory .lbl.strong{font-weight:700}
+svg.theory .lbl.muted{fill:var(--muted);font-size:12px}
+.theory-card{max-width:520px}
+.theory-list{margin:14px 0 0;padding-left:20px;display:grid;gap:6px;color:var(--muted);font-size:.95rem}
