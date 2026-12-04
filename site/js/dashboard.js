@@ -21,7 +21,7 @@ function assets(list) {
 function verdict(r) {
   if (!r.den_label) return "";
   const z = r.zscore, side = z > 0 ? r.den_label : r.num_label, a = Math.abs(z);
-  const [cls, txt] = a >= 2 ? ["accent", `Extremo: favorece ${side}`] : a >= 1 ? ["accent", `Se aleja de la media: tiende a favorecer ${side}`] : ["muted", "Cerca de la media: sin señal clara"];
+  const [cls, txt] = a >= 2 ? ["accent", `Extremo: conviene comprar ${side}`] : a >= 1 ? ["accent", `Se aleja de la media: tiende a convenir comprar ${side}`] : ["muted", "Cerca de la media: sin señal clara"];
   return `<p class="verdict ${cls}">${txt}</p>`;
 }
 
@@ -34,11 +34,23 @@ function trendingCard(r) {
     ${chart}</div>`;
 }
 
+// Percentil histórico que tenía el ratio hace `months` meses (sobre la misma serie), para mostrar la tendencia en la balanza.
+function pastPctile(r, months) {
+  const {dates, values} = r.series, t = new Date(dates.at(-1));
+  t.setMonth(t.getMonth() - months);
+  const i = dates.findLastIndex(d => d <= t.toISOString().slice(0, 10));
+  return i < 0 ? null : values.filter(x => x <= values[i]).length / values.length * 100;
+}
+const TRAIL = [[12, .22], [6, .5]];  // [meses atrás, opacidad]: más viejo, más clarito
+const trail = r => TRAIL.map(([m, o]) => { const p = pastPctile(r, m); return p == null ? "" : `<i class="past" style="left:${p.toFixed(1)}%;opacity:${o}" title="Hace ${m} meses: percentil ${p.toFixed(0)}"></i>`; }).join("");
+
 function ratios(list) {
   return list.map(r => r.kind === "drawdown" ? trendingCard(r) : `<div class="card"><h3>${r.name}<span class="kind">Ratio</span></h3>${verdict(r)}
     <div><span class="big">${r.last.toLocaleString("en-US", {maximumFractionDigits: 2})}</span>
     <span class="muted"> percentil ${r.pctile} · z ${r.zscore} · desde ${r.since.slice(0, 4)}</span></div>
-    <div class="bar"><i style="width:${r.pctile}%"></i></div>
+    <div class="scale"><div class="scale-track">${trail(r)}<i style="left:${r.pctile}%"></i></div>
+      <div class="scale-ends"><span${r.zscore <= -1 ? ' class="on"' : ""}>◀ Comprar ${r.num_label}</span><span${r.zscore >= 1 ? ' class="on"' : ""}>Comprar ${r.den_label} ▶</span></div>
+      <p class="scale-note">Puntos claros: dónde estaba hace 6 y 12 meses</p></div>
     ${spark(r.series.dates, r.series.values, {mean: r.mean, std: r.std})}
     ${r.link ? `<p class="muted"><a href="${r.link}" target="_blank" rel="noopener">Segunda opinión: ${r.link_label || "ver fuente"} ↗</a></p>` : ""}</div>`).join("");
 }
@@ -51,7 +63,7 @@ function capeOverlay(c, sel) {
   const lines = sel.map((p, k) => {
     const r = rank(p);
     const pts = p.values.map((v, i) => v == null ? null : `${(i / (n - 1) * W).toFixed(1)},${y(r(v)).toFixed(1)}`).filter(Boolean).join(" ");
-    return `<polyline fill="none" stroke="${CAPE_COLORS[k % 8]}" stroke-width="1.5" vector-effect="non-scaling-stroke" points="${pts}"/>`;
+    return `<polyline fill="none" stroke="${CAPE_COLORS[k % 8]}" stroke-width="${sel.length > 8 ? 1 : 1.5}" stroke-opacity="${sel.length > 8 ? .6 : 1}" vector-effect="non-scaling-stroke" points="${pts}"/>`;
   }).join("");
   const guides = [[10, 2], [25, 1], [50, 0], [75, 1], [90, 2]].map(([q, k]) => `<line class="${k ? "sigma s" + k : "mean"}" x1="0" x2="${W}" y1="${y(q)}" y2="${y(q)}"/>`).join("");
   const yl = [90, 75, 50, 25, 10].map(q => `<span style="top:${(y(q) / H * 100).toFixed(1)}%">P${q}</span>`).join("");
@@ -75,6 +87,7 @@ function cape(c) {
   const chips = c.countries.map(p => `<label class="chip"><input type="checkbox" class="cape-sel" value="${p.country}"${p.country === "USA" ? " checked" : ""}> ${p.country}</label>`).join("");
   let h = `<p class="muted">Dato al ${c.date}. USA / mundo: ${c.usa_vs_world.last} (percentil ${c.usa_vs_world.pctile}).</p><div class="grid">
     <div class="card"><h3>CAPE por país en el tiempo</h3><p class="muted">Elegí uno para ver su CAPE con bandas de percentiles, o varios para superponerlos (en percentil, para compararlos).</p>
+    <div class="chips-actions"><button type="button" id="cape-all">Todos</button><button type="button" id="cape-none">Ninguno</button></div>
     <div class="chips">${chips}</div><div id="cape-chart"></div></div></div>
     <div class="table-wrap"><table class="sortable"><thead><tr><th>País</th><th title="Año desde el que hay datos de este país">Historia desde</th><th title="CAPE más bajo de su historia">Mínimo histórico</th><th title="Mediana del CAPE en toda su historia">Mediana histórica</th><th title="CAPE más alto de su historia">Máximo histórico</th><th>CAPE actual</th><th title="Qué porcentaje de su historia tuvo un CAPE igual o menor al actual">Percentil del CAPE actual</th></tr></thead><tbody>`;
   for (const p of c.countries) {
@@ -87,6 +100,9 @@ function cape(c) {
 function wireCape(c) {
   const draw = () => { $("cape-chart").innerHTML = capeChart(c, [...document.querySelectorAll(".cape-sel:checked")].map(i => i.value)); };
   document.querySelectorAll(".cape-sel").forEach(i => i.addEventListener("change", draw));
+  const setAll = on => { document.querySelectorAll(".cape-sel").forEach(i => { i.checked = on; }); draw(); };
+  $("cape-all").addEventListener("click", () => setAll(true));
+  $("cape-none").addEventListener("click", () => setAll(false));
   draw();
 }
 

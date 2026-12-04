@@ -22,10 +22,10 @@ assets:
   - {key: INDA, ticker: INDA, name: India, group: Paises}
   - {key: ARGT, ticker: ARGT, name: Argentina, group: Paises}
 
-# Ratios A/B (group: clases | commodities | rv = en qué sección de qué página aparece): sube cuando A rinde más que B. num_label/den_label = qué activo favorece cada extremo
+# Ratios A/B (group: clases | commodities | rv = en qué sección de qué página aparece): sube cuando A rinde más que B. num_label/den_label = qué activo conviene comprar en cada extremo
 # trending: true = el ratio tiene tendencia estructural (prima de riesgo) y no revierte a la media: se muestra el drawdown relativo en vez del nivel/percentil.
 # link/link_label (opcional) = segunda opinión externa para chequear el ratio.
-# (percentil alto = A caro vs B -> favorece B; percentil bajo -> favorece A).
+# (percentil alto = A caro vs B -> conviene comprar B; percentil bajo -> conviene comprar A).
 ratios:
   - {key: GOLD_SILVER, group: commodities, num: GOLD, den: SILVER, name: Oro / Plata, num_label: Oro, den_label: Plata,
      link: "https://www.bullionbypost.com/price-ratio/gold/silver/threemonth/", link_label: BullionByPost}

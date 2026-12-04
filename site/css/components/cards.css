@@ -45,3 +45,15 @@ svg.spark .sigma.s2{opacity:1;stroke-dasharray:2 2}
 .chip{white-space:nowrap;cursor:pointer}
 .kind{margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--bg-subtle);color:var(--muted);font-size:.65rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;vertical-align:middle}
 .kind.dd{background:var(--accent-soft);color:var(--accent)}
+/* balanza de un ratio: el punto es su percentil histórico; a la izquierda favorece al activo A, a la derecha al B (resaltado cuando se aleja ±1 desvío) */
+.scale{margin:10px 0 4px}
+.scale-track{position:relative;height:6px;border-radius:999px;background:var(--bg-subtle)}
+.scale-track::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--border)}
+.scale-track i{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid var(--surface);box-shadow:var(--shadow-sm);transform:translate(-50%,-50%)}
+.scale-ends{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:.75rem;color:var(--muted)}
+.scale-ends .on{color:var(--accent);font-weight:700}
+.scale-track i.past{width:9px;height:9px;border:0;box-shadow:none}
+.scale-note{margin:4px 0 0;font-size:.7rem;color:var(--muted-soft)}
+.chips-actions{display:flex;gap:8px;margin-top:8px}
+.chips-actions button{font:inherit;font-size:.8rem;padding:2px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer}
+.chips-actions button:hover{background:var(--accent-soft);color:var(--text)}
