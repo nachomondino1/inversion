@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gráficos · Tablero de inversión</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>📈</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/components/base.css">
+<link rel="stylesheet" href="css/components/nav.css">
+<link rel="stylesheet" href="css/components/cards.css">
+<link rel="stylesheet" href="css/components/tables.css">
+</head>
+<body data-page="graficos.html">
+<div id="nav"></div>
+<body data-page="graficos.html">
+<div id="nav"></div>
+<header><h1>📊 Gráficos</h1><p class="muted lead">Las formas de mirar un par A / B: qué muestra cada una, pros, contras y cuándo usarla.</p></header>
+<main>
+  <section><h2>Primero: ¿para cuántas variables sirve cada gráfico?</h2>
+    <p class="muted">Cinco de los seis toman el par A / B, lo reducen a <b>una sola serie</b> (el ratio) y le aplican un gráfico de una variable. Solo la base 100 muestra las dos líneas.</p>
+    <div class="table-wrap text"><table><thead><tr><th>Gráfico</th><th>Con 2 (A y B)</th><th>Con 1</th><th>Con 3 o más</th></tr></thead><tbody>
+      <tr><td>1. Ratio con bandas</td><td>Sí: el ratio A / B</td><td>Sí, si oscila: el VIX o la curva de tasas</td><td>No</td></tr>
+      <tr><td>2. Caída relativa</td><td>Sí: el ratio A / B</td><td>Es la caída desde el máximo de un activo (sin «relativa»)</td><td>No: se hace de a pares</td></tr>
+      <tr><td>3. Base 100</td><td>Sí: dos líneas</td><td>Sí: una línea</td><td>Sí, pero con más de 4 o 5 líneas se pisan</td></tr>
+      <tr><td>4. Retorno relativo móvil</td><td>Sí: A menos B</td><td>Es el retorno móvil simple (sin «relativo»)</td><td>De a pares, o todos contra un mismo punto de comparación</td></tr>
+      <tr><td>5. Retorno relativo por año</td><td>Sí: una barra por año</td><td>Retorno anual de un activo</td><td>Barras agrupadas: se ensucia rápido</td></tr>
+      <tr><td>6. Distancia a su media móvil</td><td>Sí: se aplica al ratio</td><td>Sí, y es su uso más común: un precio contra su media de 200 días</td><td>No</td></tr></tbody></table></div></section>
+  <section><h2>Las opciones</h2>
+    <p class="muted">Hoy el tablero usa la 1 en los ratios que vuelven a su media, y la 3 con los retornos lado a lado en el resto de los pares. La 2 era la que usaba antes; las otras son alternativas posibles.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <div class="card"><h3>1. Ratio con bandas (el actual)</h3><p class="muted">El ratio A / B con su media y bandas de ±1 y ±2 desvíos.</p>
+        <p class="muted"><b>Pros:</b> Dice qué tan raro es el nivel de hoy; la balanza de percentil sale de acá.</p><p class="muted"><b>Contras:</b> Solo sirve si el ratio vuelve a su media; si tiene tendencia, «lejos de la media» no significa nada. El nivel absoluto (4,47) no se interpreta solo.</p><p class="muted"><b>Cuándo:</b> Ratios que revierten, como Oro / Plata o US / Ex-US. Ejemplo: Oro / Plata está en 82,3, con percentil 81,6; la historia dice que suele volver.</p>
+        <p class="muted"><b>Cuándo no:</b> Ratios con tendencia. Ejemplo: S&amp;P 500 / Bonos largos tiene un z de +3,2 (parece carísimo), pero no revierte (p = 0,75): subió 460% desde 2002, y un z alto ahí no es señal de nada.</p></div>
+      <div class="card"><h3>2. Caída relativa (el actual)</h3><p class="muted">Cuánto falta para volver al máximo histórico del ratio.</p>
+        <p class="muted"><b>Pros:</b> No necesita media ni supone reversión. Compara pares muy distintos en la misma escala (0% a −100%).</p><p class="muted"><b>Contras:</b> Depende de un único día (el máximo) y se resetea cuando hay uno nuevo. Un −68% parece un desastre aunque A haya subido. Cuesta leerlo como «A perdió» cuando no perdió.</p><p class="muted"><b>Cuándo:</b> Ratios con tendencia, para ver cuánto lleva A atrás de su mejor momento. Ejemplo: S&amp;P 500 / Oro está −43,4% de su máximo de sep 2000.</p>
+        <p class="muted"><b>Cuándo no:</b> Para saber si algo está caro o barato, o si A perdió plata. Ejemplos: US / Ex-US está en el percentil 90 (caro) pero a solo −12% de su máximo, así que la caída no lo muestra; Energía / S&amp;P 500 figura en −68,7% aunque Energía subió 151%.</p></div>
+      <div class="card"><h3>3. Base 100: A y B superpuestos</h3><p class="muted">Las dos líneas, A y B, arrancando en 100 en la misma fecha.</p>
+        <p class="muted"><b>Pros:</b> Lo más intuitivo: se ve quién ganó y por cuánto, y que los dos pueden subir. No hay conceptos nuevos.</p><p class="muted"><b>Contras:</b> Depende de la fecha de inicio (cambia la historia). No dice si el nivel actual es raro. Con rendimientos muy distintos, usar escala log.</p><p class="muted"><b>Cuándo:</b> Para entender qué pasó. Es el mejor gráfico para explicar. Ejemplo: Energía (XLE) y S&amp;P 500 desde abr 2020: XLE +400% contra +194%.</p>
+        <p class="muted"><b>Cuándo no:</b> Para sacar una conclusión general: el resultado depende del punto de partida. Energía contra el S&amp;P 500 desde jul 2008 da +151% contra +704% (pierde por mucho); desde abr 2020, +400% contra +194% (gana por mucho). Mismo par, historias opuestas.</p></div>
+      <div class="card"><h3>4. Retorno relativo móvil</h3><p class="muted">A menos B, medido en ventanas de 1, 3 o 5 años que se van moviendo (+30%: A le ganó a B 30% en ese período).</p>
+        <p class="muted"><b>Pros:</b> Responde lo que uno quiere saber: ¿a quién le fue mejor en los últimos X años? Positivo = A gana, negativo = A pierde. No depende de ningún máximo.</p><p class="muted"><b>Contras:</b> Hay que elegir la ventana (cambia el mensaje) y es ruidoso. Las ventanas se superponen, así que no son datos independientes.</p><p class="muted"><b>Cuándo:</b> Para decidir con horizonte claro, y como alternativa a la caída relativa. Ejemplo: S&amp;P 500 le ganó al oro +20% en el último año.</p>
+        <p class="muted"><b>Cuándo no:</b> Para decidir con una sola ventana, o para saber si algo está raro. Ejemplo: Energía contra el S&amp;P 500 da +30% a 1 año, −2% a 3 años y +58% a 5 años: según la ventana, la conclusión cambia.</p></div>
+      <div class="card"><h3>5. Retorno relativo por año</h3><p class="muted">Barras: cuánto le ganó o perdió A a B en cada año calendario.</p>
+        <p class="muted"><b>Pros:</b> Muy fácil de leer: verde o rojo por año. Muestra que los ciclos existen y cuánto duran.</p><p class="muted"><b>Contras:</b> Los años calendario son arbitrarios (un diciembre malo cambia el año). Con muchos años, muchas barras.</p><p class="muted"><b>Cuándo:</b> Para ver ciclos y hacerse una idea de la frecuencia con que gana cada uno. Ejemplo: Energía contra el S&amp;P 500, año a año: −43% (2020), +19% (2021), +101% (2022), −21% (2023).</p>
+        <p class="muted"><b>Cuándo no:</b> Con activos muy volátiles: una barra aplasta a las demás. Ejemplo: Bitcoin / Oro rindió +1.242% en 2017 y −74% en 2018; en el gráfico, 2017 tapa todo lo demás.</p></div>
+      <div class="card"><h3>6. Distancia a su media móvil</h3><p class="muted">Cuánto está el ratio por encima o por debajo de su media de los últimos N años, en %.</p>
+        <p class="muted"><b>Pros:</b> Sirve con tendencia lenta (la media la sigue). Da una señal de «estirado» sin suponer una media fija.</p><p class="muted"><b>Contras:</b> Hay que elegir N. Para una tendencia fuerte, siempre parece estirado.</p><p class="muted"><b>Cuándo:</b> Ratios con deriva que igual oscilan alrededor de ella. Ejemplo: Oro / Plata está +0,8% sobre su media de 5 años y oscila entre 44 y 105.</p>
+        <p class="muted"><b>Cuándo no:</b> Con tendencia fuerte. Ejemplo: S&amp;P 500 / Letras subió 117% desde 2020 y hoy está +12,8% sobre su media de 3 años: la tendencia lo mantiene arriba y «estirado» no es señal de nada.</p></div>
+    </div></section>
+  <section><h2>Los seis, con el mismo par</h2>
+    <p class="muted">S&amp;P 500 / Oro, últimos 10 años (retorno total, datos semanales). Cada gráfico es el mismo par visto distinto.</p>
+    <div class="grid" id="ejemplos" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))"><div class="skeleton" aria-busy="true"></div></div></section>
+  <section><h2>Un mismo caso, vistos distinto</h2>
+    <p class="muted">Energía (XLE) contra el S&amp;P 500, a diciembre de 2026.</p>
+    <div class="table-wrap text"><table><thead><tr><th>Gráfico</th><th>Qué dice hoy</th></tr></thead><tbody>
+      <tr><td>Caída relativa</td><td>−68,7% desde el máximo de jul 2008: parece un desastre.</td></tr>
+      <tr><td>Base 100 desde jul 2008</td><td>XLE vale 251 y el S&amp;P 500 804: los dos subieron, el S&amp;P mucho más.</td></tr>
+      <tr><td>Retorno relativo móvil</td><td>1 año: +30%. 3 años: −2%. 5 años: +58%. A Energía le fue bien contra el S&amp;P 500 en el último lustro.</td></tr></tbody></table></div>
+    <p class="muted">Lo mismo pasa con S&amp;P 500 / Oro: caída relativa −43,4%, pero en el último año le ganó al oro +20%. La caída relativa mira desde un máximo viejo; el retorno móvil mira el período que uno elige.</p></section>
+  <section><h2>Cuál usar</h2>
+    <ul class="theory-list">
+      <li><b>Para entender qué pasó:</b> base 100 (3).</li>
+      <li><b>Para decidir con un horizonte:</b> retorno relativo móvil (4), a 1, 3 y 5 años.</li>
+      <li><b>Para saber si algo está raro:</b> ratio con bandas (1), solo si revierte.</li>
+      <li><b>Para ver cuánto lleva atrás de su mejor momento:</b> caída relativa (2), pero sabiendo que no dice si A perdió.</li></ul></section>
+</main>
+<script src="js/nav.js"></script>
+<script src="js/lib.js"></script>
+<script src="js/graficos.js"></script>
+</body>
+</html>
