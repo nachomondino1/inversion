@@ -40,14 +40,15 @@ class Indicators(unittest.TestCase):
     def test_ratio(self):
         idx = pd.date_range("2024-01-01", periods=10)
         prices = pd.DataFrame({"A": range(1, 11), "B": [1] * 10}, index=idx)
-        r = ratio_stats(prices, [{"key": "AB", "num": "A", "den": "B", "name": "A/B"}])[0]
+        with mock.patch("P3_data_preparation.construct_indicators.reverts_to_mean", return_value=(True, -0.5, 0.01)):
+            r = ratio_stats(prices, [{"key": "AB", "num": "A", "den": "B", "name": "A/B"}])[0]
         self.assertEqual(r["last"], 10.0)
         self.assertEqual(r["pctile"], 100.0)
 
     def test_ratio_con_tendencia_es_drawdown(self):
         idx = pd.date_range("2024-01-01", periods=5)
         prices = pd.DataFrame({"A": [1, 2, 4, 3, 2], "B": [1] * 5}, index=idx)
-        r = ratio_stats(prices, [{"key": "AB", "num": "A", "den": "B", "name": "A/B", "trending": True}])[0]
+        r = ratio_stats(prices, [{"key": "AB", "num": "A", "den": "B", "name": "A/B"}])[0]
         self.assertEqual(r["kind"], "drawdown")
         self.assertAlmostEqual(r["last"], -0.5)
         self.assertAlmostEqual(r["max_dd"], -0.5)
@@ -168,6 +169,24 @@ class CaidasPorTamano(unittest.TestCase):
         self.assertEqual(out["A"]["drop"], -0.5)
         self.assertEqual(out["A"]["rebound"], 0.5)     # del piso (50) a un año después (75)
         self.assertIsNone(out["Z"])                    # activo que no existe
+
+
+class ReversionAMedia(unittest.TestCase):
+    def serie(self, vuelve, anios=30):
+        rng = np.random.default_rng(4)
+        x = np.zeros(anios * 12)
+        for i in range(1, len(x)):
+            x[i] = (0.9 * x[i - 1] if vuelve else x[i - 1] + 0.01) + rng.normal(0, 0.05)
+        return pd.Series(np.exp(x), index=pd.date_range("1996-01-31", periods=len(x), freq="ME"))
+
+    def test_distingue_reversion_de_tendencia(self):
+        from P3_data_preparation.construct_indicators import reverts_to_mean
+        self.assertTrue(reverts_to_mean(self.serie(True))[0])
+        self.assertFalse(reverts_to_mean(self.serie(False))[0])     # camino con deriva y sin reversión
+
+    def test_poca_historia_no_alcanza(self):
+        from P3_data_preparation.construct_indicators import reverts_to_mean
+        self.assertFalse(reverts_to_mean(self.serie(True, anios=8))[0])
 
 
 class Diversification(unittest.TestCase):

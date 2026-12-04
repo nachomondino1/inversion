@@ -9,7 +9,7 @@ rules:
   # solo ~2,3% de los casos cae más allá de cada lado). El ratio en nivel es casi normal (asimetría 0,08, curtosis -0,09, desde 2000),
   # pero es muy persistente (autocorrelación 0,86 a un año): el aviso se repite mientras dure, no cuenta eventos independientes.
   # Nota: desde 2000 el S&P 500 / Oro solo estuvo a +2 desvíos en un episodio (ago 2000 a ago 2001); a 1 año el S&P rindió 25% menos que el oro
-  # y a 3 años 40% menos. Con +1,5 hay dos episodios (2000 y dic 2021 a ene 2022), con el mismo resultado. Es poca historia: tomalo como orientativo.
+  # y a 3 años 40% menos. Además este ratio no mostró reversión a la media (correlación entre su desvío y el cambio de los 12 meses siguientes: +0,06). Con +1,5 hay dos episodios (2000 y dic 2021 a ene 2022), con el mismo resultado. Es poca historia: tomalo como orientativo.
   - id: sp500-caro-vs-oro
     kind: ratio_zscore
     key: SP500_GOLD

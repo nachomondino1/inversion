@@ -72,8 +72,36 @@ def asset_stats(prices: pd.DataFrame, assets: list, price_only: pd.DataFrame = N
     return out
 
 
+REVERT_MIN_YEARS, REVERT_MAX_P, REVERT_SIMS = 15, 0.10, 500
+
+
+def _revert_corr(m: pd.Series) -> float:
+    """Correlación entre el desvío del log-ratio respecto de su media (hasta ese mes, sin mirar el futuro) y su cambio en los
+    siguientes 12 meses. Negativa = el ratio tiende a volver."""
+    z = (m - m.expanding(24).mean()) / m.expanding(24).std()
+    d = pd.concat([z, m.shift(-12) - m], axis=1).dropna()
+    return float(d.corr().iloc[0, 1]) if len(d) > 24 else float("nan")
+
+
+def reverts_to_mean(s: pd.Series):
+    """¿Un ratio vuelve a su media? Se mide con `_revert_corr` y se compara contra un camino al azar (sin reversión) de la
+    misma longitud y volatilidad: con pocos años, hasta un camino al azar da correlaciones negativas por casualidad (a 26 años
+    la media es -0.15 y llega a -0.41 en 1 de cada 20), así que un umbral fijo da falsos positivos. Revierte si la correlación
+    observada es de las más negativas (p <= 10%) y hay 15+ años de datos; si no, se muestra como caída relativa.
+    -> (revierte, correlación, p)."""
+    m = np.log(s.resample("ME").last().dropna())
+    obs = _revert_corr(m)
+    if len(m) < REVERT_MIN_YEARS * 12 or np.isnan(obs):
+        return False, round(obs, 2), None
+    steps = m.diff().dropna()
+    rng = np.random.default_rng(0)  # fijo: el mismo dato da siempre el mismo resultado
+    sims = [_revert_corr(pd.Series(np.cumsum(rng.normal(steps.mean(), steps.std(), len(m))), index=m.index)) for _ in range(REVERT_SIMS)]
+    p = float(np.mean([c <= obs for c in sims if not np.isnan(c)]))
+    return bool(p <= REVERT_MAX_P), round(obs, 2), round(p, 2)
+
+
 def trending_stats(r: dict, s: pd.Series) -> dict:
-    """Ratio con tendencia estructural (p. ej. acciones / letras: la prima de riesgo lo hace subir siempre), donde el
+    """Ratio que no vuelve a su media (p. ej. acciones / letras: la prima de riesgo lo hace subir siempre), donde el
     nivel o su percentil no dicen nada. Se muestra el drawdown relativo: cuánto lleva A perdiendo contra B desde su máximo."""
     dd = s / s.cummax() - 1
     peak = s.idxmax()
@@ -106,13 +134,14 @@ def ratio_stats(prices: pd.DataFrame, ratios: list) -> list:
         if s.empty:
             continue
         corr = pair_corr(prices, r["num"], r["den"])
-        if r.get("trending"):
-            out.append({**trending_stats(r, s), "corr": corr})
-            continue
+        reverts, revert_corr, revert_p = reverts_to_mean(s)
         mean, std = s.mean(), s.std()
-        out.append({"corr": corr,
-            **r, "last": round(float(s.iloc[-1]), 4), "pctile": round(pctile(s), 1),
-            "zscore": round(float((s.iloc[-1] - mean) / std), 2), "mean": round(float(mean), 4),
+        extra = {"corr": corr, "revert_corr": revert_corr, "revert_p": revert_p, "zscore": round(float((s.iloc[-1] - mean) / std), 2)}
+        if not reverts:
+            out.append({**trending_stats(r, s), **extra})
+            continue
+        out.append({
+            **r, **extra, "last": round(float(s.iloc[-1]), 4), "pctile": round(pctile(s), 1), "mean": round(float(mean), 4),
             "std": round(float(std), 4), "since": s.index[0].strftime("%Y-%m-%d"),
             "series": series_payload(weekly(s), 4),
         })

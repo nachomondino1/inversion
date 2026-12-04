@@ -19,6 +19,7 @@ Un solo lugar con lo que uso para decidir el portafolio: precios, ratios (SP500/
 - `P6_deployment/`: `generate_site.py`, `check_alerts.py`.
 - `site/`: lo que se publica. `index.html` (Mercado) es la home: se llega con el logo. Dos áreas en la navbar, cada una con su sub-nav (Riesgo y la tabla de todas las correlaciones van en el pie de página, `FOOTER` en `js/nav.js`): **Asset allocation** (Entre clases, que incluye «¿Se mueven distinto?») y **Renta variable** (País, Sector, Tamaño). La navegación está en `js/nav.js` (`SECTIONS`); lo compartido (formatos, gráfico, tablas ordenables) en `js/lib.js`; `asset-allocation.html`, `caidas.html` y `renta-variable.html` son redirects de los links viejos. `data/`: datos generados (no versionados).
 - `data/backup/`: copia de seguridad de los precios de Yahoo (si Yahoo falla o acorta el historial, se completa con esto). Carpeta con la fecha de la copia. Se renueva con `make backup` (cada 6 meses lo hace solo el workflow) y solo si no pierde datos.
+- `ANALYSIS_PLAYBOOK.md`: cómo se decide si un ratio se muestra como ratio o como caída relativa (leerlo antes de agregar un ratio nuevo).
 - `old/`: código viejo (valuación, estrategias Pine, correlación en Excel). Gitignoreada, solo local.
 
 ## Agregar cosas
