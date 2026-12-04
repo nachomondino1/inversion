@@ -94,7 +94,7 @@ function lineChart(labels, series, o = {}) {
   const n = labels.length, x = i => o.bars ? L + (i + .5) * (W - L - R) / n : L + i * (W - L - R) / (n - 1);
   const y = v => T + (max - v) / span * (H - T - B);
   const fmt = o.fmt || (v => v.toFixed(2));
-  const refs = (o.refs || []).map(r => `<line class="${r.cls}" x1="${L}" x2="${W - R}" y1="${y(r.y)}" y2="${y(r.y)}"/>`).join("");
+  const refs = (o.ticks || []).map(v => `<line class="ref" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>`).join("") + (o.refs || []).map(r => `<line class="${r.cls}" x1="${L}" x2="${W - R}" y1="${y(r.y)}" y2="${y(r.y)}"/>`).join("");
   const zero = o.zero ? `<line class="zero" x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}"/>` : "";
   const body = series.map(s => {
     if (o.bars) return s.v.map((v, i) => `<rect class="${v >= 0 ? "pos" : "neg"}" x="${x(i) - 11}" width="22" y="${Math.min(y(v), y(0))}" height="${Math.abs(y(v) - y(0))}"/>`).join("");
@@ -103,8 +103,10 @@ function lineChart(labels, series, o = {}) {
     const area = o.area ? `<polygon class="area" points="${x(first)},${y(0)} ${pts.join(" ")} ${x(lastI)},${y(0)}"/>` : "";
     return `${area}<polyline class="ln ${s.cls}" points="${pts.join(" ")}"/><circle class="dot" cx="${x(lastI)}" cy="${y(s.v[lastI])}" r="3"/>`;
   }).join("");
-  const ticks = [max, min].concat(o.zero ? [0] : []).map(v => `<text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${fmt(v)}</text>`).join("");
+  const ticks = [max, min].concat(o.zero ? [0] : [], o.ticks || []).map(v => `<text x="${L - 4}" y="${y(v) + 3}" text-anchor="end">${fmt(v)}</text>`).join("");
   const step = o.bars ? 1 : Math.round(n / 5);
-  const xl = labels.map((l, i) => i % step === 0 || i === n - 1 && n - 1 - Math.floor((n - 1) / step) * step > step / 2 ? `<text x="${x(i)}" y="${H - 4}" text-anchor="${i === n - 1 ? "end" : "middle"}">${l}</text>` : "").join("");
-  return `<svg class="gchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">${refs}${zero}${body}${ticks}${xl}</svg>`;
+  const dec = o.vlines === "decade", isDecade = (l, i) => +l % 10 === 0 && (i === 0 || labels[i - 1] !== l);
+  const vl = o.vlines ? labels.map((l, i) => (dec ? isDecade(l, i) : i % step === 0) ? `<line class="vref" x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${H - B}"/>` : "").join("") : "";  // líneas tenues: en los años rotulados, o una por década (con su año) con vlines: "decade"
+  const xl = labels.map((l, i) => (dec ? isDecade(l, i) : i % step === 0 || i === n - 1 && n - 1 - Math.floor((n - 1) / step) * step > step / 2) ? `<text x="${x(i)}" y="${H - 4}" text-anchor="${i === n - 1 && !dec ? "end" : "middle"}">${l}</text>` : "").join("");
+  return `<svg class="gchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">${vl}${refs}${zero}${body}${ticks}${xl}</svg>`;
 }

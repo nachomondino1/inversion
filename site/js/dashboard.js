@@ -269,8 +269,11 @@ function ddNow(d) {
     <div><span class="big">${c.last.toLocaleString("en-US")}</span> <span class="muted">al ${d.last_date} (${hace(d.last_date)})</span></div>
     <p class="verdict muted">${head}</p>
     <div><span class="big">${pct(c.drawdown, 1)}</span> <span class="muted">vs. máx ${c.peak.toLocaleString("en-US")}</span></div>
-    <p class="muted">Desde ${d.since.slice(0, 4)} (${d.years} años), el ${c.pctile.toFixed(0)}% de los días estuvo igual o más lejos del máximo que hoy.</p></div>
-    <div class="card"><h3>Cuánto tiempo pasa el mercado en caída</h3>${time}</div>`;
+    <p class="muted">Desde ${d.since.slice(0, 4)} (${d.years} años), el ${c.pctile.toFixed(0)}% de los días estuvo igual o más lejos del máximo que hoy.</p>
+    <h3>Cuánto tiempo pasa el mercado en caída</h3>${time}</div>
+    <div class="card"><h3>Drawdown del S&P 500 desde ${d.since.slice(0, 4)}</h3>
+    ${lineChart(d.series.dates.map(x => x.slice(0, 4)), [{v: d.series.values.map(v => v * 100), cls: "a"}], {zero: true, area: true, vlines: "decade", ticks: [-25, -50, -75], fmt: v => v.toFixed(0) + "%", label: "Drawdown del S&P 500 desde " + d.since.slice(0, 4)})}
+    <p class="muted">0% = en máximos. Cada caída marca cuánto estuvo por debajo del máximo anterior.</p></div>`;
 }
 if ($("dd-now")) {
   show("dd-now", '<div class="skeleton" aria-busy="true"></div>');

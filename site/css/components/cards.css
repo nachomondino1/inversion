@@ -91,3 +91,4 @@ svg.theory .lbl.muted{fill:var(--muted);font-size:12px}
 .pair thead th{color:var(--muted);font-size:.75rem;font-weight:600}
 .pair tbody th,.pair tbody th:first-child{text-align:left;color:var(--muted)}
 .pair td.win{font-weight:700;color:var(--accent)}
+.gchart .vref{stroke:var(--border-soft);stroke-width:.6}
