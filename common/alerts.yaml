@@ -52,3 +52,11 @@ rules:
     value: 0
     cross: true
     message: "La tendencia del S&P 500 se rompió: cruzó por debajo de su media de 200 días. Considerá pasar una parte de la renta variable a renta fija u oro. Desde 1927, esta regla no rindió mucho más que no hacer nada (6,7% vs 6,1% anual, sin dividendos) pero evitó las peores caídas (máxima -52% vs -86%). Es un seguro, no una señal de ganar más: da falsas alarmas unas 3 veces por año."
+  # PRUEBA TEMPORAL (se borra en el commit siguiente): se cumple hoy, para ver cómo llega el mensaje a Telegram.
+  - id: prueba-temporal
+    kind: return
+    key: SP500
+    period: d1
+    op: "<="
+    value: -0.01
+    message: "Prueba: el S&P 500 cayó 1% o más en el día. Esta regla es temporal, solo para ver cómo llega el aviso."
