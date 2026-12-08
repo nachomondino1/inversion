@@ -56,7 +56,7 @@ rules:
   - id: prueba-temporal
     kind: return
     key: SP500
-    period: d1
+    period: drawdown
     op: "<="
     value: -0.01
-    message: "Prueba: el S&P 500 cayó 1% o más en el día. Esta regla es temporal, solo para ver cómo llega el aviso."
+    message: "Prueba: el S&P 500 está 1% o más debajo de su máximo. Esta regla es temporal, solo para ver cómo llega el aviso."
