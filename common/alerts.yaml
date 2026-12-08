@@ -55,8 +55,8 @@ rules:
   # PRUEBA TEMPORAL (se borra en el commit siguiente): se cumple hoy, para ver cómo llega el mensaje a Telegram.
   - id: prueba-temporal
     kind: return
-    key: SP500
+    key: NASDAQ
     period: drawdown
     op: "<="
-    value: -0.01
-    message: "Prueba: el S&P 500 está 1% o más debajo de su máximo. Esta regla es temporal, solo para ver cómo llega el aviso."
+    value: -0.05
+    message: "Prueba: el Nasdaq está 5% o más debajo de su máximo. Esta regla es temporal, solo para ver cómo llega el aviso."
