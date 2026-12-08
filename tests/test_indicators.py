@@ -245,11 +245,12 @@ class Telegram(unittest.TestCase):
             self.assertIn(b"chat_id=123", u.call_args[0][1])
 
 
-    def test_si_falla_el_envio_no_tumba_la_corrida(self):
+    def test_si_falla_el_envio_termina_con_error_para_que_se_note(self):
         env = {"TELEGRAM_BOT_TOKEN": "tok", "TELEGRAM_CHAT_ID": "123"}
         fired = [{"id": "x", "message": "m", "key": "k", "kind": "ratio", "op": ">=", "value": 0, "current": 1}]
         with mock.patch.dict(os.environ, env, clear=True), mock.patch("urllib.request.urlopen", side_effect=OSError("429")):
-            send(fired)  # no debe lanzar
+            with self.assertRaises(SystemExit):
+                send(fired)
 
 
 class Drawdowns(unittest.TestCase):
