@@ -31,8 +31,8 @@ svg.spark{width:100%;height:100%;display:block;overflow:visible}
 svg.spark .line{fill:none;stroke:var(--accent);stroke-width:1.5;vector-effect:non-scaling-stroke}
 svg.spark .mean{stroke:var(--muted);stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
 svg.spark .edge{stroke:var(--border-soft);vector-effect:non-scaling-stroke}
-.dot{position:absolute;width:7px;height:7px;border-radius:999px;transform:translate(-50%,-50%);background:var(--surface);border:1.5px solid var(--accent)}
-.dot.last{width:9px;height:9px;background:var(--accent)}
+i.dot{position:absolute;width:7px;height:7px;border-radius:999px;transform:translate(-50%,-50%);background:var(--surface);border:1.5px solid var(--accent)}
+i.dot.last{width:9px;height:9px;background:var(--accent)}
 .chart-x{grid-column:2;display:flex;justify-content:space-between;margin-top:4px;font-size:.7rem;color:var(--muted-soft)}
 .chart-note{margin:6px 0 0;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
 /* Calculadora de tolerancia a caídas (calculadora.js) */
