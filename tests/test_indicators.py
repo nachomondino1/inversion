@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from P3_data_preparation.construct_indicators import asset_stats, macro_stats, pctile, period_return, ratio_stats
-from P6_deployment.check_alerts import describe, evaluate, send_telegram
+from P6_deployment.check_alerts import describe, evaluate, send, send_telegram
 
 
 class Indicators(unittest.TestCase):
@@ -243,6 +243,13 @@ class Telegram(unittest.TestCase):
             self.assertTrue(send_telegram("Inversión: 1 alerta"))
             self.assertIn("/bottok/sendMessage", u.call_args[0][0])
             self.assertIn(b"chat_id=123", u.call_args[0][1])
+
+
+    def test_si_falla_el_envio_no_tumba_la_corrida(self):
+        env = {"TELEGRAM_BOT_TOKEN": "tok", "TELEGRAM_CHAT_ID": "123"}
+        fired = [{"id": "x", "message": "m", "key": "k", "kind": "ratio", "op": ">=", "value": 0, "current": 1}]
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch("urllib.request.urlopen", side_effect=OSError("429")):
+            send(fired)  # no debe lanzar
 
 
 class Drawdowns(unittest.TestCase):

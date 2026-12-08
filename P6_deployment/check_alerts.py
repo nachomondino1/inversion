@@ -90,12 +90,21 @@ def send_mail(subject: str, body: str) -> bool:
     return True
 
 
+def _try(name: str, fn, *args) -> bool:
+    """Un canal que falla (red, token vencido) no tumba la corrida ni el deploy: avisa en el log y sigue."""
+    try:
+        return fn(*args)
+    except Exception as e:
+        print(f"::warning::Falló el envío por {name}: {e}")
+        return False
+
+
 def send(fired: list, subject: str = None):
     body = "\n\n".join(describe(f) for f in fired)
     subject = subject or f"Inversión: {len(fired)} alerta(s)"
-    sent = [send_telegram(f"{subject}\n\n{body}"), send_mail(subject, body)]
+    sent = [_try("Telegram", send_telegram, f"{subject}\n\n{body}"), _try("mail", send_mail, subject, body)]
     if not any(sent):
-        print("DRY-RUN (sin Telegram ni SMTP configurado):\n" + body)
+        print("SIN ENVIAR (Telegram ni SMTP configurado, o fallaron):\n" + body)
 
 
 def main():
