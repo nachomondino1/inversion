@@ -1,9 +1,7 @@
 """Evalúa common/alerts.yaml contra los indicadores. Manda mail solo si hay reglas disparadas.
 
 Canales (variables de entorno, o secrets de GitHub en el workflow); se usan los que estén configurados:
-- ntfy.sh (el recomendado: sin cuenta, push al celular): NTFY_TOPIC (nombre largo y aleatorio, funciona como contraseña);
-  opcional NTFY_SERVER si tenés uno propio (default https://ntfy.sh).
-- Telegram (opcional, apagado salvo que se carguen): TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID.
+- Telegram (el principal): TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID.
 - Mail por SMTP: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, ALERT_TO.
 Sin ninguno, imprime las alertas (dry-run). `python P6_deployment/check_alerts.py --test` manda un mensaje de prueba.
 """
@@ -68,18 +66,6 @@ def describe(f: dict) -> str:
     return f"[{f['id']}] {f['message']}\n  {what} = {cur} ({f['op']} {val})"
 
 
-def send_ntfy(subject: str, body: str) -> bool:
-    topic = os.environ.get("NTFY_TOPIC")
-    if not topic:
-        return False
-    server = os.environ.get("NTFY_SERVER", "https://ntfy.sh").rstrip("/")
-    payload = json.dumps({"topic": topic, "title": subject, "message": body, "priority": 4, "tags": ["chart_with_downwards_trend"]}).encode()
-    req = urllib.request.Request(server, payload, {"Content-Type": "application/json"})  # JSON: UTF-8 seguro (tildes)
-    urllib.request.urlopen(req, timeout=30).read()
-    print("ntfy enviado")
-    return True
-
-
 def send_telegram(text: str) -> bool:
     token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
     if not (token and chat):
@@ -107,9 +93,9 @@ def send_mail(subject: str, body: str) -> bool:
 def send(fired: list, subject: str = None):
     body = "\n\n".join(describe(f) for f in fired)
     subject = subject or f"Inversión: {len(fired)} alerta(s)"
-    sent = [send_ntfy(subject, body), send_telegram(f"{subject}\n\n{body}"), send_mail(subject, body)]
+    sent = [send_telegram(f"{subject}\n\n{body}"), send_mail(subject, body)]
     if not any(sent):
-        print("DRY-RUN (sin ntfy, Telegram ni SMTP configurado):\n" + body)
+        print("DRY-RUN (sin Telegram ni SMTP configurado):\n" + body)
 
 
 def main():

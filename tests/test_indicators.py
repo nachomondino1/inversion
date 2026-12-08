@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from P3_data_preparation.construct_indicators import asset_stats, macro_stats, pctile, period_return, ratio_stats
-from P6_deployment.check_alerts import describe, evaluate, send_ntfy
+from P6_deployment.check_alerts import describe, evaluate, send_telegram
 
 
 class Indicators(unittest.TestCase):
@@ -231,20 +231,18 @@ class AlertasPorRetorno(unittest.TestCase):
         self.assertEqual(evaluate([rule], self.ind), [])
 
 
-class Ntfy(unittest.TestCase):
-    def test_sin_topic_no_envia(self):
+class Telegram(unittest.TestCase):
+    def test_sin_credenciales_no_envia(self):
         with mock.patch.dict(os.environ, {}, clear=True), mock.patch("urllib.request.urlopen") as u:
-            self.assertFalse(send_ntfy("t", "b"))
+            self.assertFalse(send_telegram("t"))
             u.assert_not_called()
 
-    def test_envia_json_utf8_al_topic(self):
-        with mock.patch.dict(os.environ, {"NTFY_TOPIC": "inversion-abc"}, clear=True), mock.patch("urllib.request.urlopen") as u:
-            self.assertTrue(send_ntfy("Inversión: 1 alerta", "cayó"))
-            req = u.call_args[0][0]
-            self.assertEqual(req.full_url, "https://ntfy.sh")
-            self.assertEqual(json.loads(req.data)["topic"], "inversion-abc")
-            self.assertEqual(json.loads(req.data)["title"], "Inversión: 1 alerta")
-
+    def test_envia_al_chat(self):
+        env = {"TELEGRAM_BOT_TOKEN": "tok", "TELEGRAM_CHAT_ID": "123"}
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch("urllib.request.urlopen") as u:
+            self.assertTrue(send_telegram("Inversión: 1 alerta"))
+            self.assertIn("/bottok/sendMessage", u.call_args[0][0])
+            self.assertIn(b"chat_id=123", u.call_args[0][1])
 
 
 class Drawdowns(unittest.TestCase):
