@@ -33,8 +33,11 @@ document.body.insertAdjacentHTML("beforeend", `<footer class="foot"><span>Más:<
 const subLinks = [...document.querySelectorAll(".subnav a")];
 if (subLinks.length) {
   const mark = () => {
-    const cur = subLinks.filter(a => document.querySelector(a.hash)?.getBoundingClientRect().top <= 140).pop() || subLinks[0];
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;  // al final de la página la última sección no llega arriba
+    const cur = atEnd ? subLinks[subLinks.length - 1] : subLinks.filter(a => document.querySelector(a.hash)?.getBoundingClientRect().top <= 140).pop() || subLinks[0];
     subLinks.forEach(a => a.setAttribute("aria-current", String(a === cur)));
+    const bar = cur.parentElement;  // si la barra desborda (pantallas angostas), mantiene a la vista la sección actual
+    bar.scrollLeft = Math.max(0, cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2);
   };
   addEventListener("scroll", mark, {passive: true});
   mark();
