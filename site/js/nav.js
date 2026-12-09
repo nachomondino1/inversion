@@ -11,10 +11,8 @@ const SECTIONS = [
   ["Asset allocation", "¿cuánto en cada clase de activo?", [
     ["clases.html", "Asset allocation", "¿cuánto en cada clase y con qué criterio?"],
   ]],
-  ["Renta variable", "¿en qué países, sectores y tamaños?", [
-    ["pais.html", "País", "¿en qué países?"],
-    ["sector.html", "Sector", "¿en qué sectores?"],
-    ["tamano.html", "Tamaño", "¿grandes, medianas o chicas?"],
+  ["Renta variable", "¿cómo repartir entre países, sectores y tamaños?", [
+    ["renta-variable.html", "Renta variable", "pesos del mercado por país, sector y tamaño"],
   ]],
 ];
 const current = document.body.dataset.page;
