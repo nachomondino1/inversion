@@ -24,5 +24,6 @@ function rule(r) {
     <details class="example"><summary>Por qué tiene sentido</summary><p class="muted">${r.why}</p></details>
     <details class="example"><summary>Riesgos</summary><p class="muted">${r.risk}</p></details></div>`;
 }
-show("rules", LOADING);
-loadJSON("rules").then(list => show("rules", list.map(rule).join(""))).catch(() => show("rules", LOAD_ERROR));
+const GROUPS = ["rules-comprar", "rules-reducir"];
+showAll(GROUPS, LOADING);
+loadJSON("rules").then(list => GROUPS.forEach(id => show(id, list.filter(r => "rules-" + r.action === id).map(rule).join("")))).catch(() => showAll(GROUPS, LOAD_ERROR));
