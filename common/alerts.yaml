@@ -11,12 +11,20 @@ rules:
   # Nota: desde 2000 el S&P 500 / Oro solo estuvo a +2 desvíos en un episodio (ago 2000 a ago 2001); a 1 año el S&P rindió 25% menos que el oro
   # y a 3 años 40% menos. Además este ratio no mostró reversión a la media (correlación entre su desvío y el cambio de los 12 meses siguientes: +0,06). Con +1,5 hay dos episodios (2000 y dic 2021 a ene 2022), con el mismo resultado. Es poca historia: tomalo como orientativo.
   - id: sp500-caro-vs-oro
+    title: "S&P 500 caro frente al oro"
+    when: "Cuando S&P 500 / Oro está 2 desvíos estándar o más por encima de su media histórica."
+    why: "±2 desvíos es el «límite de advertencia» de un gráfico de control: con una normal solo ~2,3% de los casos cae más allá de cada lado. El ratio es casi normal (asimetría 0,08, curtosis -0,09 desde 2000). En el único episodio desde 2000 (ago 2000 a ago 2001) el S&P rindió a 1 año 25% menos que el oro y a 3 años 40% menos."
+    risk: "Es un solo episodio: muy poca historia, orientativo. Además el ratio no mostró reversión a la media (la correlación entre su desvío y el cambio de los 12 meses siguientes fue +0,06), así que «caro» no garantiza que baje. Es muy persistente (autocorrelación 0,86 a un año): el aviso se repite mientras dure y no cuenta eventos independientes."
     kind: ratio_zscore
     key: SP500_GOLD
     op: ">="
     value: 2
     message: "S&P 500 / Oro está 2 desvíos o más por encima de su media: el S&P 500 está caro frente al oro. Conviene inclinar hacia oro."
   - id: oro-caro-vs-sp500
+    title: "Oro caro frente al S&P 500"
+    when: "Cuando S&P 500 / Oro está 2 desvíos estándar o más por debajo de su media histórica."
+    why: "Es el espejo de la anterior, con el mismo criterio estadístico: el oro quedó 2 desvíos más caro que lo habitual frente al S&P 500, y la regla sugiere inclinar hacia acciones."
+    risk: "Mismas limitaciones que su espejo: pocos episodios en la historia disponible, el ratio es persistente (el aviso se repite) y no se comprobó que revierta a la media. Un oro caro puede seguir subiendo."
     kind: ratio_zscore
     key: SP500_GOLD
     op: "<="
@@ -31,6 +39,10 @@ rules:
   # Se mide en percentil (casi normal, pero muy persistente, y el criterio es el mismo que en los CAPE por país).
   # Los umbrales de drawdown salen de la historia del S&P 500 desde 1927 (data/P3/drawdowns.json): a -10% comprar NO rindió más que un día cualquiera.
   - id: momento-tramo-1
+    title: "Primer tramo de compra"
+    when: "Cuando el S&P 500 está 20% o más debajo de su máximo Y el CAPE mundial está en el percentil 50 o menos."
+    why: "Solo la caída no alcanza: desde 1982, con el S&P a -20% o más y el CAPE mundial barato (52 meses: 1987, 2008-09, 2020...), la mediana fue +19% a 1 año, +46% a 3 y +87% a 5 (ganó el 98% de las veces a 3 años). Con el CAPE caro (2001-05, 2022) fue +6%, +22% y -1% a 5 años. A -10% comprar no rindió más que un día cualquiera, por eso el umbral empieza en -20%."
+    risk: "Son unos 5 episodios independientes (los 52 meses son de pocas crisis): orientativo, no una promesa. Puede seguir cayendo bastante hasta el piso (en promedio otro 9% desde -20%), por eso se entra por partes. El CAPE mundial arranca en 1982 y usa los pesos de hoy. Si el Sheet de CAPE falla ese día, no hay aviso."
     kind: return
     key: SP500
     period: drawdown
@@ -40,6 +52,10 @@ rules:
       - {kind: cape_pctile, key: WORLD, op: "<=", value: 50}
     message: "Es el momento de un primer tramo: el S&P 500 está 20% o más debajo de su máximo y el CAPE mundial está en la mitad barata de su historia. Mové una parte de la renta fija (por ejemplo un tercio) a renta variable. Desde 1982, con esta combinación rindió en la mediana +19% a 1 año, +46% a 3 y +87% a 5 (ganó el 98% de las veces a 3 años). Ojo: puede seguir cayendo hasta el piso. Es historia, no una promesa."
   - id: momento-tramo-2
+    title: "Segundo tramo de compra"
+    when: "Cuando el S&P 500 está 30% o más debajo de su máximo Y el CAPE mundial sigue en el percentil 50 o menos."
+    why: "Es la continuación del primer tramo: desde 1927 el S&P llegó 7 veces a -30% y a 3 años ganó el 86% de las veces (mediana +20%). Ir por tramos evita gastar todo en el primer aviso."
+    risk: "En esos 7 casos todavía cayó otro 25% en promedio hasta el piso: comprar acá puede doler igual. Muestra chica (7 casos en 99 años) y, como el primer tramo, depende del dato de CAPE."
     kind: return
     key: SP500
     period: drawdown
@@ -50,6 +66,10 @@ rules:
     message: "Segundo tramo: el S&P 500 está 30% o más debajo de su máximo y el CAPE mundial sigue barato. Mové otra parte de la renta fija a renta variable. Desde 1927, tras -30% todavía cayó otro 25% en promedio hasta el piso, por eso conviene ir por partes."
   # Caída sin el respaldo del valuación: -20% pero el CAPE mundial sigue en la mitad cara. No es señal de compra plena (2001-05, 2022: -1% a 5 años).
   - id: caida-con-cape-caro
+    title: "Caída sin valuación barata"
+    when: "Cuando el S&P 500 cruza a -20% o más de su máximo Y el CAPE mundial está en el percentil 50 o más (avisa el día que se cruza)."
+    why: "Es el contrapeso de los tramos: una caída fuerte con valuaciones todavía altas no es señal de compra plena. Desde 1982, comprar así rindió mediana +6% a 1 año y -1% a 5 (ganó el 49% de las veces a 5 años), contra +87% a 5 con el CAPE barato."
+    risk: "Es un aviso de cautela, no de venta: en esos casos a 3 años igual ganó el 91% de las veces (+22%). Se apoya en pocos episodios (2001-05, 2022). Esperar a que el CAPE baje puede hacer perder el rebote."
     kind: return
     key: SP500
     period: drawdown
@@ -64,6 +84,10 @@ rules:
   # estar invertido solo con el precio sobre su media de 200 días rindió 6,7% anual contra 6,1% de no moverse, pero con una caída máxima de -52% en vez de -86%.
   # Cuesta unas 3 falsas alarmas por año: tras cruzar hacia abajo, el S&P rindió en la mediana +8% a 12 meses (un día cualquiera: +10%).
   - id: reducir-tendencia
+    title: "Tendencia rota (reducir renta variable)"
+    when: "Cuando el S&P 500 cruza por debajo de su media de 200 días (avisa solo el día del cruce)."
+    why: "Es el aviso de vender que mejor se defiende, como seguro: desde 1927 estar invertido solo con el precio sobre su media de 200 días rindió 6,7% anual contra 6,1% de no moverse, pero con una caída máxima de -52% en vez de -86%."
+    risk: "No es una señal de ganar más. Da unas 3 falsas alarmas por año: tras cruzar hacia abajo, el S&P rindió en la mediana +8% a 12 meses (un día cualquiera: +10%). Se midió sin dividendos y con efectivo sin rendimiento, y cuesta impuestos y comisiones al vender y recomprar."
     kind: return
     key: SP500
     period: vs_ma200
