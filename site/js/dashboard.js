@@ -220,17 +220,19 @@ function sizeFalls(eps, names) {
 
 // Mezclas acciones/letras según el CAPE de partida: la misma historia que la tabla de arriba, pero probando cuánto poner en renta variable.
 // Resumen para el CAPE de hoy: una fila por horizonte con la mezcla de mayor retorno típico, comparada con 100% acciones.
-function allocSummary(a, cur) {
+function allocSummary(a, cur, ind) {
   if (cur < 0) return "";
+  const mid = c => !c ? null : ind ? (c.ind ? (c.ind.lo + c.ind.hi) / 2 : null) : c.median;   // con períodos independientes se ordena por el punto medio del rango
+  const show = c => ind ? pctRange(c.ind) : (c.median * 100).toFixed(1) + "%";
   const rows = [1, 3, 5, 10, 15, 20].map(y => {
-    const cells = a.mixes.map(eq => [eq, a.cells[`${eq}|${y}|${cur}`]]).filter(([, c]) => c);
+    const cells = a.mixes.map(eq => [eq, a.cells[`${eq}|${y}|${cur}`]]).filter(([, c]) => mid(c) != null);
     if (!cells.length) return "";
-    const [eq, c] = cells.reduce((b, x) => x[1].median > b[1].median ? x : b);
-    const all = a.cells[`100|${y}|${cur}`];
-    return `<tr><td>${y} ${y === 1 ? "año" : "años"}</td><td>${eq}% acciones · ${100 - eq}% letras</td><td>${(c.median * 100).toFixed(1)}%</td><td>${all ? (all.median * 100).toFixed(1) + "%" : "–"}</td><td>${c.n} (≈${indep(c.n, y)})</td></tr>`;
+    const [eq, c] = cells.reduce((b, x) => mid(x[1]) > mid(b[1]) ? x : b);
+    const all = a.cells[`100|${y}|${cur}`], k = c.ind?.k;
+    return `<tr><td>${y} ${y === 1 ? "año" : "años"}</td><td>${eq}% acciones · ${100 - eq}% letras</td><td>${show(c)}</td><td>${mid(all) != null ? show(all) : "–"}</td><td>${ind ? (k[0] === k[1] ? k[0] : k[0] + "-" + k[1]) : `${c.n} (≈${indep(c.n, y)})`}</td></tr>`;
   }).join("");
   return `<h4>Con el CAPE de hoy, según el horizonte</h4>
-    <div class="table-wrap"><table><thead><tr><th>Horizonte</th><th>Mezcla de mayor retorno típico</th><th>Retorno por año</th><th>Con 100% acciones</th><th>Meses (≈ indep.)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    <div class="table-wrap"><table><thead><tr><th>Horizonte</th><th>Mezcla de mayor retorno típico</th><th>Retorno por año</th><th>Con 100% acciones</th><th>${ind ? "Períodos que no se solapan" : "Meses (≈ indep.)"}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 // Metodología y robustez del simulador de asignación: qué se calcula exactamente y cuánto cambia el resultado con otras decisiones razonables.
@@ -273,6 +275,7 @@ function capeAllocation(c) {
     const get = (eq, i) => a.cells[`${eq}|${st.y}|${i}`];
     const best = a.buckets.map((_, i) => a.mixes.filter(eq => val(get(eq, i)) != null).reduce((b, eq) => b == null || val(get(eq, i)) > val(get(b, i)) ? eq : b, null));  // la de mayor retorno típico de cada columna
     const rows = a.mixes.map(eq => `<tr><td>${eq}% acciones · ${100 - eq}% letras</td>${a.buckets.map((_, i) => `<td class="${i === cur ? "now" : ""}${best[i] === eq ? " best" : ""}">${cell(get(eq, i), st.metric)}</td>`).join("")}</tr>`).join("");
+    $("alloc-summary").innerHTML = allocSummary(a, cur, st.ind);
     const bc = get(best[cur], cur);
     $("alloc-best").innerHTML = best[cur] == null ? "" : `Con el CAPE de hoy, la mezcla de <b>mayor retorno típico a ${st.y} ${st.y === "1" ? "año" : "años"}</b> fue <b>${best[cur]}% acciones · ${100 - best[cur]}% letras</b>: ${st.ind ? pctRange(bc.ind) + " por año (rango según desde qué mes se cuente), en " + kfmt(bc.ind.k) + " períodos que no se solapan" : (bc.median * 100).toFixed(1) + "% por año, en " + bc.n + " meses de historia"}. Marcada en la tabla en cada columna${st.ind ? " (por el punto medio del rango)" : ""}.`;
     const n = a.buckets.map((_, i) => a.cells[`100|${st.y}|${i}`]?.n ?? 0), ks = a.buckets.map((_, i) => a.cells[`100|${st.y}|${i}`]?.ind?.k);
@@ -295,7 +298,7 @@ function capeAllocation(c) {
       <label>Mostrar<select id="alloc-m">${Object.entries(ALLOC_METRICS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select></label></div>
     <p id="alloc-best" class="verdict accent"></p>
     <div id="alloc-table"></div>
-    ${allocSummary(a, cur)}
+    <div id="alloc-summary"></div>
     <p class="muted note">Datos desde ${a.from} (cuando empieza el retorno total del S&amp;P 500): casi 40 años y solo unos pocos ciclos, con los meses vecinos muy parecidos entre sí. Cada mezcla se mantiene fija todo el período: no compara trayectorias (por ejemplo, más letras al principio y más acciones después), así que la «mejor» es la mejor mezcla constante, no la mejor secuencia. Sin comisiones ni impuestos, y las letras rinden según la tasa de cada época. Es historia, no una promesa.</p>
     ${allocMethod(a)}`;
 }
