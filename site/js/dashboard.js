@@ -147,8 +147,8 @@ function capeNow(c) {
 function capeForward(c) {
   const w = c.world_calc;
   if (!w) return "";
-  const table = (t, dd, tag) => `<h5>${tag} · Cortando en el percentil ${t.cut}</h5><div class="table-wrap"><table><thead><tr><th>CAPE mundial</th><th>Meses</th><th>Retorno 1 año</th><th>Retorno 3 años</th><th>Retorno 5 años</th></tr></thead><tbody>${t.rows.filter(r => r.dd === dd).map(r =>
-    `<tr><td>${r.label}</td><td>${r.n}</td>${["1", "3", "5"].map(y => `<td>${r[y] ? pct(r[y].median) : "–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const table = (t, dd, tag) => `<h5>${tag} · Cortando en el percentil ${t.cut}</h5><div class="table-wrap"><table><thead><tr><th>CAPE mundial</th><th>Meses</th><th>Retorno 1 año</th><th>Retorno 3 años</th><th>Retorno 5 años</th></tr></thead><tbody>${t.rows.filter(r => r.dd === dd).map((r, i) =>
+    `<tr><td>${r.label} <span class="muted">(CAPE ${i ? ">" : "≤"} ${fmtNum(t.cape_cut)})</span></td><td>${r.n}</td>${["1", "3", "5"].map(y => `<td>${r[y] ? pct(r[y].median) : "–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   const block = (letter, title, dd) => `<h4>${letter}. ${title}</h4>${w.forward.map((t, i) => table(t, dd, letter + (i + 1))).join("")}`;
   return `<p class="muted">Si el CAPE mundial estaba caro o barato en un mes, ¿cómo le fue al S&amp;P 500 (solo precio) 1, 3 y 5 años después? Cada tabla separa los meses según el percentil del CAPE de ese mes: el retorno es la mediana (el caso del medio). Es orientativo, no una promesa.</p>
     <details class="method"><summary>Cómo se calcula y qué tener en cuenta</summary>

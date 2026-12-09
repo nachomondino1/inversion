@@ -191,7 +191,7 @@ def cape_forward(world: pd.Series, sp: pd.Series, dd_min: float = -0.20) -> list
     m = sp.resample("ME").last().dropna()
     dd = (m / m.cummax() - 1)
     w = world.copy(); w.index = w.index + pd.offsets.MonthEnd(0)
-    df = pd.DataFrame({"pct": w.rank(pct=True) * 100, "dd": dd}).dropna()
+    df = pd.DataFrame({"cape": w, "pct": w.rank(pct=True) * 100, "dd": dd}).dropna()
     for y in FWD_YEARS:
         df[y] = (m.shift(-12 * y) / m - 1).reindex(df.index)
     out = []
@@ -205,7 +205,7 @@ def cape_forward(world: pd.Series, sp: pd.Series, dd_min: float = -0.20) -> list
                     r = sel[y].dropna()
                     row[str(y)] = {"n": int(len(r)), "median": round(float(r.median()), 4)} if len(r) else None
                 rows.append(row)
-        out.append({"cut": cut, "rows": rows})
+        out.append({"cut": cut, "cape_cut": round(float(df.cape[df.pct <= cut].max()), 1), "rows": rows})
     return out
 
 

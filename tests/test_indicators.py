@@ -81,6 +81,7 @@ class CapeMundial(unittest.TestCase):
         self.assertEqual([c["cut"] for c in out], [50, 75])
         barato = out[0]["rows"][0]
         self.assertEqual((barato["label"], barato["dd"]), ("Percentil ≤ 50", False))
+        self.assertEqual(out[0]["cape_cut"], 48.0)                             # el corte p50 equivale a CAPE <= 48
         self.assertEqual(barato["1"]["n"], 48)                                 # los 48 meses baratos tienen todos 1 año de futuro
         self.assertIsNone(out[0]["rows"][2]["5"])                              # los meses caros no tienen 5 años de futuro
 
