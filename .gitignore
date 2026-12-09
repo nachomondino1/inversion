@@ -10,3 +10,5 @@ data/P2_data_understanding/*
 !data/P2_data_understanding/price_countries/
 data/P3_data_preparation/
 site/data/
+# Las páginas se generan desde P6_deployment/templates/ (build_pages.py): en el repo vive la plantilla, no el HTML.
+site/*.html

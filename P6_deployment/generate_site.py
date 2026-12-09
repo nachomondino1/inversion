@@ -1,4 +1,4 @@
-"""Arma site/data/: copia los JSON del pipeline y genera rules.json, para que las páginas los consuman por fetch."""
+"""Arma site/: genera las páginas HTML (build_pages.py), copia los JSON del pipeline a site/data/ y genera rules.json, para que las páginas los consuman por fetch."""
 import shutil
 import sys
 from pathlib import Path
@@ -6,6 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import config
 from common.data_io import read_json, write_json
+from P6_deployment.build_pages import build_pages
 from P6_deployment.check_alerts import conditions, current_value, is_active, load_rules
 
 COPIED = (config.INDICATORS_JSON, config.INVESTORS_JSON, config.DRAWDOWNS_JSON, config.CORR_COUNTRIES_JSON)
@@ -22,12 +23,13 @@ def rules_json() -> list:
 
 
 def main():
+    build_pages()
     config.SITE_DATA_DIR.mkdir(parents=True, exist_ok=True)
     for src in COPIED:
         if src.exists():
             shutil.copy(src, config.SITE_DATA_DIR / src.name)
     write_json(config.SITE_DATA_DIR / "rules.json", rules_json())
-    print("OK site/data/")
+    print("OK site/ (páginas + data/)")
 
 
 if __name__ == "__main__":

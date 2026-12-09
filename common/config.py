@@ -8,6 +8,7 @@ P3_DATA = DATA_DIR / "P3_data_preparation"
 BACKUP_DIR = DATA_DIR / "backup"   # COPIA DE SEGURIDAD de los precios de Yahoo, en una carpeta con la fecha (AAAA-MM-DD); hay una sola
 SITE_DIR = ROOT / "site"
 SITE_DATA_DIR = SITE_DIR / "data"  # lo que el navegador pide por fetch (generate_site.py lo arma; no se versiona)
+TEMPLATES_DIR = ROOT / "P6_deployment" / "templates"  # base.html + un fragmento por página: de acá salen los site/*.html (build_pages.py)
 
 WATCHLIST = ROOT / "common" / "watchlist.yaml"
 ALERTS = ROOT / "common" / "alerts.yaml"
