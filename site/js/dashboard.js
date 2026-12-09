@@ -229,7 +229,7 @@ function capeAllocation(c) {
     const head = a.buckets.map((b, i) => `<th${i === cur ? ' class="now"' : ""}>${i === cur ? "Hoy: " : ""}CAPE ${i === 0 ? "≤ " + fmtNum(b.cape_hi) : i === a.buckets.length - 1 ? "> " + fmtNum(a.buckets[i - 1].cape_hi) : fmtNum(a.buckets[i - 1].cape_hi) + " a " + fmtNum(b.cape_hi)}<br><span class="muted">percentil ${b.lo ? b.lo + "-" : "≤ "}${b.hi}</span></th>`).join("");
     const rows = a.mixes.map(eq => `<tr><td>${eq}% acciones · ${100 - eq}% letras</td>${a.buckets.map((_, i) => `<td${i === cur ? ' class="now"' : ""}>${cell(a.cells[`${eq}|${st.y}|${i}`], st.metric)}</td>`).join("")}</tr>`).join("");
     const n = a.buckets.map((_, i) => a.cells[`100|${st.y}|${i}`]?.n ?? 0);
-    $("alloc-table").innerHTML = `<div class="table-wrap"><table><thead><tr><th>Asignación</th>${head}</tr></thead><tbody>${rows}<tr><td class="muted">Meses de historia</td>${n.map(x => `<td class="muted">${x}</td>`).join("")}</tr></tbody></table></div>
+    $("alloc-table").innerHTML = `<div class="table-wrap"><table><thead><tr><th>${ALLOC_METRICS[st.metric][0]}<br><span class="muted">${st.y} ${st.y === "1" ? "año" : "años"} adelante</span></th>${head}</tr></thead><tbody>${rows}<tr><td class="muted">Meses de historia</td>${n.map(x => `<td class="muted">${x}</td>`).join("")}</tr></tbody></table></div>
       <p class="muted note">${ALLOC_METRICS[st.metric][0]}: ${ALLOC_METRICS[st.metric][1]}, empezando en cada tramo de CAPE y mirando ${st.y} ${st.y === "1" ? "año" : "años"} adelante.</p>`;
   };
   setTimeout(() => {
