@@ -18,8 +18,6 @@ PRICE_ONLY_CSV = P2_DATA / "prices_price_only.csv"  # PRECIO sin dividendos (Clo
 MACRO_CSV = P2_DATA / "macro.csv"            # VIX, tasas y dólar (Close), columnas = key de `macro` en la watchlist
 CAPE_CSV = P2_DATA / "cape_by_country.csv"   # export de la pestaña Data del Sheet
 COUNTRY_WEIGHTS_CSV = P2_DATA / "country_weights.csv"  # peso de cada país en el mercado (fila 1 del Sheet)
-SECTOR_WEIGHTS_CSV = P2_DATA / "sector_weights.csv"    # pesos sectoriales de VT (Yahoo)
-REFERENCE_YAML = ROOT / "common" / "reference.yaml"    # referencias cargadas a mano (tamaño)
 PRICE_COUNTRIES_DIR = P2_DATA / "price_countries"       # CSV mensuales exportados a mano de Investing (versionados: no se pueden volver a bajar)
 CORR_COUNTRIES_JSON = P3_DATA / "corr_countries.json"  # matriz de correlación entre países, para la página
 INDICATORS_JSON = P3_DATA / "indicators.json"

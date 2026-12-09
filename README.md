@@ -14,8 +14,8 @@ make backup   # renueva la copia de seguridad de precios (después: git add -A d
 Un solo lugar con lo que uso para decidir el portafolio: precios, ratios (SP500/Oro, US/Ex-US, Acciones/Bonos) con su percentil histórico, CAPE por país, caídas del S&P 500 y correlaciones. Las reglas de alerta («cuando el S&P 500 caiga X, hacé Y») viven en `common/alerts.yaml`.
 
 ## Estructura (CRISP-DM, ver el playbook en `utils/`)
-- `common/`: `config.py` (todos los paths), `data_io.py` (leer/escribir CSV, JSON y YAML), `watchlist.yaml` (qué activos y ratios), `alerts.yaml`, `reference.yaml`.
-- `P2_data_understanding/collect_initial_data/`: `yfinance/` (precios, pesos por sector, copia de seguridad) y `sheet/` (CAPE por país).
+- `common/`: `config.py` (todos los paths), `data_io.py` (leer/escribir CSV, JSON y YAML), `watchlist.yaml` (qué activos y ratios), `alerts.yaml`.
+- `P2_data_understanding/collect_initial_data/`: `yfinance/` (precios, copia de seguridad) y `sheet/` (CAPE por país).
 - `P3_data_preparation/`: `construct_indicators.py` (retornos, ratios, percentiles, correlaciones, CAPE), `construct_drawdowns.py` e `construct_investors.py` (página Riesgo: episodios de caída del S&P 500 y el experimento de los cinco inversores), `construct_correlation_matrix.py` (correlación entre países).
 - `P6_deployment/`: `generate_site.py` (arma `site/`: páginas + `site/data/`), `build_pages.py` (genera las páginas HTML desde `templates/`), `check_alerts.py`, `serve.py`.
   `templates/base.html` es el `<head>` y los scripts comunes, escritos una vez; `templates/pages/<página>.html` es el contenido de cada una.
@@ -40,7 +40,6 @@ Es lo que se publica. **Los `site/*.html` se generan y no se versionan:** se edi
 
 ## Agregar cosas
 - Una página: `P6_deployment/templates/pages/<nombre>.html` (arranca con `title:` y `scripts:`, ver las existentes) y su link en `site/js/nav.js`. Un test chequea que todo link y script exista.
-- Referencia de tamaño (large/mid/small): editar `common/reference.yaml`. País y sector se bajan solos.
 - Un activo o ratio: editarlo en `common/watchlist.yaml` y `make update`. Para que un ratio aparezca en una página hay que sumar su `key` a `RATIO_BOXES` en `site/js/dashboard.js`.
 - Una alerta: `common/alerts.yaml` (`price`, `ratio`, `ratio_pctile`, `ratio_zscore`, `return`, `cape_pctile`; `and:` suma condiciones, p. ej. caída del S&P 500 + CAPE mundial).
 - Canales de alerta: secrets `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` (principal), o `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `ALERT_TO` para mail; en GitHub (o `.env` local).

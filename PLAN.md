@@ -1,0 +1,3 @@
+# Ideas a futuro
+
+- **Comparar mi distribución con la del mercado (sector, tamaño, país).** Se sacó el 9/12 porque la distribución propia había que cargarla a mano en cada página, se desactualizaba y no se usaba. Si se retoma, que no dependa de cargar nada a mano: por ejemplo, leer la cartera desde una fuente que ya exista (sin publicar la cartera en la página, por seguridad) o calcular la comparación fuera del sitio. Referencias que ya se bajan: pesos por país (`data/P2_data_understanding/country_weights.csv`, de la misma hoja del CAPE). La versión anterior (pesos por sector de VT vía Yahoo, tamaño a mano, tabla «Ref. % / Yo % / Dif.») está en el historial de git, commit previo a esta limpieza.

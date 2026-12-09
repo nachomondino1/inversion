@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 from P3_data_preparation.construct_indicators import (asset_stats, cape_forward, macro_stats, pctile, period_return, ratio_stats,
-                                                      reverts_to_mean, size_episodes, weights_block)
+                                                      reverts_to_mean, size_episodes)
 
 
 class Indicators(unittest.TestCase):
@@ -111,9 +111,3 @@ class ReversionAMedia(unittest.TestCase):
     def test_poca_historia_no_alcanza(self):
         self.assertFalse(reverts_to_mean(self.serie(True, anios=8))[0])
 
-
-class PesosDeDiversificacion(unittest.TestCase):
-    def test_weights_block_adds_other(self):
-        df = pd.DataFrame({"country": ["A", "B"], "weight_pct": [60.0, 30.0]})
-        rows = weights_block(df, "country", add_other=True)
-        self.assertEqual(rows[-1], {"name": "Otros", "weight": 10.0})

@@ -217,42 +217,6 @@ function sizeFalls(eps, names) {
     <tbody>${eps.map(e => `<tr><td>${e.name} <span class="muted">${e.from === e.to ? e.from : e.from + "-" + e.to}</span></td>${keys.map(k => cell(e.assets[k])).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
-const MINE_KEY = "mi-portafolio";
-const loadMine = () => JSON.parse(localStorage.getItem(MINE_KEY) || "{}");
-
-
-function diversification(dv, k, title) {  // un bloque (country / sector / size) en su propia página
-  let h = `<div class="card"><h3>${title}</h3>${k === "size" ? `<p class="muted">${dv.size_note}</p>` : ""}
-    <table><tr><th></th><th>Ref. %</th><th>Yo %</th><th>Dif.</th></tr>`;
-  for (const r of dv[k])
-    h += `<tr><td>${r.name}</td><td>${r.weight.toFixed(1)}</td>
-      <td><input class="mine" data-k="${k}|${r.name}" data-ref="${r.weight}" type="number" min="0" max="100" step="0.1"></td>
-      <td class="diff"></td></tr>`;
-  return h + `<tr><td>Total</td><td>${dv[k].reduce((a, r) => a + r.weight, 0).toFixed(0)}</td><td class="tot" data-block="${k}"></td><td></td></tr></table></div>`;
-}
-
-function wireMine() {
-  const mine = loadMine();
-  const refresh = () => {
-    document.querySelectorAll("input.mine").forEach(i => {
-      const d = i.parentElement.nextElementSibling;
-      const dv = i.value - i.dataset.ref; d.textContent = i.value === "" ? "" : (dv > 0 ? "+" : "") + dv.toFixed(1) + " pp";
-      d.className = "diff" + (i.value === "" || Math.abs(dv) < 0.05 ? "" : dv > 0 ? " up" : " down");  // verde = más que el mercado, rojo = menos
-    });
-    document.querySelectorAll(".tot").forEach(t => {
-      const sum = [...document.querySelectorAll("input.mine")].filter(i => i.dataset.k.startsWith(t.dataset.block + "|")).reduce((a, i) => a + (parseFloat(i.value) || 0), 0);
-      t.textContent = sum ? sum.toFixed(0) : "";
-    });
-  };
-  document.querySelectorAll("input.mine").forEach(i => {
-    i.value = mine[i.dataset.k] ?? "";
-    i.addEventListener("input", () => {
-      const m = loadMine(); m[i.dataset.k] = i.value; localStorage.setItem(MINE_KEY, JSON.stringify(m)); refresh();
-    });
-  });
-  refresh();
-}
-
 loadJSON("indicators").then(d => {
   show("updated", `Actualizado: ${d.generated} (${hace(d.generated)})`);
   const byKey = Object.fromEntries(d.assets.map(a => [a.key, a])), names = Object.fromEntries(d.assets.map(a => [a.key, a.name]));
@@ -268,10 +232,6 @@ loadJSON("indicators").then(d => {
   if ($("corr-vs")) {
     const draw = base => { show("corr-vs", corrVs(d.correlations, names, base)); $("corr-base").addEventListener("change", e => draw(e.target.value)); };
     draw("SP500");
-  }
-  if (d.diversification) {
-    [["country", "País"], ["sector", "Sector"], ["size", "Tamaño"]].forEach(([k, t]) => { if ($("div-" + k) && d.diversification[k]) show("div-" + k, diversification(d.diversification, k, t)); });
-    wireMine();
   }
   IDS.forEach(id => $(id)?.querySelector(".skeleton") && show(id, ""));
   makeSortable(document);

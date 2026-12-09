@@ -264,34 +264,12 @@ def macro_stats(macro: pd.DataFrame, items: list) -> list:
     return sorted(out, key=lambda m: order.index(m["key"]) if m["key"] in order else 99)
 
 
-def weights_block(df: pd.DataFrame, label_col: str, add_other: bool = False) -> list:
-    rows = [{"name": r[label_col], "weight": round(float(r["weight_pct"]), 2)} for _, r in df.iterrows()]
-    rows.sort(key=lambda x: -x["weight"])
-    other = 100 - sum(r["weight"] for r in rows)
-    if add_other and other > 0.5:
-        rows.append({"name": "Otros", "weight": round(other, 2)})
-    return rows
-
-
-def diversification() -> dict:
-    """Referencia de diversificación: país (Sheet), sector (VT, Yahoo) y tamaño (a mano)."""
-    out = {}
-    if config.COUNTRY_WEIGHTS_CSV.exists():
-        out["country"] = weights_block(pd.read_csv(config.COUNTRY_WEIGHTS_CSV), "country", add_other=True)
-    if config.SECTOR_WEIGHTS_CSV.exists():
-        out["sector"] = weights_block(pd.read_csv(config.SECTOR_WEIGHTS_CSV), "sector")
-    ref = read_yaml(config.REFERENCE_YAML)["size"]
-    out["size"] = [{"name": k, "weight": float(v)} for k, v in ref["weights_pct"].items()]
-    out["size_note"] = f"{ref['source']} · {ref['as_of']}"
-    return out
-
-
 def build() -> dict:
     wl = read_yaml(config.WATCHLIST)
     prices, price_only = read_dated_csv(config.PRICES_CSV), read_dated_csv(config.PRICE_ONLY_CSV)
     out = {"generated": stamp(),
            "assets": asset_stats(prices, wl["assets"], price_only), "ratios": ratio_stats(prices, wl["ratios"]),
-           "correlations": correlations(prices, wl["assets"]), "diversification": diversification(),
+           "correlations": correlations(prices, wl["assets"]),
            "size_episodes": size_episodes(prices)}
     if config.MACRO_CSV.exists():
         out["macro"] = macro_stats(read_dated_csv(config.MACRO_CSV), wl.get("macro", []))
