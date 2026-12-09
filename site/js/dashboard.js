@@ -227,7 +227,11 @@ function capeAllocation(c) {
   const cell = (v, metric) => !v ? "–" : metric === "loss" ? `<span class="${v.loss > .25 ? "down" : ""}">${Math.round(v.loss * 100)}%</span>` : pct(v[metric], 1);
   const draw = () => {
     const head = a.buckets.map((b, i) => `<th${i === cur ? ' class="now"' : ""}>${i === cur ? "Hoy: " : ""}CAPE ${i === 0 ? "≤ " + fmtNum(b.cape_hi) : i === a.buckets.length - 1 ? "> " + fmtNum(a.buckets[i - 1].cape_hi) : fmtNum(a.buckets[i - 1].cape_hi) + " a " + fmtNum(b.cape_hi)}<br><span class="muted">percentil ${b.lo ? b.lo + "-" : "≤ "}${b.hi}</span></th>`).join("");
-    const rows = a.mixes.map(eq => `<tr><td>${eq}% acciones · ${100 - eq}% letras</td>${a.buckets.map((_, i) => `<td${i === cur ? ' class="now"' : ""}>${cell(a.cells[`${eq}|${st.y}|${i}`], st.metric)}</td>`).join("")}</tr>`).join("");
+    const get = (eq, i) => a.cells[`${eq}|${st.y}|${i}`];
+    const best = a.buckets.map((_, i) => a.mixes.filter(eq => get(eq, i)).reduce((b, eq) => !b || get(eq, i).median > get(b, i).median ? eq : b, null));  // la de mayor retorno típico de cada columna
+    const rows = a.mixes.map(eq => `<tr><td>${eq}% acciones · ${100 - eq}% letras</td>${a.buckets.map((_, i) => `<td class="${i === cur ? "now" : ""}${best[i] === eq ? " best" : ""}">${cell(get(eq, i), st.metric)}</td>`).join("")}</tr>`).join("");
+    const bc = get(best[cur], cur);
+    $("alloc-best").innerHTML = best[cur] == null ? "" : `Con el CAPE de hoy, la mezcla de <b>mayor retorno típico a ${st.y} ${st.y === "1" ? "año" : "años"}</b> fue <b>${best[cur]}% acciones · ${100 - best[cur]}% letras</b>: ${(bc.median * 100).toFixed(1)}% por año, en ${bc.n} meses de historia. Marcada en la tabla en cada columna.`;
     const n = a.buckets.map((_, i) => a.cells[`100|${st.y}|${i}`]?.n ?? 0);
     $("alloc-table").innerHTML = `<div class="table-wrap"><table><thead><tr><th>${ALLOC_METRICS[st.metric][0]}<br><span class="muted">${st.y} ${st.y === "1" ? "año" : "años"} adelante</span></th>${head}</tr></thead><tbody>${rows}<tr><td class="muted">Meses de historia</td>${n.map(x => `<td class="muted">${x}</td>`).join("")}</tr></tbody></table></div>
       <p class="muted note">${ALLOC_METRICS[st.metric][0]}: ${ALLOC_METRICS[st.metric][1]}, empezando en cada tramo de CAPE y mirando ${st.y} ${st.y === "1" ? "año" : "años"} adelante.</p>`;
@@ -238,10 +242,12 @@ function capeAllocation(c) {
     draw();
   });
   return `<p class="muted">¿Cómo le habría ido a cada mezcla de acciones (S&amp;P 500, retorno total) y letras del Tesoro de 3 meses (rebalanceada cada mes) según qué tan caro estaba el CAPE mundial al empezar? Un CAPE alto no avisa una caída cercana, pero a 3-5 años suele pesar: la tabla muestra cuánto.</p>
-    <div class="calc-controls"><label>Mirando<select id="alloc-y">${[1, 3, 5].map(y => `<option value="${y}"${y == 5 ? " selected" : ""}>${y} ${y === 1 ? "año" : "años"} adelante</option>`).join("")}</select></label>
+    <div class="calc-controls"><label>Mirando<select id="alloc-y">${[1, 3, 5, 10].map(y => `<option value="${y}"${y == 5 ? " selected" : ""}>${y} ${y === 1 ? "año" : "años"} adelante</option>`).join("")}</select></label>
       <label>Mostrar<select id="alloc-m">${Object.entries(ALLOC_METRICS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select></label></div>
+    <p id="alloc-best" class="verdict accent"></p>
     <div id="alloc-table"></div>
-    <p class="muted note">Datos desde ${a.from} (cuando empieza el retorno total del S&amp;P 500): casi 40 años y solo unos pocos ciclos, con los meses vecinos muy parecidos entre sí. Sin comisiones ni impuestos, y las letras rinden según la tasa de cada época. Es historia, no una promesa.</p>`;
+    <p class="muted note">Datos desde ${a.from} (cuando empieza el retorno total del S&amp;P 500): casi 40 años y solo unos pocos ciclos, con los meses vecinos muy parecidos entre sí. Sin comisiones ni impuestos, y las letras rinden según la tasa de cada época. Es historia, no una promesa.</p>
+    <p class="muted note">Ojo con la columna de hoy: el tramo caro es, en la práctica, un solo ciclo (la burbuja de fines de los 90), así que la «mejor mezcla» ahí describe ese episodio, no una regla. No es una recomendación personalizada.</p>`;
 }
 
 

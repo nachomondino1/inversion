@@ -33,3 +33,4 @@ td.diff{font-weight:600}
 /* encabezado de dos filas: el primer título de la segunda fila no es la columna fija de la izquierda */
 thead tr+tr th:first-child{text-align:right;position:static}
 th.now,td.now{background:var(--accent-soft)}
+td.best{font-weight:700;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}

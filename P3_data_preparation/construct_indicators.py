@@ -209,12 +209,13 @@ def cape_forward(world: pd.Series, sp: pd.Series, dd_min: float = -0.20) -> list
     return out
 
 
-EQUITY_MIXES = (100, 80, 60, 40, 20, 0)   # % en renta variable de cada asignación; el resto va a letras
+EQUITY_MIXES = tuple(range(100, -1, -10))   # % en renta variable de cada asignación; el resto va a letras
+ALLOC_YEARS = (1, 3, 5, 10)
 BUCKETS = ((0, 50), (50, 75), (75, 100))  # tramos de percentil del CAPE mundial al empezar
 
 
 def cape_allocation(world: pd.Series, stocks_tr: pd.Series, cash_yield: pd.Series) -> dict:
-    """Retorno anualizado a 1/3/5 años de cada mezcla acciones/letras, según el tramo de percentil del CAPE mundial al empezar.
+    """Retorno anualizado a 1/3/5/10 años de cada mezcla acciones/letras, según el tramo de percentil del CAPE mundial al empezar.
     Acciones = S&P 500 retorno total (desde 1988); renta fija = letras de 3 meses (tasa devengada mes a mes); mezcla
     rebalanceada cada mes. Por celda: mediana, peor caso y % de veces que terminó en pérdida. Descriptivo, no un backtest estricto."""
     m = stocks_tr.resample("ME").last().dropna()
@@ -226,7 +227,7 @@ def cape_allocation(world: pd.Series, stocks_tr: pd.Series, cash_yield: pd.Serie
            "buckets": [{"lo": lo, "hi": hi, "cape_hi": round(float(w[pct <= hi].max()), 1)} for lo, hi in BUCKETS], "cells": {}}
     for eq in EQUITY_MIXES:
         cum = (1 + (eq / 100 * rs + (1 - eq / 100) * rc)).fillna(1).cumprod()
-        for y in FWD_YEARS:
+        for y in ALLOC_YEARS:
             fwd = (cum.shift(-12 * y) / cum - 1).reindex(pct.index)
             for i, (lo, hi) in enumerate(BUCKETS):
                 sel = fwd[(pct > lo if lo else pct >= 0) & (pct <= hi) & (pct.index >= m.index[1])].dropna()
