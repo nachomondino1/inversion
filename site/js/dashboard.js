@@ -1,7 +1,7 @@
 // Páginas con datos de indicators.json (Mercado, Asset allocation, Renta variable): arma cada bloque y lo cablea. Usa js/lib.js.
 // Qué ratios va en cada caja de las páginas (claves de common/watchlist.yaml).
-const RATIO_BOXES = {"ratios-renta-fija": ["SP500_TLT", "SP500_SGOV"], "ratios-commodities": ["SP500_GOLD", "SP500_SILVER"], "ratios-oro": ["GOLD_SILVER", "BTC_GOLD"], "ratios-rv": ["US_EXUS"], "ratios-tamano": ["IJH_SP500", "IWM_SP500"], "ratios-sector": ["XLK_SP500", "XLV_SP500", "XLF_SP500", "XLE_SP500"], "ratios-industria": ["SMH_SP500", "IHAK_SP500", "CIBR_SP500"]};
-const IDS = ["assets", "size-falls", "corr-vs", ...Object.keys(RATIO_BOXES), "macro", "rates", "cape-world", "cape-forward", "cape-alloc", "timing-evidence", "cape", "corr", "div-country", "div-sector", "div-size", "corr-countries"];
+const RATIO_BOXES = {"ratios-renta-fija": ["SP500_TLT", "SP500_SGOV"], "ratios-commodities": ["SP500_GOLD", "SP500_SILVER"], "ratios-oro": ["GOLD_SILVER", "BTC_GOLD"]};
+const IDS = ["assets", "size-falls", "corr-vs", ...Object.keys(RATIO_BOXES), "macro", "rates", "cape-world", "cape-forward", "cape-alloc", "timing-evidence", "cape", "corr", "corr-countries"];
 showAll(IDS, LOADING);
 // CAGR: retorno total de un período de `years` años -> retorno anualizado.
 const cagr = (total, years) => total == null ? null : (1 + total) ** (1 / years) - 1;
@@ -16,7 +16,7 @@ function assets(list) {
   return h + "</tbody></table>" + note;
 }
 
-// Veredicto por desvíos estándar respecto de la media histórica (mismo criterio que las alertas): ±1 se aleja, ±2 extremo.
+// Veredicto por desvíos estándar respecto de la media histórica : ±1 se aleja, ±2 extremo.
 function verdict(r) {
   if (!r.den_label) return "";
   const z = r.zscore, side = z > 0 ? r.den_label : r.num_label, a = Math.abs(z);
@@ -158,7 +158,7 @@ function capeForward(c) {
         <li><strong>El percentil mira toda la historia, incluido lo que vino después.</strong> Un percentil 80 de hoy podría haber sido otro en 2000. Sirve para describir, no como backtest estricto.</li>
         <li><strong>Pocos episodios independientes.</strong> Los meses vecinos comparten casi todo su retorno a 5 años, así que en realidad son pocos casos (2001-05, 2008-09, 2020, 2022).</li>
         <li><strong>Las filas con pocos meses</strong> (por ejemplo, percentil &gt; 75 con caída) son una sola crisis.</li>
-        <li><strong>«Cualquier momento» o «S&amp;P 500 a −20% o más de su máximo»:</strong> el segundo bloque solo cuenta los meses en que el S&amp;P ya venía cayendo. Las alertas de compra usan el corte en 50 junto con esa caída.</li>
+        <li><strong>«Cualquier momento» o «S&amp;P 500 a −20% o más de su máximo»:</strong> el segundo bloque solo cuenta los meses en que el S&amp;P ya venía cayendo.</li>
       </ul></details>
     ${block("A", "En cualquier momento", false)}${block("B", "Cuando el S&amp;P 500 estaba a −20% o más de su máximo", true)}`;
 }
@@ -361,3 +361,17 @@ if ($("corr-countries")) loadJSON("corr_countries").catch(() => null).then(c => 
   $("corr-countries-note").textContent = `Pearson sobre retornos mensuales, ${c.months} meses (${c.from} a ${c.to}). Con tan pocos meses, tomalo como orientativo.`;
   show("corr-countries", corr(c));
 });
+
+// Pesos del mercado mundial por país y por sector (data/weights.json): referencia para replicar, no una señal. Una barra por fila.
+const WEIGHT_IDS = ["w-country", "w-sector"].filter($);
+if (WEIGHT_IDS.length) {
+  showAll(WEIGHT_IDS, LOADING);
+  const bars = (list, label) => {
+    const top = Math.max(...list.map(x => x.pct));
+    return `<div class="table-wrap"><table><thead><tr><th>${label}</th><th>Peso en el mercado</th><th></th></tr></thead><tbody>${list.map(x => `<tr><td>${x.name}</td><td><b>${x.pct.toFixed(1).replace(".", ",")}%</b></td><td style="min-width:160px"><div class="bar"><i style="width:${(x.pct / top * 100).toFixed(0)}%"></i></div></td></tr>`).join("")}</tbody></table></div>`;
+  };
+  loadJSON("weights").then(w => {
+    if ($("w-country")) show("w-country", bars(w.countries, "País") + `<p class="muted note">Peso de cada país en el mercado mundial por capitalización (columna de pesos de la hoja de cálculo del CAPE; ${w.countries.length} países, el resto es lo que no cubre).</p>`);
+    if ($("w-sector")) show("w-sector", bars(w.sectors, "Sector") + `<p class="muted note">${w.source}, al ${w.as_of.split("-").reverse().join("/")}. Se actualiza a mano de vez en cuando.</p>`);
+  }).catch(() => showAll(WEIGHT_IDS, LOAD_ERROR));
+}

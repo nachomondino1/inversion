@@ -1,0 +1,16 @@
+# Pesos de referencia del mercado mundial por sector (a mano; los pesos por país salen solos del Sheet, country_weights.csv).
+# Se actualizan a mano de vez en cuando: son una referencia, no una señal.
+source: "MSCI ACWI IMI (índice de todas las capitalizaciones, 23 mercados desarrollados + 24 emergentes), ficha de índice"
+as_of: "2026-11-30"
+sectors:
+  - {name: Tecnología, pct: 27.38}
+  - {name: Financiero, pct: 16.76}
+  - {name: Industriales, pct: 11.31}
+  - {name: Salud, pct: 9.86}
+  - {name: Consumo discrecional, pct: 9.39}
+  - {name: Comunicaciones, pct: 7.1}
+  - {name: Consumo básico, pct: 5.24}
+  - {name: Energía, pct: 4.17}
+  - {name: Materiales, pct: 3.96}
+  - {name: Servicios públicos, pct: 2.57}
+  - {name: Inmobiliario, pct: 2.27}

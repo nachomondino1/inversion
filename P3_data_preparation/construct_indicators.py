@@ -63,9 +63,6 @@ def asset_stats(prices: pd.DataFrame, assets: list, price_only: pd.DataFrame = N
             "y5": period_return(s, 365 * 5), "ytd": ytd_return(s),
             "drawdown": float(s.iloc[-1] / s.cummax().iloc[-1] - 1),
             "vs_ma200": float(p.iloc[-1] / p.tail(200).mean() - 1) if len(p) >= 200 else None,  # tendencia: precio contra su media de 200 datos
-            # el valor del dato anterior: sirve para avisar solo el día que se cruza un umbral (regla `cross` de alerts.yaml)
-            "drawdown_prev": float(s.iloc[-2] / s.iloc[:-1].cummax().iloc[-1] - 1) if len(s) > 1 else None,
-            "vs_ma200_prev": float(p.iloc[-2] / p.iloc[:-1].tail(200).mean() - 1) if len(p) > 200 else None,
             "series": series_payload(weekly(s).tail(52 * 10), 2),
         })
     return out
@@ -327,7 +324,7 @@ def cape_stats(cape: pd.DataFrame, sp: pd.Series = None, alloc_inputs: tuple = N
     countries.sort(key=lambda x: -x["pctile"])
     usa, world = cape["USA"].dropna(), cape["Promedio ponderado tamaño"].dropna()
     rel = (cape["USA"] / cape["Promedio ponderado tamaño"]).dropna()
-    calc = None  # CAPE mundial = "Promedio ponderado tamaño" del Sheet (pesos de mercado por país); lo usan las alertas y la página Valor de mercado
+    calc = None  # CAPE mundial = "Promedio ponderado tamaño" del Sheet (pesos de mercado por país); lo usa la sección Valor de mercado de Asset allocation
     if not world.empty:
         q = world.quantile([.1, .25, .75, .9])
         calc = {"last": round(float(world.iloc[-1]), 2), "pctile": round(pctile(world), 1), "median": round(float(world.median()), 2),

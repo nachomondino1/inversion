@@ -3,7 +3,7 @@
 // Cada área tiene sus páginas, en el orden en que se recorren: en desktop con mouse se despliegan al pasar sobre el área
 // (menú); en mobile/táctil hay un botón ☰ con todo el árbol.
 // Páginas de consulta ocasional: no van en la navbar sino en el pie.
-const FOOTER = [["riesgo.html", "Riesgo", "¿cuánta caída aguanto?"], ["correlacion.html", "Todas las correlaciones", "tabla completa"], ["graficos.html", "Gráficos", "opciones, pros y contras"], ["reglas.html", "Reglas de alerta", "cuándo avisa y por qué"]];
+const FOOTER = [["riesgo.html", "Riesgo", "¿cuánta caída aguanto?"], ["correlacion.html", "Todas las correlaciones", "tabla completa"], ["graficos.html", "Gráficos", "opciones, pros y contras"]];
 const SECTIONS = [
   ["Asset allocation", "¿cuánto en cada clase de activo?", [
     ["clases.html", "Asset allocation", "¿cuánto en cada clase y con qué criterio?"],

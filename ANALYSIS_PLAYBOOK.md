@@ -36,7 +36,7 @@ Menos de 15 años: no se puede decir que revierte (aunque la correlación se vea
 | Medianas, Chicas vs. grandes | +0,22 / +0,12 | ~0,95 | Caída relativa |
 | Bitcoin / Oro, Letras, IHAK, CIBR | — | — | Caída relativa (menos de 15 años) |
 
-Consecuencia: casi nada revierte con la historia disponible. Las alertas por desvíos sobre un ratio que no revierte (hoy `sp500-caro-vs-oro`, `oro-caro-vs-sp500`) no tienen respaldo estadístico: tomalas como orientativas.
+Consecuencia: casi nada revierte con la historia disponible. Los avisos por desvíos sobre un ratio que no revierte no tienen respaldo estadístico (por eso se sacaron las alertas, ver `DECISIONS.md`).
 
 ## Reglas para futuros gráficos
 

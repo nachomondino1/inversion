@@ -11,7 +11,7 @@ SITE_DATA_DIR = SITE_DIR / "data"  # lo que el navegador pide por fetch (generat
 TEMPLATES_DIR = ROOT / "P6_deployment" / "templates"  # base.html + un fragmento por página: de acá salen los site/*.html (build_pages.py)
 
 WATCHLIST = ROOT / "common" / "watchlist.yaml"
-ALERTS = ROOT / "common" / "alerts.yaml"
+MARKET_WEIGHTS = ROOT / "common" / "market_weights.yaml"  # pesos del mercado por sector (a mano); los de país vienen del Sheet
 
 PRICES_CSV = P2_DATA / "prices.csv"          # RETORNO TOTAL (Adj Close: con dividendos reinvertidos), columnas = key de la watchlist
 PRICE_ONLY_CSV = P2_DATA / "prices_price_only.csv"  # PRECIO sin dividendos (Close), mismas columnas

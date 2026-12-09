@@ -44,18 +44,8 @@ ratios:
      link: "https://www.macrotrends.net/1437/sp500-to-gold-ratio-chart", link_label: Macrotrends}
   - {key: BTC_GOLD, num: BTC, den: GOLD, name: Bitcoin / Oro, num_label: Bitcoin, den_label: Oro}
   - {key: SP500_SILVER, num: SP500, den: SILVER, name: S&P 500 / Plata, num_label: S&P 500, den_label: Plata}
-  - {key: US_EXUS, num: VTI, den: VXUS, name: US / Ex-US, num_label: US, den_label: Ex-US}
   - {key: SP500_TLT, num: SP500, den: TLT, name: Acciones (^SP500TR) / Bonos largos (TLT), num_label: Acciones, den_label: Bonos largos}
   - {key: SP500_SGOV, num: SP500, den: SGOV, name: S&P 500 (^SP500TR) / Letras (SGOV), num_label: S&P 500, den_label: Letras de corto plazo}
-  - {key: IHAK_SP500, num: IHAK, den: SP500, name: Ciberseguridad (IHAK) / S&P 500, num_label: Ciberseguridad (IHAK), den_label: S&P 500}
-  - {key: CIBR_SP500, num: CIBR, den: SP500, name: Ciberseguridad (CIBR) / S&P 500, num_label: Ciberseguridad (CIBR), den_label: S&P 500}
-  - {key: XLK_SP500, num: XLK, den: SP500, name: Tecnología (XLK) / S&P 500, num_label: Tecnología (XLK), den_label: S&P 500}
-  - {key: SMH_SP500, num: SMH, den: SP500, name: Semiconductores (SMH) / S&P 500, num_label: Semiconductores (SMH), den_label: S&P 500}
-  - {key: XLV_SP500, num: XLV, den: SP500, name: Salud (XLV) / S&P 500, num_label: Salud (XLV), den_label: S&P 500}
-  - {key: XLF_SP500, num: XLF, den: SP500, name: Financiero (XLF) / S&P 500, num_label: Financiero (XLF), den_label: S&P 500}
-  - {key: XLE_SP500, num: XLE, den: SP500, name: Energía (XLE) / S&P 500, num_label: Energía (XLE), den_label: S&P 500}
-  - {key: IJH_SP500, num: IJH, den: SP500, name: Medianas / Grandes, num_label: Medianas (S&P 400), den_label: Grandes (S&P 500)}
-  - {key: IWM_SP500, num: IWM, den: SP500, name: Chicas / Grandes, num_label: Chicas (Russell 2000), den_label: Grandes (S&P 500)}
 
 # Clima del mercado (no son activos para comprar: se muestran como indicadores en Mercado). key = columna de macro.csv.
 macro:

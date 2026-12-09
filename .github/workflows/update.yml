@@ -2,8 +2,6 @@ name: update-and-deploy
 on:
   schedule: [{cron: "0 22 * * 1-5"}]   # lunes a viernes, después del cierre de EEUU
   workflow_dispatch:
-    inputs:
-      test_alert: {description: "Mandar una notificación de prueba (para chequear el canal de alertas)", type: boolean, default: false}
   push: {branches: [master]}
 permissions: {contents: write, pages: write, id-token: write}
 jobs:
@@ -14,8 +12,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
-      # Precios: críticos (sin ellos no hay indicadores ni alertas). CAPE y sectores son secundarios:
-      # si su fuente falla ese día, el resto sigue (y las alertas también).
+      # Precios: críticos (sin ellos no hay indicadores). El CAPE es secundario: si su fuente falla ese día, el resto sigue.
       - run: python P2_data_understanding/collect_initial_data/yfinance/collect_prices.py
       - run: python P2_data_understanding/collect_initial_data/sheet/collect_cape.py
         continue-on-error: true
@@ -37,24 +34,6 @@ jobs:
           git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
           git add -A data/backup
           git commit -m "Copia de seguridad de precios" && git push
-      - name: Notificación de prueba (solo si se pide al correr a mano)
-        if: ${{ inputs.test_alert }}
-        run: python P6_deployment/check_alerts.py --test
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          SMTP_HOST: ${{ secrets.SMTP_HOST }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
-          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-          ALERT_TO: ${{ secrets.ALERT_TO }}
-      - run: python P6_deployment/check_alerts.py
-        env:
-          SMTP_HOST: ${{ secrets.SMTP_HOST }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
-          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-          ALERT_TO: ${{ secrets.ALERT_TO }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - name: Versionar css/js en el HTML (evita que el navegador sirva archivos viejos)
         run: sed -i -E "s#(href|src)=\"((css|js)/[^\"?]+)\"#\1=\"\2?v=${GITHUB_SHA::7}\"#g" site/*.html
       - uses: actions/upload-pages-artifact@v3

@@ -1,5 +1,5 @@
 title: Asset allocation
-scripts: dashboard
+scripts: dashboard inversores
 ---
 <header><h1>⚖️ Asset allocation</h1><p class="muted lead">¿Cuánto pongo en cada clase de activo? Primero, con qué criterio decidirlo.</p><p id="updated" class="muted"></p></header>
 <main>
@@ -9,7 +9,7 @@ scripts: dashboard
       <div class="card"><h3>Según el perfil de riesgo</h3>
         <p class="muted">La mezcla sale de mí: horizonte, cuánta caída aguanto sin vender, ingresos y objetivos. Se fija una vez, se rebalancea por calendario o por bandas y no cambia con el humor del mercado.</p></div>
       <div class="card"><h3>Según el valor de mercado</h3>
-        <p class="muted">La mezcla sale del mercado: más acciones cuando está barato (CAPE bajo, caídas), menos cuando está caro. Es la idea detrás del CAPE, de los ratios entre clases y de las alertas.</p></div>
+        <p class="muted">La mezcla sale del mercado: más acciones cuando está barato (CAPE bajo, caídas), menos cuando está caro. Es la idea detrás del CAPE y de los ratios entre clases.</p></div>
     </div>
     <h3>El argumento a favor del timing</h3>
     <p class="muted">Tiene toda la lógica: comprar barato y vender caro rinde más que no hacer nada, y un timing perfecto le gana a cualquier mezcla fija. Estar guardado cuando el mercado está caro y full invertido cuando está barato es lo que haría cualquiera con información perfecta.</p>
@@ -21,7 +21,7 @@ scripts: dashboard
       <li><b>Pocos casos.</b> Son unos pocos ciclos con meses muy parecidos entre sí, y el percentil mira toda la historia, incluido el futuro. Es descriptivo, no un backtest.</li>
       <li><b>El número cambia de significado.</b> Con tasas bajas, más tecnología en el índice u otras reglas contables, un CAPE alto puede ser lo normal de la época.</li>
       <li><b>Salirse a destiempo cuesta:</b> te perdés los años buenos, y hay que acertar dos veces, cuándo salir y cuándo volver.</li>
-      <li><b>Cuesta tiempo y cabeza.</b> Diseñar alertas, mirar el mercado y decidir cada vez exige atención y disciplina, aunque un bot haga el aviso. Y es timing igual: inclinarse a small caps «porque aguantan mejor las caídas» o entrar cuando algo toca cierto valor también es apostar a un momento.</li>
+      <li><b>Cuesta tiempo y cabeza.</b> Diseñar alertas, mirar el mercado y decidir cada vez exige atención y disciplina, aunque un bot haga el aviso. Y es timing igual: inclinarse a small caps «porque aguantan mejor las caídas», a un sector o a un país, o entrar cuando algo toca cierto valor, también es apostar a un momento. Por eso no hay alertas: la renta variable replica los pesos del mercado.</li>
     </ul>
     <div id="timing-evidence"><div class="skeleton"></div></div>
     <div class="citas">
@@ -30,6 +30,13 @@ scripts: dashboard
       <blockquote class="cita"><p>«La gran plata no está en comprar y vender, sino en esperar.»</p><footer>Charlie Munger, atribuida (traducción propia)</footer></blockquote>
       <blockquote class="cita sin-texto"><p>El CAPE sirve para estimar qué retorno esperar a 10-20 años, no para entrar y salir del mercado.</p><footer>Robert Shiller, idea general (parafraseada, no es cita textual)</footer></blockquote>
     </div></section>
+  <section id="timing-inversores"><h2>¿Importa el timing? Cinco inversores</h2>
+    <p class="muted">Todos aportan lo mismo cada año (<span id="inv-contrib"></span>); cambia solo <b>cuándo</b> compran. S&amp;P 500, sin comisiones ni impuestos.</p>
+    <div id="inv-controls" class="calc-controls"></div>
+    <div id="inv-summary" class="table-wrap"></div>
+    <div id="inv-facts" class="grid"></div>
+    <h3 class="sub">Una ventana en particular</h3>
+    <div id="inv-window" class="card"></div></section>
   <section id="perfil-de-riesgo"><h2>Asignar según el perfil de riesgo</h2>
     <p class="muted">Lo que decido no depende de cómo esté el mercado hoy. Reglas simples para definir la mezcla base:</p>
     <ul class="theory-list">
@@ -65,13 +72,15 @@ scripts: dashboard
     <p class="muted">Sirve para ubicarse y ver qué caída podría venir, no para decidir la asignación. No decido con esto; lo dejo como contexto.</p>
     <h3>CAPE mundial</h3><div id="cape-world"></div>
     <h3>Retorno típico del S&amp;P 500 según el CAPE de partida</h3><div id="cape-forward"></div>
+    <h3>CAPE por país</h3>
+    <p class="muted">Más alto = más caro frente a su propia historia. Se mide en <strong>percentiles</strong>, no en desvíos: el CAPE no es normal. Percentil 95 = solo el 5% de su historia estuvo más caro.</p><div id="cape"></div>
     <h3>Clima del mercado</h3>
     <p class="muted">Termómetros del contexto. El percentil: qué parte de su historia estuvo igual o más abajo que hoy.</p><div id="macro" class="grid"></div></section>
   <section id="cuanta-renta-variable"><h2>Simulador: ¿qué pasaba con cada mezcla, según el CAPE de partida?</h2>
     <p class="muted">Es la misma historia de la tabla de arriba, probando mezclas de acciones y letras. Un ejercicio para ver cuánto pesa el CAPE de partida frente a tener acciones, no una recomendación: el argumento está en la primera sección.</p>
     <div id="cape-alloc"></div></section>
   <section><h2>Acciones vs. renta fija</h2>
-    <p class="note-timing muted"><b>Ojo:</b> de acá para abajo, los ratios, las tasas y las alertas son mirar el mercado para inclinar la cartera, o sea, timing. Quedan como referencia; la asignación base se decide arriba.</p>
+    <p class="note-timing muted"><b>Ojo:</b> de acá para abajo, los ratios y las tasas son mirar el mercado para inclinar la cartera, o sea, timing. Quedan como referencia; la asignación base se decide arriba.</p>
     <p class="muted">Cuánto rindió cada uno en 1, 3 y 5 años (en negrita, el que ganó) y las dos líneas desde el mismo punto: ambas arrancan en 100.</p>
     <details class="example"><summary>Cómo se lee</summary>
       <p class="muted">A largo plazo las acciones rinden más que los bonos y las letras (esa es su prima por el riesgo), así que su ratio sube casi siempre y su nivel no dice nada contra la media. Por eso no se mira el ratio: se comparan los retornos de cada uno en períodos que elegís. Si las acciones ganan en los tres, vienen mejor en todos los horizontes; si ganan en uno solo, la ventaja depende del plazo. Es historia, no una predicción. En la base 100 se ve el camino: si una línea está arriba de la otra, esa ganó desde el punto de partida.</p></details>
