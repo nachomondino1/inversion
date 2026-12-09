@@ -30,7 +30,7 @@ Un solo lugar con lo que uso para decidir el portafolio: precios, ratios (SP500/
 Es lo que se publica. **Los `site/*.html` se generan y no se versionan:** se editan las plantillas de `P6_deployment/templates/` (el HTML sale igual que si estuviera escrito a mano, sin costo de rendimiento). `index.html` (Mercado) es la home: se llega con el logo. La navegación vive en `js/nav.js` (`SECTIONS` para la barra, `FOOTER` para el pie).
 
 - **Valor de mercado** (`valuacion.html`): CAPE mundial con su percentil y retornos siguientes del S&P 500, más el clima del mercado (VIX y dólar).
-- **Asset allocation** (`clases.html`, «Entre clases»): ratios entre clases, tasas y «¿Se mueven distinto?».
+- **Asset allocation** (`clases.html`, «Entre clases»): ratios entre clases, tasas, «¿Se mueven distinto?» y, al final, el simulador de asignación según el CAPE (acciones vs. letras).
 - **Renta variable**: `pais.html`, `sector.html`, `tamano.html`.
 - **En el pie** (consulta ocasional): `riesgo.html` (caídas, calculadora de tolerancia, inversores), `correlacion.html` (todas las correlaciones), `graficos.html` (las formas de mirar un activo o un par, con pros y contras) y `reglas.html` (cada regla de `alerts.yaml` con su estado de hoy, por qué existe y su riesgo; campos `title`/`when`/`why`/`risk`).
 - `asset-allocation.html`, `caidas.html`, `diversificacion.html` y `renta-variable.html` son redirects de links viejos (`REDIRECTS` en `build_pages.py`).
