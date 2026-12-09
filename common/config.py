@@ -22,6 +22,7 @@ PRICE_COUNTRIES_DIR = P2_DATA / "price_countries"       # CSV mensuales exportad
 CORR_COUNTRIES_JSON = P3_DATA / "corr_countries.json"  # matriz de correlación entre países, para la página
 INDICATORS_JSON = P3_DATA / "indicators.json"
 INVESTORS_JSON = P3_DATA / "investors.json"            # experimento de los cinco inversores (página Caídas)
+FUNDAMENTALS_JSON = P3_DATA / "fundamentals.json"        # riesgo por plazo, mejores días y tasas (página Fundamentos)
 DRAWDOWNS_JSON = P3_DATA / "drawdowns.json"            # caídas del S&P 500 (página Caídas)
 
 CAPE_SHEET_ID = "1NugBR4SzWKnUJThRaT7ivS48YJxmaFV6HJMUQ9AIhrE"

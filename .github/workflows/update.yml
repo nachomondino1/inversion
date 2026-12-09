@@ -20,6 +20,7 @@ jobs:
           python P3_data_preparation/construct_indicators.py
           python P3_data_preparation/construct_drawdowns.py
           python P3_data_preparation/construct_investors.py
+          python P3_data_preparation/construct_fundamentals.py
           python P3_data_preparation/construct_correlation_matrix.py
           python P6_deployment/generate_site.py
       - run: python -m unittest discover -s tests -t .

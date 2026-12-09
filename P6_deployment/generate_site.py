@@ -10,7 +10,7 @@ from common import config
 from common.data_io import read_yaml, write_json
 from P6_deployment.build_pages import build_pages
 
-COPIED = (config.INDICATORS_JSON, config.INVESTORS_JSON, config.DRAWDOWNS_JSON, config.CORR_COUNTRIES_JSON)
+COPIED = (config.INDICATORS_JSON, config.INVESTORS_JSON, config.DRAWDOWNS_JSON, config.FUNDAMENTALS_JSON, config.CORR_COUNTRIES_JSON)
 
 
 def weights_json() -> dict:

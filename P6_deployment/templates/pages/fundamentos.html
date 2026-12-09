@@ -1,0 +1,43 @@
+title: Fundamentos
+scripts: dashboard fundamentos
+---
+<header><h1>🧭 Fundamentos</h1><p class="muted lead">Cómo se comporta el mercado: el tiempo, el riesgo, los ciclos y qué activos se mueven juntos. Es lo que hay detrás de las decisiones del resto del tablero.</p></header>
+<main>
+  <section id="tiempo"><h2>El tiempo es la variable que más pesa</h2>
+    <p class="muted lead">Una inversión crece como <b>VF = VP × (1 + r)<sup>t</sup></b>: el valor futuro depende de cuánto pongo (VP), del retorno (r) y del tiempo (t). El retorno no lo controlo y el tiempo juega a favor de quien empieza antes; lo que sí controlo es cuánto aporto y cuánto tiempo me quedo.</p>
+    <div class="card"><h3>Ojo con la inflación: contá en términos reales</h3>
+      <p>La tasa real no es la resta: <b>1 + r<sub>real</sub> = (1 + i) / (1 + inflación)</b>. Con un retorno nominal de 10% y una inflación de 3%, la tasa real es <b>6,8%</b> (no 7%).</p>
+      <p class="muted">Ejemplo: USD 10.000 a 20 años al 10% nominal son USD 67.275, pero con inflación de 3% esos dólares compran como USD 37.249 de hoy. El 3% se come más de 40% del resultado.</p></div></section>
+  <section id="riesgo-retorno"><h2>Riesgo y retorno: a mayor riesgo, mayor retorno esperado, pero a largo plazo</h2>
+    <p class="muted">Las acciones rinden más que los bonos porque asumen más riesgo: su recompensa llega al que aguanta. En el corto plazo (menos de 5 años) puede pasar lo contrario. Del S&amp;P 500, todas las ventanas desde 1927 que empiezan a fin de mes:</p>
+    <div id="windows"><div class="skeleton"></div></div>
+    <details class="example"><summary>Tipos de riesgo</summary>
+      <ul class="theory-list">
+        <li><b>De mercado:</b> que todo el mercado caiga (una recesión).</li>
+        <li><b>De crédito:</b> que el emisor de un bono no pague.</li>
+        <li><b>De liquidez:</b> no poder vender rápido sin perder.</li>
+        <li><b>Cambiario:</b> que la moneda en que invertís se mueva contra la tuya.</li>
+        <li><b>De tasa de interés:</b> cuando suben las tasas, los bonos existentes bajan.</li>
+        <li><b>De inflación:</b> que los retornos no alcancen para mantener el poder adquisitivo.</li>
+        <li><b>De concentración:</b> tener todo en pocos activos, sectores o países.</li>
+      </ul></details></section>
+  <section id="mercado-irregular"><h2>El mercado tiene lógica a largo plazo y es errático en el corto</h2>
+    <div id="years"></div>
+    <p class="muted">¿Por qué sube a largo plazo? Porque la economía crece y, con ella, las ganancias de las empresas. Lo que cambia más rápido es cuánto se paga por esas ganancias (el P/E), que se mueve en ciclos largos. Lo que sí se repite es que después de una racha de suba viene una corrección, y que se sube más rápido de lo que se cae. Cuánto duran las caídas, en <a href="riesgo.html">Riesgo</a>.</p></section>
+  <section id="mejores-dias"><h2>Time in the market, no timing the market</h2>
+    <p class="muted">Gran parte del retorno de largo plazo se concentra en pocos días. Quien sale por miedo y vuelve tarde suele perderse justo esos días:</p>
+    <div id="best-days"><div class="skeleton"></div></div>
+    <ul class="theory-list">
+      <li><b>El timing exige acertar dos veces:</b> cuándo salir y cuándo volver. Acertar una es suerte; las dos, sistemáticamente, es muy improbable.</li>
+      <li><b>La trampa de volver a entrar:</b> es fácil vender cuando el mercado parece caro y difícil volver a comprar cuando cayó y las noticias son pésimas. Se termina entrando cuando ya subió.</li>
+      <li><b>Nunca se siente el momento justo:</b> si el mercado está fuerte, parece que tiene que bajar; si está débil, que va a bajar más. El argumento completo, en <a href="clases.html">Asset allocation</a>.</li>
+    </ul></section>
+  <section id="mercado-economia"><h2>El mercado y la economía tienen poco que ver</h2>
+    <p class="muted">Los datos económicos (PBI, inflación, empleo) miran hacia atrás; el mercado cotiza expectativas sobre el futuro, y buena parte de una noticia ya está en el precio antes de darse. Por eso usar datos macro para anticipar la bolsa no funciona. Entender cómo influyen en cada clase de activos sí sirve, para armar una estrategia a largo plazo y no para entrar y salir.</p>
+    <div class="citas"><blockquote class="cita"><p>«Si dedicás 13 minutos al año a la economía, desperdiciaste 10.»</p><footer>Peter Lynch, atribuida (traducción propia)</footer></blockquote></div>
+    <div id="rates"><div class="skeleton"></div></div></section>
+  <section id="correlacion"><h2>¿Se mueven distinto? Correlación entre activos</h2>
+    <p class="muted">La correlación mide si dos activos suben y bajan juntos: va de −1 (se mueven al revés) a +1 (idénticos). Diversificar sirve cuando es baja: menos de 0,3 diversifica; más de 0,7 es casi lo mismo. Retornos mensuales, 3 años.</p>
+    <div id="corr-vs"></div>
+    <p class="muted"><a href="correlacion.html">Ver la tabla con todas las correlaciones →</a></p></section>
+</main>
