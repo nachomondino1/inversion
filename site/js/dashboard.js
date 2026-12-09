@@ -259,9 +259,9 @@ function capeAllocation(c) {
   return `<p class="muted">¿Cómo le habría ido a cada mezcla de acciones (S&amp;P 500, retorno total) y letras del Tesoro de 3 meses (rebalanceada cada mes) según qué tan caro estaba el CAPE mundial al empezar? Un CAPE alto no avisa una caída cercana, pero a 3-5 años suele pesar: la tabla muestra cuánto.</p>
     <div class="calc-controls"><label>Mirando<select id="alloc-y">${[1, 3, 5, 10, 15, 20].map(y => `<option value="${y}"${y == 5 ? " selected" : ""}>${y} ${y === 1 ? "año" : "años"} adelante</option>`).join("")}</select></label>
       <label>Mostrar<select id="alloc-m">${Object.entries(ALLOC_METRICS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select></label></div>
-    ${allocSummary(a, cur)}
     <p id="alloc-best" class="verdict accent"></p>
     <div id="alloc-table"></div>
+    ${allocSummary(a, cur)}
     <p class="muted note">Datos desde ${a.from} (cuando empieza el retorno total del S&amp;P 500): casi 40 años y solo unos pocos ciclos, con los meses vecinos muy parecidos entre sí. Cada mezcla se mantiene fija todo el período: no compara trayectorias (por ejemplo, más letras al principio y más acciones después), así que la «mejor» es la mejor mezcla constante, no la mejor secuencia. Sin comisiones ni impuestos, y las letras rinden según la tasa de cada época. Es historia, no una promesa.</p>
     <p class="muted note">Ojo con la columna de hoy: el tramo caro es, en la práctica, un solo ciclo (la burbuja de fines de los 90), así que la «mejor mezcla» ahí describe ese episodio, no una regla. No es una recomendación personalizada.</p>`;
 }

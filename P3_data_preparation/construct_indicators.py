@@ -209,7 +209,7 @@ def cape_forward(world: pd.Series, sp: pd.Series, dd_min: float = -0.20) -> list
     return out
 
 
-EQUITY_MIXES = tuple(range(100, -1, -10))   # % en renta variable de cada asignación; el resto va a letras
+EQUITY_MIXES = (100, 80, 60, 40, 20, 0)   # % en renta variable de cada asignación; el resto va a letras
 ALLOC_YEARS = (1, 3, 5, 10, 15, 20)
 BUCKETS = ((0, 50), (50, 75), (75, 100))  # tramos de percentil del CAPE mundial al empezar
 
