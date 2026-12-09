@@ -8,6 +8,14 @@ const hace = ds => {
 };
 const $ = id => document.getElementById(id);
 const show = (id, html) => { const el = $(id); if (el) el.innerHTML = html || `<p class="empty">Sin datos.</p>`; };
+const showAll = (ids, html) => ids.forEach(id => show(id, html));
+const LOADING = '<div class="skeleton" aria-busy="true"></div>';
+const LOAD_ERROR = '<p class="error">No pude cargar los datos. Probá recargar.</p>';
+
+// Los JSON de data/ los regenera el deploy todos los días: se piden sin caché y una sola vez por archivo y página
+// (Riesgo usa drawdowns.json en dos scripts). Si falta o no es JSON, la promesa falla y cada página muestra LOAD_ERROR.
+const loaded = {};
+const loadJSON = name => loaded[name] ??= fetch(`data/${name}.json`, {cache: "no-cache"}).then(r => { if (!r.ok) throw new Error(name); return r.json(); });
 
 // Gráfico de línea con referencias: eje Y (máx / mediana / mín), eje X (fechas), puntos en máx, mín y último,
 // y una línea de texto con las fechas de los extremos. Las etiquetas son HTML encima del SVG (el SVG se estira
@@ -16,7 +24,7 @@ const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct
 const fmtNum = v => Math.abs(v) >= 100 ? Math.round(v).toLocaleString("en-US") : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2);
 const fmtDate = (d, long) => long ? `${MES[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : d.slice(0, 4);
 
-function spark(dates, values, band) {  // band = {mean, std}: media y ±1/±2 desvíos; o {levels:[p10,p25,p50,p75,p90]}: bandas por percentiles
+function spark(dates, values, band, note = true) {  // band = {mean, std}: media y ±1/±2 desvíos; o {levels:[p10,p25,p50,p75,p90]}: bandas por percentiles; note = false: sin texto al pie
   const n = values.length, W = 400, H = 100, PAD = 5;
   const min = Math.min(...values), max = Math.max(...values), span = max - min || 1;
   const sorted = [...values].sort((a, b) => a - b);
@@ -39,8 +47,8 @@ function spark(dates, values, band) {  // band = {mean, std}: media y ±1/±2 de
       <line class="edge" x1="0" x2="${W}" y1="${y(max)}" y2="${y(max)}"/><line class="edge" x1="0" x2="${W}" y1="${y(min)}" y2="${y(min)}"/>
       <line class="mean" x1="0" x2="${W}" y1="${y(center)}" y2="${y(center)}"/>${sigmaLines}<polyline class="line" points="${pts}"/></svg>
       ${dot(iMax, max, "ext")}${dot(iMin, min, "ext")}${dot(n - 1, last, "last")}</div>
-    <div class="chart-x">${xTicks}</div></div>
-    <p class="chart-note">Máx ${fmtNum(max)} (${fmtDate(dates[iMax], true)}) · Mín ${fmtNum(min)} (${fmtDate(dates[iMin], true)}) · ${band && !lv ? "Media" : "Mediana"} ${fmtNum(center)} · Último ${fmtNum(last)}${lv ? `<br>Líneas finas: percentiles 10, 25, 75 y 90 de su historia` : band ? `<br>Líneas finas: ±1 y ±2 desvíos estándar (las que usa el veredicto)` : ""}</p>`;
+    <div class="chart-x">${xTicks}</div></div>${note ? `
+    <p class="chart-note">Máx ${fmtNum(max)} (${fmtDate(dates[iMax], true)}) · Mín ${fmtNum(min)} (${fmtDate(dates[iMin], true)}) · ${band && !lv ? "Media" : "Mediana"} ${fmtNum(center)} · Último ${fmtNum(last)}${lv ? `<br>Líneas finas: percentiles 10, 25, 75 y 90 de su historia` : band ? `<br>Líneas finas: ±1 y ±2 desvíos estándar (las que usa el veredicto)` : ""}</p>` : ""}`;
 }
 
 

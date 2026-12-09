@@ -8,6 +8,7 @@ import pandas as pd
 import requests
 
 from common import config
+from common.data_io import write_csv
 
 URL = (f"https://docs.google.com/spreadsheets/d/{config.CAPE_SHEET_ID}"
        f"/export?format=csv&gid={config.CAPE_SHEET_GID}")
@@ -39,9 +40,8 @@ def main():
     r = requests.get(URL, timeout=30)
     r.raise_for_status()
     df = parse(r.text)
-    config.P2_DATA.mkdir(parents=True, exist_ok=True)
-    df.to_csv(config.CAPE_CSV, index_label="date")
-    parse_weights(r.text).rename("weight_pct").to_csv(config.COUNTRY_WEIGHTS_CSV, index_label="country")
+    write_csv(df, config.CAPE_CSV)
+    write_csv(parse_weights(r.text).rename("weight_pct"), config.COUNTRY_WEIGHTS_CSV, index_label="country")
     print(f"OK CAPE: {df.shape[1]} columnas, último dato {df.index[-1].date()}")
 
 

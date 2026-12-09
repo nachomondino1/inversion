@@ -1,14 +1,13 @@
 """Construye los indicadores (retornos, ratios, percentiles, correlaciones, CAPE) -> data/P3/indicators.json."""
-import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import pandas as pd
-import yaml
 
 from common import config
+from common.data_io import read_dated_csv, read_yaml, stamp, write_json
 
 CORR_YEARS = 3
 # Caídas grandes del mercado para comparar tamaños: (nombre, desde, hasta). Se mide la caída máxima dentro de la ventana.
@@ -281,31 +280,29 @@ def diversification() -> dict:
         out["country"] = weights_block(pd.read_csv(config.COUNTRY_WEIGHTS_CSV), "country", add_other=True)
     if config.SECTOR_WEIGHTS_CSV.exists():
         out["sector"] = weights_block(pd.read_csv(config.SECTOR_WEIGHTS_CSV), "sector")
-    ref = yaml.safe_load(config.REFERENCE_YAML.read_text())["size"]
+    ref = read_yaml(config.REFERENCE_YAML)["size"]
     out["size"] = [{"name": k, "weight": float(v)} for k, v in ref["weights_pct"].items()]
     out["size_note"] = f"{ref['source']} · {ref['as_of']}"
     return out
 
 
 def build() -> dict:
-    wl = yaml.safe_load(config.WATCHLIST.read_text())
-    prices = pd.read_csv(config.PRICES_CSV, index_col="date", parse_dates=True)
-    price_only = pd.read_csv(config.PRICE_ONLY_CSV, index_col="date", parse_dates=True) if config.PRICE_ONLY_CSV.exists() else prices
-    out = {"generated": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"),
+    wl = read_yaml(config.WATCHLIST)
+    prices, price_only = read_dated_csv(config.PRICES_CSV), read_dated_csv(config.PRICE_ONLY_CSV)
+    out = {"generated": stamp(),
            "assets": asset_stats(prices, wl["assets"], price_only), "ratios": ratio_stats(prices, wl["ratios"]),
            "correlations": correlations(prices, wl["assets"]), "diversification": diversification(),
            "size_episodes": size_episodes(prices)}
     if config.MACRO_CSV.exists():
-        out["macro"] = macro_stats(pd.read_csv(config.MACRO_CSV, index_col="date", parse_dates=True), wl.get("macro", []))
+        out["macro"] = macro_stats(read_dated_csv(config.MACRO_CSV), wl.get("macro", []))
     if config.CAPE_CSV.exists():
-        out["cape"] = cape_stats(pd.read_csv(config.CAPE_CSV, index_col="date", parse_dates=True), price_only["SP500"].dropna())
+        out["cape"] = cape_stats(read_dated_csv(config.CAPE_CSV), price_only["SP500"].dropna())
     return out
 
 
 def main():
     data = build()
-    config.P3_DATA.mkdir(parents=True, exist_ok=True)
-    config.INDICATORS_JSON.write_text(json.dumps(data, ensure_ascii=False))
+    write_json(config.INDICATORS_JSON, data)
     print(f"OK {len(data['assets'])} activos, {len(data['ratios'])} ratios -> {config.INDICATORS_JSON.relative_to(config.ROOT)}")
 
 

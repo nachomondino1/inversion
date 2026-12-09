@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import pandas as pd
 
 from common import config
+from common.data_io import read_dated_csv
 
 FILES = ("prices.csv", "prices_price_only.csv", "macro.csv")
 
@@ -48,8 +49,7 @@ def main():
     if current is not None:
         loses, gains = [], []
         for f in FILES:
-            old = pd.read_csv(current / f, index_col="date", parse_dates=True)
-            new = pd.read_csv(config.P2_DATA / f, index_col="date", parse_dates=True)
+            old, new = read_dated_csv(current / f), read_dated_csv(config.P2_DATA / f)
             l, g = compare(old, new)
             loses += [f"{f} {x}" for x in l]
             gains += g

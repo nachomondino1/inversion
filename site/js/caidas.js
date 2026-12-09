@@ -31,20 +31,20 @@ function ddEpisodes(list) {
   return h + "</tbody></table>";
 }
 
-fetch("data/drawdowns.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
+loadJSON("drawdowns").then(d => {
   show("updated", `Datos al ${d.last_date} (${hace(d.last_date)}) · caídas de 10% o más`);
-  show("dd-chart", spark(d.series.dates, d.series.values.map(v => v * 100)).replace(/ ?<p class="chart-note">.*?<\/p>/s, ""));
+  show("dd-chart", spark(d.series.dates, d.series.values.map(v => v * 100), null, false));
   show("dd-buckets", ddBuckets(d.buckets));
   show("dd-entry", ddEntry(d.entry));
   show("dd-episodes", ddEpisodes(d.episodes));
   makeSortable($("dd-episodes"));
-}).catch(() => ["dd-chart", "dd-buckets", "dd-entry", "dd-episodes"].forEach(id => show(id, '<p class="error">No pude cargar los datos. Probá recargar.</p>')));
+}).catch(() => showAll(["dd-chart", "dd-buckets", "dd-entry", "dd-episodes"], LOAD_ERROR));
 
 // ---- Experimento de los cinco inversores (data/investors.json, P3_data_preparation/construct_investors.py)
 const money = v => "$" + Math.round(v).toLocaleString("es-AR");
 const mult = v => v.toFixed(2).replace(".", ",") + "×";
 const INV_IDS = ["inv-controls", "inv-summary", "inv-facts", "inv-window"];
-INV_IDS.forEach(id => show(id, '<div class="skeleton" aria-busy="true"></div>'));
+showAll(INV_IDS, LOADING);
 
 function invSummary(inv, hz) {
   const s = hz.summary, top = Math.max(...inv.investors.map(i => s.multiple[i.key].median));
@@ -72,7 +72,7 @@ function invWindow(inv, hz, start) {
     <div class="corr-list">${inv.investors.map(i => `<div class="corr-row"><span>${i.name}</span><span class="bar"><i style="width:${(w.final[i.key] / top * 100).toFixed(0)}%"></i></span><b class="num">${money(w.final[i.key])}</b><span class="muted">${mult(w.final[i.key] / (inv.contrib * (w.end - w.start + 1)))}</span></div>`).join("")}</div>`;
 }
 
-fetch("data/investors.json", {cache: "no-cache"}).then(r => r.json()).then(inv => {
+loadJSON("investors").then(inv => {
   const st = {src: Object.keys(inv.sources)[0], h: "20", start: null};
   $("inv-contrib").textContent = money(inv.contrib);
   const draw = () => {
@@ -87,4 +87,4 @@ fetch("data/investors.json", {cache: "no-cache"}).then(r => r.json()).then(inv =
     $("inv-start").addEventListener("change", e => { st.start = +e.target.value; draw(); });
   };
   draw();
-}).catch(() => INV_IDS.forEach(id => show(id, '<p class="error">No pude cargar los datos. Probá recargar.</p>')));
+}).catch(() => showAll(INV_IDS, LOAD_ERROR));

@@ -23,11 +23,11 @@ function calcRender(d, st) {
   return h + `</tbody></table></div><p class="muted note">Pérdida = % en acciones × caída del S&amp;P (precio). Con efectivo que rinde, te recuperás antes.</p>`;
 }
 
-fetch("data/drawdowns.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
+loadJSON("drawdowns").then(d => {
   const st = calcLoad();
   const draw = () => {
     show("dd-calc", calcRender(d, st));
     for (const k of ["eq", "tol"]) $(k).addEventListener("input", e => { st[k] = +e.target.value; localStorage.setItem(CALC_KEY, JSON.stringify(st)); draw(); $(k).focus(); });
   };
   draw();
-}).catch(() => show("dd-calc", '<p class="error">No pude cargar los datos. Probá recargar.</p>'));
+}).catch(() => show("dd-calc", LOAD_ERROR));

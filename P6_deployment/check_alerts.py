@@ -5,7 +5,6 @@ Canales (variables de entorno, o secrets de GitHub en el workflow); se usan los 
 - Mail por SMTP: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, ALERT_TO.
 Sin ninguno, imprime las alertas (dry-run). `python P6_deployment/check_alerts.py --test` manda un mensaje de prueba.
 """
-import json
 import os
 import smtplib
 import sys
@@ -17,11 +16,15 @@ from zoneinfo import ZoneInfo
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import yaml
 
 from common import config
+from common.data_io import read_json, read_yaml
 
 OPS = {">=": lambda a, b: a >= b, "<=": lambda a, b: a <= b}
+
+
+def load_rules() -> list:
+    return read_yaml(config.ALERTS)["rules"]
 
 
 def current_value(rule: dict, ind: dict):
@@ -52,18 +55,27 @@ def holds(cond: dict, ind: dict) -> bool:
     return v is not None and OPS[cond["op"]](v, cond["value"])
 
 
+def conditions(rule: dict) -> list:
+    """La condición de la regla más las extra de `and: [...]` (mismos campos kind/key/op/value)."""
+    return [rule, *rule.get("and", [])]
+
+
+def is_active(rule: dict, ind: dict) -> bool:
+    """¿Se cumplen hoy todas las condiciones de la regla? (sin mirar `cross`)."""
+    return all(holds(c, ind) for c in conditions(rule))
+
+
 def evaluate(rules: list, ind: dict) -> list:
-    """Reglas disparadas. Con `and: [...]` además tienen que cumplirse todas las condiciones extra (mismos campos kind/key/op/value).
-    Con `cross: true` avisa solo el día que se cruza el umbral (si ayer ya se cumplía, no vuelve a avisar)."""
+    """Reglas disparadas: las que `is_active`. Con `cross: true` avisa solo el día que se cruza el umbral
+    (si ayer ya se cumplía, no vuelve a avisar)."""
     fired = []
     for rule in rules:
-        v = current_value(rule, ind)
-        if v is None or not OPS[rule["op"]](v, rule["value"]) or not all(holds(c, ind) for c in rule.get("and", [])):
+        if not is_active(rule, ind):
             continue
         prev = previous_value(rule, ind) if rule.get("cross") else None
         if prev is not None and OPS[rule["op"]](prev, rule["value"]):
             continue
-        fired.append({**rule, "current": v})
+        fired.append({**rule, "current": current_value(rule, ind)})
     return fired
 
 
@@ -122,9 +134,8 @@ def main():
     if "--test" in sys.argv:
         send([{"id": "prueba", "message": "Mensaje de prueba: las alertas llegan bien. Enviado a las " + datetime.now(ZoneInfo("America/Argentina/Buenos_Aires")).strftime("%H:%M:%S") + " (hora Argentina).", "key": "-", "kind": "ratio", "op": ">=", "value": 0, "current": 0}], "Inversión: prueba")
         return
-    ind = json.loads(config.INDICATORS_JSON.read_text())
-    rules = yaml.safe_load(config.ALERTS.read_text())["rules"]
-    fired = evaluate(rules, ind)
+    ind = read_json(config.INDICATORS_JSON)
+    fired = evaluate(load_rules(), ind)
     if fired:
         send(fired, ind=ind)
     else:

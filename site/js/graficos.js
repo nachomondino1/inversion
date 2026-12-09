@@ -4,7 +4,7 @@ const f0 = v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(0) + "%";
 const put = (n, svg, read) => show("g-" + n, `${svg}<p class="verdict">${read}</p>`);
 const avg = (xs) => xs.reduce((s, v) => s + v, 0) / xs.length;
 
-fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
+loadJSON("indicators").then(d => {
   const A = d.assets.find(a => a.key === "SP500").series, G = d.assets.find(a => a.key === "GOLD").series;
   const dates = A.dates, a = A.values, b = G.values, n = a.length;
   const yrs = dates.map(x => x.slice(0, 4)), mon = ds => fmtDate(ds, true);
@@ -36,4 +36,4 @@ fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d =>
   const z = (last - mean) / std;
   put(6, lineChart(yrs, [{v: ratio, cls: "a"}], {refs: [-2, -1, 1, 2].map(k => ({y: mean + k * std, cls: "ref"})).concat([{y: mean, cls: "mid"}]), label: "Ratio con bandas"}),
     `Hoy ${last.toFixed(2).replace(".", ",")}, z ${Math.abs(z) < .05 ? "0" : z.toFixed(1).replace(".", ",")}: ${Math.abs(z) < 1 ? "dentro de su rango de estos 10 años" : "fuera de su rango habitual de estos 10 años"}. Con otra ventana la media es otra.`);
-}).catch(() => ["1", "2", "3", "4", "5", "6"].forEach(n => show("g-" + n, '<p class="error">No pude cargar los datos. Probá recargar.</p>')));
+}).catch(() => showAll(["1", "2", "3", "4", "5", "6"].map(n => "g-" + n), LOAD_ERROR));

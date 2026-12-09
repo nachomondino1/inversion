@@ -2,8 +2,7 @@
 // Qué ratios va en cada caja de las páginas (claves de common/watchlist.yaml).
 const RATIO_BOXES = {"ratios-renta-fija": ["SP500_TLT", "SP500_SGOV"], "ratios-commodities": ["SP500_GOLD", "SP500_SILVER"], "ratios-oro": ["GOLD_SILVER", "BTC_GOLD"], "ratios-rv": ["US_EXUS"], "ratios-tamano": ["IJH_SP500", "IWM_SP500"], "ratios-sector": ["XLK_SP500", "XLV_SP500", "XLF_SP500", "XLE_SP500"], "ratios-industria": ["SMH_SP500", "IHAK_SP500", "CIBR_SP500"]};
 const IDS = ["assets", "size-falls", "corr-vs", ...Object.keys(RATIO_BOXES), "macro", "rates", "cape-world", "cape", "corr", "div-country", "div-sector", "div-size", "corr-countries"];
-IDS.forEach(id => show(id, '<div class="skeleton" aria-busy="true"></div>'));
-const fail = () => IDS.forEach(id => show(id, '<p class="error">No pude cargar los datos. Probá recargar.</p>'));
+showAll(IDS, LOADING);
 // CAGR: retorno total de un período de `years` años -> retorno anualizado.
 const cagr = (total, years) => total == null ? null : (1 + total) ** (1 / years) - 1;
 // Asterisco: no tenemos el dato de dividendos/intereses de este activo (income: missing en la watchlist).
@@ -27,17 +26,17 @@ function verdict(r) {
 
 // Balanza de los ratios: el punto grande es la posición de hoy (0-100) y los claros, la de hace 12 y 6 meses.
 const TRAIL = [[12, .22], [6, .5]];  // [meses atrás, opacidad]: más viejo, más clarito
-const rankUp = (vs, v) => vs.filter(x => x <= v).length / vs.length * 100;    // ratio: percentil histórico
-function scale(r, rank, pos, left, right, onLeft, onRight) {
+const rankUp = (vs, v) => vs.filter(x => x <= v).length / vs.length * 100;    // percentil histórico de un valor dentro de su serie
+function scale(r, left, right, onLeft, onRight) {  // el punto grande es el percentil de hoy (r.pctile)
   const {dates, values} = r.series, t = new Date(dates.at(-1));
   const past = TRAIL.map(([m, o]) => {
     const d = new Date(t); d.setMonth(d.getMonth() - m);
     const i = dates.findLastIndex(x => x <= d.toISOString().slice(0, 10));
     if (i < 0) return "";
-    const p = rank(values, values[i]);
+    const p = rankUp(values, values[i]);
     return `<i class="past" style="left:${p.toFixed(1)}%;opacity:${o}" title="Hace ${m} meses: ${p.toFixed(0)}"></i>`;
   }).join("");
-  return `<div class="scale"><div class="scale-track">${past}<i style="left:${pos}%"></i></div>
+  return `<div class="scale"><div class="scale-track">${past}<i style="left:${r.pctile}%"></i></div>
     <div class="scale-ends"><span${onLeft ? ' class="on"' : ""}>${left}</span><span${onRight ? ' class="on"' : ""}>${right}</span></div>
     <p class="scale-note">● hoy · ○ hace 6 y 12 meses</p></div>`;
 }
@@ -81,7 +80,7 @@ function ratios(list, byKey) {
     <div><span class="big">${r.last.toLocaleString("en-US", {maximumFractionDigits: 2})}</span>
     <span class="muted"> percentil ${r.pctile} · z ${r.zscore} · desde ${r.since.slice(0, 4)}</span></div>
     ${corrNote(r)}
-    ${scale(r, rankUp, r.pctile, `◀ Comprar ${r.num_label}`, `Comprar ${r.den_label} ▶`, r.zscore <= -1, r.zscore >= 1)}
+    ${scale(r, `◀ Comprar ${r.num_label}`, `Comprar ${r.den_label} ▶`, r.zscore <= -1, r.zscore >= 1)}
     ${spark(r.series.dates, r.series.values, {mean: r.mean, std: r.std})}
     ${r.link ? `<p class="muted"><a href="${r.link}" target="_blank" rel="noopener">Segunda opinión: ${r.link_label || "ver fuente"} ↗</a></p>` : ""}</div>`).join("");
 }
@@ -127,7 +126,7 @@ function macroCards(list) {
   return list.map(m => {
     const cfg = MACRO[m.key] || {fmt: v => v.toFixed(2)}, [cls, txt] = cfg.verdict ? cfg.verdict(m.last) : [];
     const chg = m.change == null ? "" : m.change_kind === "pp" ? ` · 1 año: ${m.change > 0 ? "+" : ""}${m.change.toFixed(2)} pp` : ` · 1 año: ${m.change > 0 ? "+" : ""}${pc(m.change, 0)}`;
-    const chart = spark(m.series.dates, m.series.values).replace(/ ?<p class="chart-note">.*?<\/p>/s, "");
+    const chart = spark(m.series.dates, m.series.values, null, false);
     return `<div class="card"><h3>${m.name}</h3>${txt ? `<p class="verdict ${cls}">${txt}</p>` : ""}
       <div><span class="big">${cfg.fmt(m.last)}</span><span class="muted"> percentil ${m.pctile} · desde ${m.since}${chg}</span></div>
       <p class="muted">${cfg.hint || ""}</p>${chart}</div>`;
@@ -242,11 +241,12 @@ function wireMine() {
   refresh();
 }
 
-fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
+loadJSON("indicators").then(d => {
   show("updated", `Actualizado: ${d.generated} (${hace(d.generated)})`);
+  const byKey = Object.fromEntries(d.assets.map(a => [a.key, a])), names = Object.fromEntries(d.assets.map(a => [a.key, a.name]));
   show("assets", assets(d.assets));
-  for (const [id, keys] of Object.entries(RATIO_BOXES)) show(id, ratios(d.ratios.filter(r => keys.includes(r.key)), Object.fromEntries(d.assets.map(a => [a.key, a]))));
-  if ($("size-falls") && d.size_episodes) show("size-falls", sizeFalls(d.size_episodes, Object.fromEntries(d.assets.map(a => [a.key, a.name]))));
+  for (const [id, keys] of Object.entries(RATIO_BOXES)) show(id, ratios(d.ratios.filter(r => keys.includes(r.key)), byKey));
+  if ($("size-falls") && d.size_episodes) show("size-falls", sizeFalls(d.size_episodes, names));
   const rates = ["US10Y", "CURVE"];  // tasas: van en Asset allocation (acciones vs. bonos); el resto del clima, en Valor de mercado
   if ($("macro")) show("macro", d.macro && macroCards(d.macro.filter(m => !rates.includes(m.key))));
   if ($("rates")) show("rates", d.macro && macroCards(d.macro.filter(m => rates.includes(m.key))));
@@ -254,7 +254,6 @@ fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d =>
   if (d.cape && $("cape")) { show("cape", cape(d.cape)); wireCape(d.cape); }
   show("corr", corr(d.correlations));
   if ($("corr-vs")) {
-    const names = Object.fromEntries(d.assets.map(a => [a.key, a.name]));
     const draw = base => { show("corr-vs", corrVs(d.correlations, names, base)); $("corr-base").addEventListener("change", e => draw(e.target.value)); };
     draw("SP500");
   }
@@ -264,64 +263,10 @@ fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d =>
   }
   IDS.forEach(id => $(id)?.querySelector(".skeleton") && show(id, ""));
   makeSortable(document);
-}).catch(fail);
+}).catch(() => showAll(IDS, LOAD_ERROR));
 
-fetch("data/corr_countries.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(c => {
-  if (!$("corr-countries")) return;
+if ($("corr-countries")) loadJSON("corr_countries").catch(() => null).then(c => {  // solo la página País
   if (!c) return show("corr-countries", "");
   $("corr-countries-note").textContent = `Pearson sobre retornos mensuales, ${c.months} meses (${c.from} a ${c.to}). Con tan pocos meses, tomalo como orientativo.`;
   show("corr-countries", corr(c));
 });
-
-// "Dónde estamos hoy" (Mercado): el S&P 500 en grande y cuánto está abajo de su máximo. Sale de data/drawdowns.json.
-// Drawdown del S&P 500 sobre el período elegido: el máximo se mide dentro del período (lo que viviría quien empezó ahí). Usa el precio semanal de drawdowns.json.
-const DD_PERIODS = [[null, "Todo"], [50, "50 años"], [30, "30 años"], [10, "10 años"], [5, "5 años"]];
-function ddView(d, years) {
-  const w = d.weekly, day = i => new Date(Date.parse(w.start + "T00:00:00Z") + i * 7 * 864e5).toISOString().slice(0, 10);
-  const from = years ? Math.max(0, w.values.length - 1 - Math.round(years * 52.18)) : 0, vals = w.values.slice(from);
-  let peak = -Infinity, peakI = 0, ep = null; const dd = [], eps = [];
-  vals.forEach((v, i) => {
-    if (v >= peak) { peak = v; peakI = i; ep = null; }
-    const x = v / peak - 1;
-    dd.push(x * 100);
-    if (!ep && x <= -0.2) { ep = {i: peakI, min: x}; eps.push(ep); }  // caída de 20% o más: se marca su máximo
-    if (ep && x < ep.min) ep.min = x;
-  });
-  const sorted = [...dd].sort((a, b) => a - b), at = p => sorted[Math.floor(p * (sorted.length - 1))];
-  const median = at(.5), worst = at(.25), range = -Math.min(...dd), far = (v, others) => others.every(o => Math.abs(v - o) > range * .1);
-  const lines = [median, worst], ticks = lines.filter((v, k) => far(v, [0, -range, ...lines.slice(0, k)]));  // sin rótulos que se pisen
-  const span = vals.length / 52.18, every = span <= 12 ? 1 : span <= 40 ? 5 : 10;
-  const marks = eps.map(e => ({i: e.i, v: 0, title: `Máximo de ${fdate(day(from + e.i))}: cayó ${(e.min * 100).toFixed(0)}%`}));
-  const svg = lineChart(dd.map((_, i) => day(from + i).slice(0, 4)), [{v: dd, cls: "a"}], {zero: true, area: true, vlines: every, marks, ticks, refs: lines.map(y => ({y, cls: "mid"})), fmt: v => v.toFixed(0) + "%", label: "Drawdown del S&P 500"});
-  const chips = [-10, -20, -30].map(t => `<span class="chip">−${-t}% o más · <b>${pc(dd.filter(x => x <= t).length / dd.length)}</b> del tiempo</span>`).join("");
-  const f = v => "−" + Math.abs(v).toFixed(0) + "%";
-  const legend = `<span class="chip" title="La mitad del tiempo estuvo más abajo">- - Mediana <b>${f(median)}</b></span><span class="chip" title="El 25% del tiempo estuvo más abajo todavía">- - Peor cuarto <b>${f(worst)}</b></span><span class="chip" title="Máximo del que empezó una caída de 20% o más (pasá el mouse por el punto)">● Caídas de 20% o más</span>`;
-  return {svg, chips, legend};
-}
-function ddNow(d) {
-  const c = d.current, inDd = c.drawdown < -0.001, v = ddView(d, null);
-  const head = inDd ? `Desde el máximo de ${fdate(c.peak_date)} (hace ${dur(c.days_since_peak)})` : "En máximos históricos";
-  return `<div class="card"><h3>${d.key === "SP500" ? "S&P 500" : d.key}</h3>
-    <div><span class="big">${c.last.toLocaleString("en-US")}</span> <span class="muted">al ${d.last_date} (${hace(d.last_date)})</span></div>
-    <p class="verdict muted">${head}</p>
-    <div><span class="big">${pct(c.drawdown, 1)}</span> <span class="muted">vs. máx ${c.peak.toLocaleString("en-US")}</span></div>
-    <p class="muted">Desde ${d.since.slice(0, 4)} (${d.years} años), el ${c.pctile.toFixed(0)}% de los días estuvo igual o más lejos del máximo que hoy.</p>
-    <h3>Cuánto tiempo pasa el mercado en caída</h3><div class="chips" id="dd-chips">${v.chips}</div></div>
-    <div class="card"><h3>Drawdown del S&P 500</h3>
-    <div class="seg" id="dd-seg">${DD_PERIODS.map(([y, l], k) => `<button type="button" data-y="${y ?? ""}" aria-pressed="${k === 0}">${l}</button>`).join("")}</div>
-    <div id="dd-chart">${v.svg}</div>
-    <div class="chips" id="dd-legend">${v.legend}</div></div>`;
-}
-function wireDd(d) {
-  $("dd-seg")?.addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return;
-    $("dd-seg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
-    const v = ddView(d, b.dataset.y ? +b.dataset.y : null);
-    $("dd-chart").innerHTML = v.svg; $("dd-chips").innerHTML = v.chips; $("dd-legend").innerHTML = v.legend;
-  });
-}
-if ($("dd-now")) {
-  show("dd-now", '<div class="skeleton" aria-busy="true"></div>');
-  fetch("data/drawdowns.json", {cache: "no-cache"}).then(r => r.json()).then(d => { show("dd-now", ddNow(d)); wireDd(d); })
-    .catch(() => show("dd-now", '<p class="error">No pude cargar los datos. Probá recargar.</p>'));
-}

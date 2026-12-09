@@ -12,16 +12,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 import pandas as pd
-import yaml
 import yfinance as yf
 
 from common import config
+from common.data_io import read_dated_csv, read_yaml, write_csv
 
 FIELDS = ("Close", "Adj Close")
 
 
 def load_watchlist():
-    wl = yaml.safe_load(config.WATCHLIST.read_text())
+    wl = read_yaml(config.WATCHLIST)
     return wl["assets"], wl.get("macro", [])
 
 
@@ -75,7 +75,7 @@ def with_backup(new, path):  # path = CSV de salida; el respaldo es el del mismo
     path = folder / path.name if folder else None
     if path is None or not path.exists():
         return new
-    old = pd.read_csv(path, index_col="date", parse_dates=True)
+    old = read_dated_csv(path)
     out = new.copy()
     for col in old.columns:
         o = old[col].dropna()
@@ -101,10 +101,8 @@ def main():
     total, price, macro_df = collect(assets, macro)
     total, price, macro_df = (with_backup(df, path) for df, path in
                               ((total, config.PRICES_CSV), (price, config.PRICE_ONLY_CSV), (macro_df, config.MACRO_CSV)))
-    config.P2_DATA.mkdir(parents=True, exist_ok=True)
-    total.to_csv(config.PRICES_CSV, index_label="date")
-    price.to_csv(config.PRICE_ONLY_CSV, index_label="date")
-    macro_df.to_csv(config.MACRO_CSV, index_label="date")
+    for df, path in ((total, config.PRICES_CSV), (price, config.PRICE_ONLY_CSV), (macro_df, config.MACRO_CSV)):
+        write_csv(df, path)
     missing = [a["key"] for a in assets if a["key"] not in total.columns or a["key"] not in price.columns]
     print(f"OK {total.shape[1]} activos, {len(total)} filas, último dato {total.index[-1].date()} (retorno total + solo precio)")
     missing += [m["key"] for m in macro if m["key"] not in macro_df.columns]

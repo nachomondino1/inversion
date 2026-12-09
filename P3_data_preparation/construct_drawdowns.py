@@ -1,6 +1,5 @@
 """Caídas del S&P 500 (precio, desde 1927): episodios, cuánto duran y qué pasó si se entraba a -10/-20/-30%.
 Escribe data/P3_data_preparation/drawdowns.json (lo muestra la página Caídas)."""
-import json
 import sys
 from pathlib import Path
 
@@ -9,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from common import config
+from common.data_io import read_dated_csv, stamp, write_json
 
 KEY = "SP500"
 MIN_DEPTH = 0.10                     # solo cuentan caídas de 10% o más (pico a piso)
@@ -123,7 +123,7 @@ def build(s: pd.Series) -> dict:
     monthly = dd.resample("ME").min().dropna()
     weekly = s.resample("W-FRI").last().ffill()
     return {
-        "generated": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"), "key": KEY, "since": s.index[0].strftime("%Y-%m-%d"),
+        "generated": stamp(), "key": KEY, "since": s.index[0].strftime("%Y-%m-%d"),
         "last_date": s.index[-1].strftime("%Y-%m-%d"), "years": round(years, 1),
         "current": {"drawdown": round(cur, 4), "peak_date": peak_d.strftime("%Y-%m-%d"), "days_since_peak": _days(peak_d, s.index[-1]),
                     "pctile": round(float((dd <= cur).mean() * 100), 1),  # % de los días que estuvo igual o más abajo
@@ -138,10 +138,8 @@ def build(s: pd.Series) -> dict:
 
 
 def main():
-    prices = pd.read_csv(config.PRICE_ONLY_CSV, index_col="date", parse_dates=True)
-    data = build(prices[KEY])
-    config.DRAWDOWNS_JSON.parent.mkdir(parents=True, exist_ok=True)
-    config.DRAWDOWNS_JSON.write_text(json.dumps(data, ensure_ascii=False))
+    data = build(read_dated_csv(config.PRICE_ONLY_CSV)[KEY])
+    write_json(config.DRAWDOWNS_JSON, data)
     print(f"OK {len(data['episodes'])} caídas de {int(MIN_DEPTH * 100)}%+ desde {data['since']} -> {config.DRAWDOWNS_JSON.relative_to(config.ROOT)}")
 
 

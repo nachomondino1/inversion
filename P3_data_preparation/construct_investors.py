@@ -1,6 +1,5 @@
 """Experimento de los cinco inversores: mismo aporte anual, distinto timing, ventanas rodantes sobre el S&P 500.
 Escribe data/P3_data_preparation/investors.json (lo muestra la página Caídas)."""
-import json
 import sys
 from pathlib import Path
 
@@ -9,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from common import config
+from common.data_io import read_dated_csv, stamp, write_json
 
 KEY = "SP500"
 CONTRIB = 1000                 # aporte por año
@@ -71,7 +71,7 @@ def summarize(ws: list) -> dict:
 
 
 def build(sources: dict) -> dict:
-    out = {"generated": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M"), "contrib": CONTRIB,
+    out = {"generated": stamp(), "contrib": CONTRIB,
            "investors": [{"key": k, "name": n, "desc": d} for k, n, d in INVESTORS], "sources": {}}
     for sk, (label, s) in sources.items():
         s = s.dropna()
@@ -83,10 +83,9 @@ def build(sources: dict) -> dict:
 
 
 def main():
-    total = pd.read_csv(config.PRICES_CSV, index_col="date", parse_dates=True)[KEY]
-    price = pd.read_csv(config.PRICE_ONLY_CSV, index_col="date", parse_dates=True)[KEY]
+    total, price = read_dated_csv(config.PRICES_CSV)[KEY], read_dated_csv(config.PRICE_ONLY_CSV)[KEY]
     data = build({"total": ("Retorno total (con dividendos), desde 1988", total), "price": ("Solo precio, desde 1927", price)})
-    config.INVESTORS_JSON.write_text(json.dumps(data, ensure_ascii=False))
+    write_json(config.INVESTORS_JSON, data)
     print(f"OK investors -> {config.INVESTORS_JSON.relative_to(config.ROOT)}")
 
 

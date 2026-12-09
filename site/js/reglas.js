@@ -24,6 +24,5 @@ function rule(r) {
     <details class="example"><summary>Por qué tiene sentido</summary><p class="muted">${r.why}</p></details>
     <details class="example"><summary>Riesgos</summary><p class="muted">${r.risk}</p></details></div>`;
 }
-show("rules", '<div class="skeleton" aria-busy="true"></div>');
-fetch("data/rules.json", {cache: "no-cache"}).then(r => r.json()).then(list => show("rules", list.map(rule).join("")))
-  .catch(() => show("rules", '<p class="error">No pude cargar las reglas. Probá recargar.</p>'));
+show("rules", LOADING);
+loadJSON("rules").then(list => show("rules", list.map(rule).join(""))).catch(() => show("rules", LOAD_ERROR));

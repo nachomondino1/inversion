@@ -12,7 +12,6 @@ nav a[aria-current="page"]{border-color:#3d5a80;color:#2c4a6e;font-weight:600}
 .foot a{color:var(--muted)}
 .foot a:hover,.foot a[aria-current="page"]{color:var(--text)}
 @media (max-width:767px){.nav-inner{padding:10px 16px}}
-.brand[aria-current="page"]{color:#2c4a6e}
 .dd{position:relative}
 .dd-menu{display:none}
 .burger{display:none;margin-left:auto;position:relative}
@@ -39,4 +38,3 @@ nav a[aria-current="page"]{border-color:#3d5a80;color:#2c4a6e;font-weight:600}
   .dd-menu a:hover{background:var(--accent-soft);color:var(--text)}
   .dd-menu a[aria-current="page"]{background:var(--accent);color:var(--accent-contrast)}
 }
-@media (max-width:767px){.nav-inner{padding:10px 16px}}

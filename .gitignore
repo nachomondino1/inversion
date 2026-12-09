@@ -2,15 +2,11 @@ venv/
 *.pyc
 .DS_Store
 .env
+old/
+
+# Datos que baja o calcula el pipeline: se regeneran en cada deploy (ver DECISIONS.md).
+# Lo único versionado es lo que no se puede volver a bajar: los CSV a mano de Investing y la copia de seguridad (data/backup/).
 data/P2_data_understanding/*
 !data/P2_data_understanding/price_countries/
-data/P3_data_preparation/*
-!data/P3_data_preparation/corr_countries.json
-data/P6_deployment/
-site/data/indicators.json
-site/data/drawdowns.json
-site/data/investors.json
-
-old/
-site/data/corr_countries.json
-site/data/rules.json
+data/P3_data_preparation/
+site/data/

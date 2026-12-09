@@ -8,6 +8,7 @@ import pandas as pd
 import yfinance as yf
 
 from common import config
+from common.data_io import write_csv
 
 REFERENCE_ETF = "VT"
 LABELS = {
@@ -39,8 +40,7 @@ def main():
     if s is None:
         print("WARNING sin pesos sectoriales: se sigue sin ellos (la sección de sector no se muestra hoy)")
         return
-    config.P2_DATA.mkdir(parents=True, exist_ok=True)
-    s.to_csv(config.SECTOR_WEIGHTS_CSV, index_label="sector")
+    write_csv(s, config.SECTOR_WEIGHTS_CSV, index_label="sector")
     print(f"OK {len(s)} sectores (fuente {REFERENCE_ETF}), suma {s.sum():.1f}%")
 
 

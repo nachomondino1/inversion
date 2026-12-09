@@ -12,8 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install pandas numpy pyyaml requests yfinance
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
       # Precios: críticos (sin ellos no hay indicadores ni alertas). CAPE y sectores son secundarios:
       # si su fuente falla ese día, el resto sigue (y las alertas también).
       - run: python P2_data_understanding/collect_initial_data/yfinance/collect_prices.py
