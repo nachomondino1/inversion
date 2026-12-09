@@ -6,17 +6,18 @@
 make update   # baja precios (Yahoo) + CAPE (Sheet), recalcula indicadores y arma site/data/
 make serve    # tablero en http://localhost:8123 (sin caché; regenera las páginas desde las plantillas en cada pedido)
 make test     # tests
+make alerts   # evalúa common/alerts.yaml (manda Telegram o mail si hay credenciales)
 make backup   # renueva la copia de seguridad de precios (después: git add -A data/backup && git commit)
 ```
 
 ## Qué es
-Un solo lugar con lo que uso para decidir el portafolio: precios, ratios (SP500/Oro, Acciones/Bonos) con su percentil histórico, CAPE por país, caídas del S&P 500 y correlaciones. No hay alertas: la asignación se decide por perfil de riesgo y la renta variable replica los pesos del mercado (ver `DECISIONS.md`).
+Un solo lugar con lo que uso para decidir el portafolio: precios, ratios (SP500/Oro, Acciones/Bonos) con su percentil histórico, CAPE por país, caídas del S&P 500 y correlaciones. La asignación se decide por perfil de riesgo y la renta variable replica los pesos del mercado; la única alerta es de compra cuando el S&P 500 cae 20% o 30% (`common/alerts.yaml`, ver `DECISIONS.md`).
 
 ## Estructura (CRISP-DM, ver el playbook en `utils/`)
-- `common/`: `config.py` (todos los paths), `data_io.py` (leer/escribir CSV, JSON y YAML), `watchlist.yaml` (qué activos y ratios), `market_weights.yaml` (pesos del mercado por sector, a mano).
+- `common/`: `config.py` (todos los paths), `data_io.py` (leer/escribir CSV, JSON y YAML), `watchlist.yaml` (qué activos y ratios), `market_weights.yaml` (pesos del mercado por sector, a mano), `alerts.yaml` (las dos alertas de compra por caída).
 - `P2_data_understanding/collect_initial_data/`: `yfinance/` (precios, copia de seguridad) y `sheet/` (CAPE por país).
 - `P3_data_preparation/`: `construct_indicators.py` (retornos, ratios, percentiles, correlaciones, CAPE), `construct_drawdowns.py`, `construct_investors.py` y `construct_fundamentals.py` (página Fundamentos: pérdidas por plazo, mejores días, tasas) (página Riesgo: episodios de caída del S&P 500 y el experimento de los cinco inversores), `construct_correlation_matrix.py` (correlación entre países).
-- `P6_deployment/`: `generate_site.py` (arma `site/`: páginas + `site/data/`), `build_pages.py` (genera las páginas HTML desde `templates/`), `serve.py`.
+- `P6_deployment/`: `generate_site.py` (arma `site/`: páginas + `site/data/`), `build_pages.py` (genera las páginas HTML desde `templates/`), `check_alerts.py`, `serve.py`.
   `templates/base.html` es el `<head>` y los scripts comunes, escritos una vez; `templates/pages/<página>.html` es el contenido de cada una.
 - `P1`, `P4`, `P5`: vacías por ahora (solo README).
 - `tests/`: un archivo por módulo del pipeline.
@@ -34,10 +35,12 @@ Es lo que se publica. **Los `site/*.html` se generan y no se versionan:** se edi
 - **Renta fija y otros** (`renta-fija-y-otros.html`, subnavbar Renta fija / Commodities y oro): tasas y los ratios acciones/bonos, oro/plata, S&P 500/oro y Bitcoin/oro. No deciden cuánto poner en cada clase, sino qué instrumento usar.
 - **En el pie** (consulta ocasional): `riesgo.html` (caídas y calculadora de tolerancia), `correlacion.html` (todas las correlaciones), `graficos.html` (las formas de mirar un activo o un par, con pros y contras).
 - `asset-allocation.html`, `caidas.html`, `diversificacion.html`, `valuacion.html`, `reglas.html`, `pais.html`, `sector.html` y `tamano.html` son redirects de links viejos (`REDIRECTS` en `build_pages.py`).
-- **JS** (globales, un `<script>` por archivo; sin módulos ES por el caché de Pages, ver `DECISIONS.md`): `lib.js` es lo compartido (formatos, `loadJSON`, gráficos, tablas ordenables) y se carga siempre; `dashboard.js` arma las páginas de indicadores; `mercado.js` el bloque «S&P 500 hoy» de la home; `caidas.js` + `calculadora.js` la página Riesgo; `fundamentos.js` la de Fundamentos; `inversores.js` el experimento de los cinco inversores (en Asset allocation); `graficos.js` el suyo.
+- **JS** (globales, un `<script>` por archivo; sin módulos ES por el caché de Pages, ver `DECISIONS.md`): `lib.js` es lo compartido (formatos, `loadJSON`, gráficos, tablas ordenables) y se carga siempre; `dashboard.js` arma las páginas de indicadores; `mercado.js` el bloque «S&P 500 hoy» de la home; `caidas.js` + `calculadora.js` la página Riesgo; `fundamentos.js` la de Fundamentos; `reglas.js` la de Reglas; `inversores.js` el experimento de los cinco inversores (en Asset allocation); `graficos.js` el suyo.
 - **CSS**: `css/components/` con `base.css` (tokens), `nav.css`, `cards.css` y `tables.css`.
 - `site/data/` lo arma `generate_site.py` y no se versiona.
 
 ## Agregar cosas
 - Una página: `P6_deployment/templates/pages/<nombre>.html` (arranca con `title:` y `scripts:`, ver las existentes) y su link en `site/js/nav.js`. Un test chequea que todo link y script exista.
 - Un activo o ratio: editarlo en `common/watchlist.yaml` y `make update`. Para que un ratio aparezca en una página hay que sumar su `key` a `RATIO_BOXES` en `site/js/dashboard.js`.
+- Una alerta: `common/alerts.yaml` (`price`, `ratio`, `ratio_pctile`, `ratio_zscore`, `return`, `cape_pctile`; `and:` suma condiciones). Hoy solo hay de compra por caída.
+- Canales de alerta: secrets `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` (principal), o `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `ALERT_TO` para mail; en GitHub (o `.env` local).

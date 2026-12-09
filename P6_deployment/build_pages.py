@@ -18,7 +18,7 @@ COMMON_SCRIPTS = ("nav", "lib")  # van en todas las páginas, en este orden, ant
 # Links viejos que siguen funcionando: página vieja -> página nueva.
 REDIRECTS = {"asset-allocation.html": "riesgo.html", "caidas.html": "riesgo.html",
              "diversificacion.html": "correlacion.html", "pais.html": "renta-variable.html#pais", "sector.html": "renta-variable.html#sector", "tamano.html": "renta-variable.html#tamano",
-             "valuacion.html": "clases.html#valor-de-mercado", "reglas.html": "clases.html"}
+             "valuacion.html": "clases.html#valor-de-mercado"}
 REDIRECT = Template('<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><title>Redirigiendo…</title>'
                     '<meta http-equiv="refresh" content="0; url=$to"><script>location.replace("$to"+location.hash)</script></head>'
                     '<body><a href="$to">Ir a la nueva página</a></body></html>\n')
