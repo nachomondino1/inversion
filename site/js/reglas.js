@@ -25,7 +25,8 @@ function rule(r) {
   const [cls, txt] = r.active ? ["accent", "Se cumple hoy"] : ["muted", "No se cumple hoy"];
   return `<div class="card"><h3>${r.title}</h3><p class="verdict ${cls}">${txt}${r.cross ? " · avisa solo el día que se cruza" : ""}</p>
     <p><b>Cuándo avisa.</b> ${r.when}</p>${r.now.map(gauge).join('<p class="gauge-and muted">y a la vez</p>')}<p class="muted gauge-key">Sombreado: donde la regla se cumple · punto: dónde está hoy.</p><ul class="muted">${r.now.map(nowLine).join("")}</ul>
-    <p><b>Por qué tiene sentido.</b> ${r.why}</p><p><b>Riesgos y por qué podría no servir.</b> ${r.risk}</p>
+    <details class="example"><summary>Por qué tiene sentido</summary><p class="muted">${r.why}</p></details>
+    <details class="example"><summary>Riesgos y por qué podría no servir</summary><p class="muted">${r.risk}</p></details>
     <details class="example"><summary>Mensaje que llega</summary><p class="muted">${r.message}</p></details></div>`;
 }
 show("rules", '<div class="skeleton" aria-busy="true"></div>');
