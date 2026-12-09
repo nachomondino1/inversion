@@ -15,7 +15,7 @@ class Investors(unittest.TestCase):
         self.assertGreater(len(d["windows"]), 0)
         for w in d["windows"]:
             f = w["final"]
-            self.assertEqual(f["cash"], 10000)
+            self.assertEqual(f["cash"], 50000)
             self.assertGreaterEqual(f["perfect"], f["lump"])
             self.assertGreaterEqual(f["lump"], f["worst"])
         self.assertGreater(d["summary"]["perfect_vs_lump"], 0)

@@ -4,15 +4,16 @@ const mult = v => v.toFixed(2).replace(".", ",") + "×";
 const INV_IDS = ["inv-controls", "inv-summary", "inv-facts", "inv-window"];
 showAll(INV_IDS, LOADING);
 
-function invSummary(inv, hz) {
-  const s = hz.summary, top = Math.max(...inv.investors.map(i => s.multiple[i.key].median));
-  let h = `<table><thead><tr><th>Inversor</th><th>Mediana (por $1 aportado)</th><th></th><th>Peor ventana</th><th>Mejor ventana</th></tr></thead><tbody>`;
+function invSummary(inv, hz, years) {
+  const s = hz.summary, total = inv.contrib * years, top = Math.max(...inv.investors.map(i => s.multiple[i.key].median * total));
+  let h = `<p>Caso: aportar <b>${money(inv.contrib)} por año durante ${years} años</b>, o sea <b>${money(total)} en total</b>. Esto es lo que habría quedado al final, en dólares, según cuándo compró cada año:</p>
+    <table><thead><tr><th>Inversor</th><th>Puso en total</th><th>Terminó con (caso típico)</th><th></th><th>Por cada $1</th><th>Peor caso</th><th>Mejor caso</th></tr></thead><tbody>`;
   for (const i of inv.investors) {
-    const m = s.multiple[i.key];
-    h += `<tr><td title="${i.desc}">${i.name}<br><span class="muted">${i.desc}</span></td><td><b>${mult(m.median)}</b></td>
-      <td style="min-width:140px"><div class="bar"><i style="width:${(m.median / top * 100).toFixed(0)}%"></i></div></td><td>${mult(m.min)}</td><td>${mult(m.max)}</td></tr>`;
+    const m = s.multiple[i.key], fin = m.median * total;
+    h += `<tr><td title="${i.desc}">${i.name}<br><span class="muted">${i.desc}</span></td><td>${money(total)}</td><td><b>${money(fin)}</b></td>
+      <td style="min-width:120px"><div class="bar"><i style="width:${(fin / top * 100).toFixed(0)}%"></i></div></td><td>${mult(m.median)}</td><td>${money(m.min * total)}</td><td>${money(m.max * total)}</td></tr>`;
   }
-  return h + `</tbody></table><p class="muted note">${s.n} ventanas de ${hz.windows[0].end - hz.windows[0].start + 1} años. Múltiplo = patrimonio final / total aportado: 1× es quedar igual.</p>`;
+  return h + `</tbody></table><p class="muted note">Caso típico = la mediana de ${s.n} ventanas de ${years} años que empiezan en años distintos. Peor y mejor caso: la peor y la mejor de esas ventanas. «Por cada $1» es lo que terminó valiendo cada dólar puesto (1× es quedar igual).</p>`;
 }
 
 function invFacts(s) {
@@ -37,7 +38,7 @@ loadJSON("investors").then(inv => {
     const src = inv.sources[st.src], hz = src.horizons[st.h];
     show("inv-controls", `<label>Datos <select id="inv-src">${Object.entries(inv.sources).map(([k, v]) => `<option value="${k}"${k === st.src ? " selected" : ""}>${v.label}</option>`).join("")}</select></label>
       <label>Ventana <select id="inv-h">${Object.keys(src.horizons).map(h => `<option value="${h}"${h === st.h ? " selected" : ""}>${h} años</option>`).join("")}</select></label>`);
-    show("inv-summary", invSummary(inv, hz));
+    show("inv-summary", invSummary(inv, hz, +st.h));
     show("inv-facts", invFacts(hz.summary));
     show("inv-window", invWindow(inv, hz, st.start));
     $("inv-src").addEventListener("change", e => { st.src = e.target.value; st.start = null; draw(); });

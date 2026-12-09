@@ -11,7 +11,7 @@ from common import config
 from common.data_io import read_dated_csv, stamp, write_json
 
 KEY = "SP500"
-CONTRIB = 1000                 # aporte por año
+CONTRIB = 5000                 # aporte por año (a 20 años son $100.000 aportados)
 HORIZONS = (10, 20)            # años de cada ventana
 INVESTORS = [("cash", "Ahorrador", "Guarda la plata en efectivo y nunca invierte."),
              ("perfect", "Timing perfecto", "Cada año compra todo en el día más barato del año (con el diario del futuro)."),
