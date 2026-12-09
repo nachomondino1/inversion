@@ -227,13 +227,38 @@ function allocSummary(a, cur) {
     if (!cells.length) return "";
     const [eq, c] = cells.reduce((b, x) => x[1].median > b[1].median ? x : b);
     const all = a.cells[`100|${y}|${cur}`];
-    return `<tr><td>${y} ${y === 1 ? "año" : "años"}</td><td>${eq}% acciones · ${100 - eq}% letras</td><td>${(c.median * 100).toFixed(1)}%</td><td>${all ? (all.median * 100).toFixed(1) + "%" : "–"}</td><td>${c.n}</td></tr>`;
+    return `<tr><td>${y} ${y === 1 ? "año" : "años"}</td><td>${eq}% acciones · ${100 - eq}% letras</td><td>${(c.median * 100).toFixed(1)}%</td><td>${all ? (all.median * 100).toFixed(1) + "%" : "–"}</td><td>${c.n} (≈${indep(c.n, y)})</td></tr>`;
   }).join("");
   return `<h4>Con el CAPE de hoy, según el horizonte</h4>
-    <div class="table-wrap"><table><thead><tr><th>Horizonte</th><th>Mezcla de mayor retorno típico</th><th>Retorno por año</th><th>Con 100% acciones</th><th>Meses</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    <div class="table-wrap"><table><thead><tr><th>Horizonte</th><th>Mezcla de mayor retorno típico</th><th>Retorno por año</th><th>Con 100% acciones</th><th>Meses (≈ indep.)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+// Metodología y robustez del simulador de asignación: qué se calcula exactamente y cuánto cambia el resultado con otras decisiones razonables.
+function allocMethod(a) {
+  const r = a.robust, pc = v => v ? (v.median * 100).toFixed(1) + "%" : "–", ym = d => d.replace("-", "/");
+  const rob = !r ? "" : `<h5>Qué tan robusto es: 100% acciones, retorno típico por año</h5>
+    <div class="table-wrap"><table><thead><tr><th rowspan="2">Cómo se define «caro»</th>${[5, 10, 15].map(y => `<th colspan="3" style="text-align:center">${y} años</th>`).join("")}</tr>
+      <tr>${[5, 10, 15].map(() => ["barato", "medio", "caro"].map(t => `<th>${t}</th>`).join("")).join("")}</tr></thead>
+      <tbody>${r.variants.map(v => `<tr><td>${v.label}</td>${[5, 10, 15].map(y => [0, 1, 2].map(i => `<td>${pc(v.cells[`${y}|${i}`])}</td>`).join("")).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="muted note">Con el percentil calculado solo con la historia previa, el tramo «caro» incluye casi toda la suba de los 90 (el CAPE iba marcando máximos) y el resultado cambia mucho: la conclusión depende de cómo se defina «caro».</p>
+    <h5>Los episodios del tramo caro (CAPE mundial en percentil &gt; 75)</h5>
+    <div class="table-wrap"><table><thead><tr><th>Período</th><th>Meses</th><th>Retorno típico a 5 años (por año)</th></tr></thead><tbody>${r.episodes.map(e =>
+      `<tr><td>${ym(e.from)} a ${ym(e.to)}</td><td>${e.months}</td><td>${e.median5 == null ? "todavía sin 5 años de futuro" : pct(e.median5, 1) + ` <span class="muted">(${e.n5} meses)</span>`}</td></tr>`).join("")}</tbody></table></div>`;
+  return `<details class="example"><summary>Metodología y qué tan robusto es</summary>
+    <ul class="theory-list">
+      <li><b>Acciones:</b> S&amp;P 500 retorno total (^SP500TR de Yahoo: precio más dividendos reinvertidos), en dólares, antes de impuestos y comisiones. Hay datos desde ${a.from}.</li>
+      <li><b>Letras:</b> T-bill de 13 semanas de EE.UU. (^IRX de Yahoo). Cada mes devenga la tasa vigente al empezar el mes dividida por 12, compuesta. No incluye bonos largos, oro, ni acciones de otros países.</li>
+      <li><b>Mezcla:</b> se rebalancea cada mes al % indicado. Todo en dólares nominales: sin inflación, así que «pérdida» es perder dólares, no poder de compra.</li>
+      <li><b>CAPE mundial:</b> columna «Promedio ponderado tamaño» de una hoja de cálculo externa, un promedio de los CAPE de cada país (11 países en 1982, 24 hoy). No puedo verificar cómo pondera ni su composición a lo largo del tiempo.</li>
+      <li><b>Tramos:</b> el percentil de cada mes se mide sobre toda la historia del CAPE (1982 a hoy), así que mira el futuro; los cortes 50 y 75 equivalen a un CAPE de ${a.buckets.slice(0, 2).map(b => fmtNum(b.cape_hi)).join(" y ")}.</li>
+      <li><b>Retorno:</b> de cada fin de mes se mira el retorno compuesto hasta N años después, anualizado; se muestra la mediana, el peor caso y el % de períodos que terminaron por debajo de donde empezaron. Se usan meses completos hasta ${ym(a.to)}.</li>
+      <li><b>Períodos superpuestos:</b> los meses consecutivos comparten casi todo su retorno, por eso al lado de los meses se muestra cuántos períodos independientes equivalen (≈ meses ÷ (12 × años)). Con pocos períodos independientes, la mediana es una anécdota.</li>
+      <li><b>Cómo se verificó:</b> la serie de acciones coincide con los retornos anuales publicados del S&amp;P 500 con dividendos (1995: 37,6%, 2008: −37,0%, 2022: −18,1%, entre otros); las letras, con los retornos aproximados de los T-bills (dentro de 0,1 punto); y las ${Object.keys(a.cells).length} celdas de la tabla se recalcularon a mano con otro método y coinciden.</li>
+    </ul>${rob}</details>`;
 }
 
 const ALLOC_METRICS = {median: ["Retorno típico por año", "la mediana (el caso del medio)"], worst: ["Peor caso por año", "el peor de todos los períodos"], loss: ["Veces que terminó en pérdida", "% de los períodos que terminaron por debajo de donde empezaron"]};
+const indep = (n, y) => Math.max(1, Math.round(n / (12 * y)));  // meses de inicio consecutivos se superponen: ~ n / (12 × años) períodos que no se solapan
 function capeAllocation(c) {
   const a = c.world_calc?.allocation;
   if (!a) return "";
@@ -248,7 +273,7 @@ function capeAllocation(c) {
     const bc = get(best[cur], cur);
     $("alloc-best").innerHTML = best[cur] == null ? "" : `Con el CAPE de hoy, la mezcla de <b>mayor retorno típico a ${st.y} ${st.y === "1" ? "año" : "años"}</b> fue <b>${best[cur]}% acciones · ${100 - best[cur]}% letras</b>: ${(bc.median * 100).toFixed(1)}% por año, en ${bc.n} meses de historia. Marcada en la tabla en cada columna.`;
     const n = a.buckets.map((_, i) => a.cells[`100|${st.y}|${i}`]?.n ?? 0);
-    $("alloc-table").innerHTML = `<div class="table-wrap"><table><thead><tr><th>${ALLOC_METRICS[st.metric][0]}<br><span class="muted">${st.y} ${st.y === "1" ? "año" : "años"} adelante</span></th>${head}</tr></thead><tbody>${rows}<tr><td class="muted">Meses de historia</td>${n.map(x => `<td class="muted">${x}</td>`).join("")}</tr></tbody></table></div>
+    $("alloc-table").innerHTML = `<div class="table-wrap"><table><thead><tr><th>${ALLOC_METRICS[st.metric][0]}<br><span class="muted">${st.y} ${st.y === "1" ? "año" : "años"} adelante</span></th>${head}</tr></thead><tbody>${rows}<tr><td class="muted">Meses de historia (≈ períodos independientes)</td>${n.map(x => `<td class="muted">${x} (≈${indep(x, st.y)})</td>`).join("")}</tr></tbody></table></div>
       <p class="muted note">${ALLOC_METRICS[st.metric][0]}: ${ALLOC_METRICS[st.metric][1]}, empezando en cada tramo de CAPE y mirando ${st.y} ${st.y === "1" ? "año" : "años"} adelante.${+st.y >= 10 ? ` <b>A ${st.y} años casi no hay períodos independientes:</b> con datos desde ${a.from.slice(0, 4)} caben ${(2026 - a.from.slice(0, 4)) / st.y < 2 ? "menos de dos" : "pocos"}, y los meses vecinos comparten casi todo su retorno.` : ""}</p>`;
   };
   setTimeout(() => {
@@ -263,7 +288,7 @@ function capeAllocation(c) {
     <div id="alloc-table"></div>
     ${allocSummary(a, cur)}
     <p class="muted note">Datos desde ${a.from} (cuando empieza el retorno total del S&amp;P 500): casi 40 años y solo unos pocos ciclos, con los meses vecinos muy parecidos entre sí. Cada mezcla se mantiene fija todo el período: no compara trayectorias (por ejemplo, más letras al principio y más acciones después), así que la «mejor» es la mejor mezcla constante, no la mejor secuencia. Sin comisiones ni impuestos, y las letras rinden según la tasa de cada época. Es historia, no una promesa.</p>
-    <p class="muted note">Ojo con la columna de hoy: el tramo caro es, en la práctica, un solo ciclo (la burbuja de fines de los 90), así que la «mejor mezcla» ahí describe ese episodio, no una regla. No es una recomendación personalizada.</p>`;
+    ${allocMethod(a)}`;
 }
 
 

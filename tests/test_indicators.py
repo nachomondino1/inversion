@@ -5,7 +5,7 @@ from unittest import mock
 import numpy as np
 import pandas as pd
 
-from P3_data_preparation.construct_indicators import (asset_stats, cape_allocation, cape_forward, macro_stats, pctile, period_return, ratio_stats,
+from P3_data_preparation.construct_indicators import (asset_stats, cape_allocation, cape_forward, complete_months, macro_stats, pctile, period_return, ratio_stats,
                                                       reverts_to_mean, size_episodes)
 
 
@@ -86,16 +86,44 @@ class CapeMundial(unittest.TestCase):
         self.assertIsNone(out[0]["rows"][2]["5"])                              # los meses caros no tienen 5 años de futuro
 
 
-    def test_asignacion_por_mezcla_y_tramo(self):
-        idx = pd.bdate_range("2000-01-03", periods=2000)
-        stocks = pd.Series(100 * 1.0005 ** np.arange(len(idx)), index=idx)        # sube parejo
-        cash = pd.Series(0.0, index=idx)                                          # letras que no rinden
+class MatematicaDeLaAsignacion(unittest.TestCase):
+    """Casos con respuesta conocida a mano: si cambia la fórmula, estos números se mueven."""
+    def datos(self, stock_mensual, tasa_anual, meses=240):
+        idx = pd.date_range("2000-01-31", periods=meses, freq="ME")
+        stocks = pd.Series(100.0 * (1 + stock_mensual) ** np.arange(meses), index=idx)
+        cash = pd.Series(float(tasa_anual), index=idx)
         world = pd.Series(np.arange(1, 97, dtype=float), index=pd.date_range("2000-01-31", periods=96, freq="ME"))
-        a = cape_allocation(world, stocks, cash)
-        self.assertEqual(a["mixes"][0], 100)
-        r100, r50, r0 = (a["cells"][f"{e}|1|0"]["median"] for e in (100, 40, 0))
-        self.assertGreater(r100, r50); self.assertAlmostEqual(r0, 0.0, places=6)   # más acciones, más retorno; sin acciones, nada
-        self.assertEqual(a["cells"]["100|1|0"]["loss"], 0.0)
+        return world, stocks, cash
+
+    def test_letras_devengan_tasa_mensual(self):
+        a = cape_allocation(*self.datos(0.0, 12.0))                          # 12% anual = 1% por mes
+        self.assertAlmostEqual(a["cells"]["0|1|0"]["median"], 1.01 ** 12 - 1, places=4)   # 12,68% compuesto
+        self.assertAlmostEqual(a["cells"]["0|5|0"]["median"], 1.01 ** 12 - 1, places=4)   # la anualización no cambia el ritmo
+
+    def test_mezcla_rebalanceada_cada_mes(self):
+        a = cape_allocation(*self.datos(0.02, 0.0))                          # acciones +2% por mes, letras 0%
+        self.assertAlmostEqual(a["cells"]["100|1|0"]["median"], 1.02 ** 12 - 1, places=4)
+        self.assertAlmostEqual(a["cells"]["60|1|0"]["median"], 1.012 ** 12 - 1, places=4)  # 60% acciones: +1,2% por mes
+        self.assertAlmostEqual(a["cells"]["0|1|0"]["median"], 0.0, places=6)
+
+    def test_perdidas_y_peor_caso(self):
+        a = cape_allocation(*self.datos(-0.01, 0.0))                         # acciones -1% por mes
+        c = a["cells"]["100|1|0"]
+        self.assertEqual(c["loss"], 1.0)
+        self.assertAlmostEqual(c["worst"], 0.99 ** 12 - 1, places=4)
+        self.assertEqual(a["cells"]["0|1|0"]["loss"], 0.0)                   # solo letras: nunca pierde
+
+    def test_percentil_toma_cada_mes_en_su_tramo(self):
+        a = cape_allocation(*self.datos(0.01, 0.0))
+        n = [a["cells"][f"100|1|{i}"]["n"] for i in range(3)]
+        self.assertEqual(sum(n), 96 - 1)                                     # los 96 meses de CAPE menos el primero (sin retorno previo)
+        self.assertLess(n[0], 50); self.assertGreater(n[2], 15)              # los tramos son ≤50 / 50-75 / >75 del CAPE
+
+    def test_mes_parcial_no_cuenta(self):
+        idx = pd.bdate_range("2026-10-01", "2026-12-04")
+        s = pd.Series(np.arange(len(idx), dtype=float) + 100, index=idx)
+        self.assertEqual(complete_months(s).index[-1], pd.Timestamp("2026-11-30"))       # diciembre (4 días) se descarta
+        self.assertEqual(complete_months(s[:"2026-11-27"]).index[-1], pd.Timestamp("2026-11-30"))   # noviembre a 3 días del cierre sí cuenta
 
 
 class CaidasPorTamano(unittest.TestCase):

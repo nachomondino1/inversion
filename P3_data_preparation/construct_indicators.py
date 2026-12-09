@@ -180,6 +180,15 @@ def size_episodes(prices: pd.DataFrame, keys=SIZE_KEYS, episodes=EPISODES) -> li
     return out
 
 
+def complete_months(s: pd.Series) -> pd.Series:
+    """Último valor de cada mes de una serie diaria, sin el último mes si todavía no terminó: un mes con 4 días de datos
+    no es un mes de retorno (sumaba un mes entero de letras contra 4 días de acciones)."""
+    m = s.resample("ME").last().dropna()
+    if len(m) and (m.index[-1] - s.dropna().index[-1]).days > 4:
+        m = m.iloc[:-1]
+    return m
+
+
 CUTS = (50, 75)          # cortes de percentil del CAPE mundial para la tabla de retornos siguientes
 FWD_YEARS = (1, 3, 5, 10, 15)
 
@@ -188,7 +197,7 @@ def cape_forward(world: pd.Series, sp: pd.Series, dd_min: float = -0.20) -> list
     """Retorno mediano del S&P 500 (precio) a 1/3/5/10/15 años según el percentil del CAPE mundial ese mes, para cada corte de CUTS:
     por debajo o por encima del corte, en cualquier momento o con el S&P a `dd_min` o más debajo de su máximo.
     El percentil es sobre toda la historia del CAPE mundial (incluye el futuro: es descriptivo, no un backtest estricto)."""
-    m = sp.resample("ME").last().dropna()
+    m = complete_months(sp)
     dd = (m / m.cummax() - 1)
     w = world.copy(); w.index = w.index + pd.offsets.MonthEnd(0)
     df = pd.DataFrame({"cape": w, "pct": w.rank(pct=True) * 100, "dd": dd}).dropna()
@@ -214,26 +223,74 @@ ALLOC_YEARS = (1, 3, 5, 10, 15, 20)
 BUCKETS = ((0, 50), (50, 75), (75, 100))  # tramos de percentil del CAPE mundial al empezar
 
 
-def cape_allocation(world: pd.Series, stocks_tr: pd.Series, cash_yield: pd.Series) -> dict:
+def _tiers(pct: pd.Series, lo: float, hi: float) -> pd.Series:
+    return ((pct > lo) & (pct <= hi)) if lo else (pct <= hi)
+
+
+def _past_percentile(s: pd.Series, min_months: int = 60) -> pd.Series:
+    """Percentil de cada mes usando SOLO la historia hasta ese mes (lo que se podía saber entonces), desde `min_months` meses de datos."""
+    return s.expanding(min_periods=min_months).apply(lambda x: (x <= x.iloc[-1]).mean() * 100, raw=False)
+
+
+def allocation_robustness(world: pd.Series, usa: pd.Series, m: pd.Series) -> dict:
+    """100% acciones: mediana anualizada a 5/10/15 años por tramo de CAPE con tres definiciones de «caro» (base; percentil
+    solo con historia previa; CAPE de EE.UU.) y los episodios del tramo caro. Sirve para ver cuánto depende el resultado de cómo se mide."""
+    shift = lambda x: x.set_axis(x.index + pd.offsets.MonthEnd(0))
+    w, u = shift(world.dropna()), shift(usa.dropna())
+    fwd = {y: ((m.shift(-12 * y) / m) ** (1 / y) - 1) for y in (5, 10, 15)}
+    ok = lambda idx: pd.Series(idx >= m.index[1], index=idx)
+    variants = []
+    for key, label, pct in (("base", "Base: percentil sobre toda la historia (mira el futuro)", w.rank(pct=True) * 100),
+                            ("past", "Percentil usando solo la historia previa a cada mes", _past_percentile(w)),
+                            ("usa", "CAPE de EE.UU. (el país del S&P 500), percentil sobre toda la historia", u.rank(pct=True) * 100)):
+        cells = {}
+        for y in fwd:
+            f = fwd[y].reindex(pct.index)
+            for i, (lo, hi) in enumerate(BUCKETS):
+                sel = f[_tiers(pct, lo, hi) & ok(pct.index)].dropna()
+                cells[f"{y}|{i}"] = {"n": int(len(sel)), "median": round(float(sel.median()), 4)} if len(sel) else None
+        variants.append({"key": key, "label": label, "cells": cells})
+    # episodios del tramo caro (CAPE mundial en el percentil > 75): rachas de meses separadas por más de un año
+    pct = w.rank(pct=True) * 100
+    top = pct[(pct > BUCKETS[-1][0]) & ok(pct.index)].index
+    runs, cur = [], [top[0]] if len(top) else []
+    for d in top[1:]:
+        if (d.year - cur[-1].year) * 12 + d.month - cur[-1].month > 12:
+            runs.append(cur); cur = []
+        cur.append(d)
+    if cur:
+        runs.append(cur)
+    episodes = []
+    for r in runs:
+        f5 = fwd[5].reindex(r).dropna()
+        episodes.append({"from": r[0].strftime("%Y-%m"), "to": r[-1].strftime("%Y-%m"), "months": len(r), "n5": int(len(f5)),
+                         "median5": round(float(f5.median()), 4) if len(f5) else None})
+    return {"variants": variants, "episodes": episodes}
+
+
+def cape_allocation(world: pd.Series, stocks_tr: pd.Series, cash_yield: pd.Series, usa: pd.Series = None) -> dict:
     """Retorno anualizado a 1/3/5/10/15/20 años de cada mezcla acciones/letras, según el tramo de percentil del CAPE mundial al empezar.
-    Acciones = S&P 500 retorno total (desde 1988); renta fija = letras de 3 meses (tasa devengada mes a mes); mezcla
-    rebalanceada cada mes. Por celda: mediana, peor caso y % de veces que terminó en pérdida. Descriptivo, no un backtest estricto."""
-    m = stocks_tr.resample("ME").last().dropna()
+    Acciones = S&P 500 retorno total (^SP500TR, dividendos reinvertidos; desde 1988). Letras = T-bill de 13 semanas (^IRX): cada mes
+    devenga la tasa de cierre del mes anterior / 12. Mezcla rebalanceada cada mes. Todo en USD nominales, sin comisiones ni impuestos.
+    Por celda: mediana, peor caso y % de veces que terminó en pérdida (nominal). Meses de inicio superpuestos. Descriptivo, no un backtest estricto."""
+    m = complete_months(stocks_tr)
     rs = m.pct_change()
-    rc = (cash_yield.resample("ME").mean().shift(1) / 1200).reindex(m.index)  # tasa del mes anterior, en retorno mensual
+    rc = (cash_yield.resample("ME").last().shift(1) / 1200).reindex(m.index)  # tasa vigente al empezar el mes, como retorno mensual
     w = world.copy(); w.index = w.index + pd.offsets.MonthEnd(0)
     pct = (w.rank(pct=True) * 100)
-    out = {"mixes": list(EQUITY_MIXES), "from": m.index[0].strftime("%Y-%m"),
+    out = {"mixes": list(EQUITY_MIXES), "from": m.index[0].strftime("%Y-%m"), "to": m.index[-1].strftime("%Y-%m"),
            "buckets": [{"lo": lo, "hi": hi, "cape_hi": round(float(w[pct <= hi].max()), 1)} for lo, hi in BUCKETS], "cells": {}}
     for eq in EQUITY_MIXES:
         cum = (1 + (eq / 100 * rs + (1 - eq / 100) * rc)).fillna(1).cumprod()
         for y in ALLOC_YEARS:
             fwd = (cum.shift(-12 * y) / cum - 1).reindex(pct.index)
             for i, (lo, hi) in enumerate(BUCKETS):
-                sel = fwd[(pct > lo if lo else pct >= 0) & (pct <= hi) & (pct.index >= m.index[1])].dropna()
+                sel = fwd[_tiers(pct, lo, hi) & (pct.index >= m.index[1])].dropna()
                 ann = (1 + sel) ** (1 / y) - 1
                 out["cells"][f"{eq}|{y}|{i}"] = {"n": int(len(sel)), "median": round(float(ann.median()), 4),
                                                   "worst": round(float(ann.min()), 4), "loss": round(float((sel < 0).mean()), 3)} if len(sel) else None
+    if usa is not None:
+        out["robust"] = allocation_robustness(world, usa, m)
     return out
 
 
@@ -261,7 +318,7 @@ def cape_stats(cape: pd.DataFrame, sp: pd.Series = None, alloc_inputs: tuple = N
                 "since": world.index[0].strftime("%Y"), "date": world.index[-1].strftime("%Y-%m-%d"),
                 "skew": round(float(world.skew()), 2), "kurt": round(float(world.kurt()), 2),
                 "forward": cape_forward(world, sp) if sp is not None else [],
-                "allocation": cape_allocation(world, *alloc_inputs) if alloc_inputs else None}
+                "allocation": cape_allocation(world, *alloc_inputs, usa=usa) if alloc_inputs else None}
     return {
         "world_calc": calc,
         "date": last.name.strftime("%Y-%m-%d"), "countries": countries,
