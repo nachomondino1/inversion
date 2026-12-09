@@ -28,3 +28,14 @@ document.getElementById("nav").innerHTML = `<div class="nav-inner"><a class="bra
   <nav aria-label="Áreas">${SECTIONS.map(s => `<div class="dd">${link(s[2][0][0], s[0], s[1], s === active)}
     ${s[2].length > 1 ? `<div class="dd-menu">${s[2].map(([href, label, hint]) => link(href, label, hint, href === current)).join("")}</div>` : ""}</div>`).join("")}</nav>${burger}</div>`;
 document.body.insertAdjacentHTML("beforeend", `<footer class="foot"><span>Más:</span> ${FOOTER.map(([href, label, hint]) => link(href, label, hint, href === current)).join(" · ")}</footer>`);
+
+// Subnavbar de la página (si tiene): resalta la sección que está a la vista.
+const subLinks = [...document.querySelectorAll(".subnav a")];
+if (subLinks.length) {
+  const mark = () => {
+    const cur = subLinks.filter(a => document.querySelector(a.hash)?.getBoundingClientRect().top <= 140).pop() || subLinks[0];
+    subLinks.forEach(a => a.setAttribute("aria-current", String(a === cur)));
+  };
+  addEventListener("scroll", mark, {passive: true});
+  mark();
+}

@@ -38,3 +38,10 @@ nav a[aria-current="page"]{border-color:#9cc0f0;color:#fff;font-weight:600}
   .dd-menu a:hover{background:var(--accent-soft);color:var(--text)}
   .dd-menu a[aria-current="page"]{background:var(--accent);color:var(--accent-contrast)}
 }
+/* Subnavbar de una página (anclas a sus secciones): pegada debajo de la navbar principal (46px) */
+.subnav{position:sticky;top:46px;z-index:9;background:var(--surface);border-bottom:1px solid var(--border)}
+.subnav-inner{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto}
+.subnav a{padding:10px 14px;color:var(--muted);font-weight:600;font-size:.88rem;text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent}
+.subnav a:hover{color:var(--text)}
+.subnav a[aria-current="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+@media (max-width:767px){.subnav-inner{padding:0 8px}}
