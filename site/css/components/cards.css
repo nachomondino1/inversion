@@ -100,3 +100,14 @@ svg.theory .lbl.muted{fill:var(--muted);font-size:12px}
 .seg button{font:inherit;font-size:.78rem;padding:2px 10px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer}
 .seg button:hover{background:var(--accent-soft)}
 .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-contrast)}
+
+/* Reglas de alerta: barra con zona de disparo, umbral y valor de hoy */
+.gauge{margin:12px 0 4px}.gauge-name{font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.gauge-bar{position:relative;height:14px;border-radius:7px;background:var(--border)}
+.gauge-zone{position:absolute;top:0;bottom:0;background:var(--accent-soft);border:1px solid var(--accent);box-sizing:border-box;border-radius:7px}
+.gauge-th{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--accent)}
+.gauge-dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--muted);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--muted)}
+.gauge-dot.on{background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.gauge-scale{position:relative;display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:4px;height:1em}
+.gauge-tlabel{position:absolute;transform:translateX(-50%);white-space:nowrap;color:var(--accent);font-weight:600}
+.gauge-and{margin:6px 0 0;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}.gauge-key{font-size:.75rem;margin:8px 0}
