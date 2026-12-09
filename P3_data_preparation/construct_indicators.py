@@ -232,6 +232,22 @@ def _past_percentile(s: pd.Series, min_months: int = 60) -> pd.Series:
     return s.expanding(min_periods=min_months).apply(lambda x: (x <= x.iloc[-1]).mean() * 100, raw=False)
 
 
+def _independent(ann: pd.Series, pos: np.ndarray, step: int):
+    """Períodos que NO se solapan: de los meses de inicio `pos` (posiciones en meses) se toma el primero y después cada uno a `step`
+    meses o más del anterior. Como el resultado depende de desde qué mes se empieza a contar, se prueba cada punto de partida
+    y se devuelve el rango de la mediana y de la cantidad de períodos."""
+    meds, ks = [], []
+    for o in range(step):
+        pick, last = [], None
+        for j, p in enumerate(pos):
+            if p >= pos[0] + o and (last is None or p >= last + step):
+                pick.append(j); last = p
+        ks.append(len(pick))
+        if pick:
+            meds.append(float(np.median(ann.values[pick])))
+    return {"k": [min(ks), max(ks)], "lo": round(min(meds), 4), "hi": round(max(meds), 4)} if meds else None
+
+
 def allocation_robustness(world: pd.Series, usa: pd.Series, m: pd.Series) -> dict:
     """100% acciones: mediana anualizada a 5/10/15 años por tramo de CAPE con tres definiciones de «caro» (base; percentil
     solo con historia previa; CAPE de EE.UU.) y los episodios del tramo caro. Sirve para ver cuánto depende el resultado de cómo se mide."""
@@ -288,7 +304,8 @@ def cape_allocation(world: pd.Series, stocks_tr: pd.Series, cash_yield: pd.Serie
                 sel = fwd[_tiers(pct, lo, hi) & (pct.index >= m.index[1])].dropna()
                 ann = (1 + sel) ** (1 / y) - 1
                 out["cells"][f"{eq}|{y}|{i}"] = {"n": int(len(sel)), "median": round(float(ann.median()), 4),
-                                                  "worst": round(float(ann.min()), 4), "loss": round(float((sel < 0).mean()), 3)} if len(sel) else None
+                                                  "worst": round(float(ann.min()), 4), "loss": round(float((sel < 0).mean()), 3),
+                                                  "ind": _independent(ann, m.index.get_indexer(sel.index), 12 * y)} if len(sel) else None
     if usa is not None:
         out["robust"] = allocation_robustness(world, usa, m)
     return out

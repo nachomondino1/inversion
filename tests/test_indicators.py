@@ -5,7 +5,7 @@ from unittest import mock
 import numpy as np
 import pandas as pd
 
-from P3_data_preparation.construct_indicators import (asset_stats, cape_allocation, cape_forward, complete_months, macro_stats, pctile, period_return, ratio_stats,
+from P3_data_preparation.construct_indicators import (asset_stats, _independent, cape_allocation, cape_forward, complete_months, macro_stats, pctile, period_return, ratio_stats,
                                                       reverts_to_mean, size_episodes)
 
 
@@ -124,6 +124,18 @@ class MatematicaDeLaAsignacion(unittest.TestCase):
         s = pd.Series(np.arange(len(idx), dtype=float) + 100, index=idx)
         self.assertEqual(complete_months(s).index[-1], pd.Timestamp("2026-11-30"))       # diciembre (4 días) se descarta
         self.assertEqual(complete_months(s[:"2026-11-27"]).index[-1], pd.Timestamp("2026-11-30"))   # noviembre a 3 días del cierre sí cuenta
+
+
+class PeriodosIndependientes(unittest.TestCase):
+    def test_no_se_solapan_y_rango_segun_el_punto_de_partida(self):
+        ann = pd.Series([0.10, 0.20, 0.30, 0.40, 0.50])
+        pos = np.array([0, 1, 12, 13, 24])                 # tres tandas de meses consecutivos, a 12 meses de distancia
+        r = _independent(ann, pos, 12)
+        self.assertEqual(r["k"], [2, 3])                    # desde el mes 0: 3 períodos; si se arranca más tarde, 2
+        self.assertAlmostEqual(r["lo"], 0.30); self.assertAlmostEqual(r["hi"], 0.40)   # desde 0: {.10,.30,.50} -> .30; desde 2 en adelante: {.30,.50} -> .40
+        ann2 = pd.Series([0.10, 0.20, 0.30])
+        r2 = _independent(ann2, np.array([0, 1, 12]), 12)   # desde 0: {0.10, 0.30} -> 0.20; desde 1: {0.20} -> 0.20
+        self.assertEqual(r2["k"], [1, 2]); self.assertAlmostEqual(r2["lo"], 0.20)
 
 
 class CaidasPorTamano(unittest.TestCase):

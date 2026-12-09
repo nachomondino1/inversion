@@ -258,31 +258,40 @@ function allocMethod(a) {
 }
 
 const ALLOC_METRICS = {median: ["Retorno típico por año", "la mediana (el caso del medio)"], worst: ["Peor caso por año", "el peor de todos los períodos"], loss: ["Veces que terminó en pérdida", "% de los períodos que terminaron por debajo de donde empezaron"]};
+const pctRange = r => r.lo === r.hi ? pct(r.lo, 1) : `${(r.lo * 100).toFixed(1)}% a ${pct(r.hi, 1)}`;
 const indep = (n, y) => Math.max(1, Math.round(n / (12 * y)));  // meses de inicio consecutivos se superponen: ~ n / (12 × años) períodos que no se solapan
 function capeAllocation(c) {
   const a = c.world_calc?.allocation;
   if (!a) return "";
-  const st = {y: "5", metric: "median"}, now = c.world_calc.pctile;
+  const st = {y: "5", metric: "median", ind: false}, now = c.world_calc.pctile;
   const cur = a.buckets.findIndex(b => now > b.lo && now <= b.hi);
-  const cell = (v, metric) => !v ? "–" : metric === "loss" ? `<span class="${v.loss > .25 ? "down" : ""}">${Math.round(v.loss * 100)}%</span>` : pct(v[metric], 1);
+  const kfmt = k => k[0] === k[1] ? k[0] : `${k[0]}-${k[1]}`;
+  const val = v => !v ? null : st.ind ? (v.ind ? (v.ind.lo + v.ind.hi) / 2 : null) : v.median;  // con períodos independientes se ordena por el punto medio del rango
+  const cell = (v, metric) => st.ind ? (!v?.ind ? "–" : pctRange(v.ind)) : !v ? "–" : metric === "loss" ? `<span class="${v.loss > .25 ? "down" : ""}">${Math.round(v.loss * 100)}%</span>` : pct(v[metric], 1);
   const draw = () => {
     const head = a.buckets.map((b, i) => `<th${i === cur ? ' class="now"' : ""}>${i === cur ? "Hoy: " : ""}CAPE ${i === 0 ? "≤ " + fmtNum(b.cape_hi) : i === a.buckets.length - 1 ? "> " + fmtNum(a.buckets[i - 1].cape_hi) : fmtNum(a.buckets[i - 1].cape_hi) + " a " + fmtNum(b.cape_hi)}<br><span class="muted">percentil ${b.lo ? b.lo + "-" : "≤ "}${b.hi}</span></th>`).join("");
     const get = (eq, i) => a.cells[`${eq}|${st.y}|${i}`];
-    const best = a.buckets.map((_, i) => a.mixes.filter(eq => get(eq, i)).reduce((b, eq) => !b || get(eq, i).median > get(b, i).median ? eq : b, null));  // la de mayor retorno típico de cada columna
+    const best = a.buckets.map((_, i) => a.mixes.filter(eq => val(get(eq, i)) != null).reduce((b, eq) => b == null || val(get(eq, i)) > val(get(b, i)) ? eq : b, null));  // la de mayor retorno típico de cada columna
     const rows = a.mixes.map(eq => `<tr><td>${eq}% acciones · ${100 - eq}% letras</td>${a.buckets.map((_, i) => `<td class="${i === cur ? "now" : ""}${best[i] === eq ? " best" : ""}">${cell(get(eq, i), st.metric)}</td>`).join("")}</tr>`).join("");
     const bc = get(best[cur], cur);
-    $("alloc-best").innerHTML = best[cur] == null ? "" : `Con el CAPE de hoy, la mezcla de <b>mayor retorno típico a ${st.y} ${st.y === "1" ? "año" : "años"}</b> fue <b>${best[cur]}% acciones · ${100 - best[cur]}% letras</b>: ${(bc.median * 100).toFixed(1)}% por año, en ${bc.n} meses de historia. Marcada en la tabla en cada columna.`;
-    const n = a.buckets.map((_, i) => a.cells[`100|${st.y}|${i}`]?.n ?? 0);
-    $("alloc-table").innerHTML = `<div class="table-wrap"><table><thead><tr><th>${ALLOC_METRICS[st.metric][0]}<br><span class="muted">${st.y} ${st.y === "1" ? "año" : "años"} adelante</span></th>${head}</tr></thead><tbody>${rows}<tr><td class="muted">Meses de historia (≈ períodos independientes)</td>${n.map(x => `<td class="muted">${x} (≈${indep(x, st.y)})</td>`).join("")}</tr></tbody></table></div>
-      <p class="muted note">${ALLOC_METRICS[st.metric][0]}: ${ALLOC_METRICS[st.metric][1]}, empezando en cada tramo de CAPE y mirando ${st.y} ${st.y === "1" ? "año" : "años"} adelante.${+st.y >= 10 ? ` <b>A ${st.y} años casi no hay períodos independientes:</b> con datos desde ${a.from.slice(0, 4)} caben ${(2026 - a.from.slice(0, 4)) / st.y < 2 ? "menos de dos" : "pocos"}, y los meses vecinos comparten casi todo su retorno.` : ""}</p>`;
+    $("alloc-best").innerHTML = best[cur] == null ? "" : `Con el CAPE de hoy, la mezcla de <b>mayor retorno típico a ${st.y} ${st.y === "1" ? "año" : "años"}</b> fue <b>${best[cur]}% acciones · ${100 - best[cur]}% letras</b>: ${st.ind ? pctRange(bc.ind) + " por año (rango según desde qué mes se cuente), en " + kfmt(bc.ind.k) + " períodos que no se solapan" : (bc.median * 100).toFixed(1) + "% por año, en " + bc.n + " meses de historia"}. Marcada en la tabla en cada columna${st.ind ? " (por el punto medio del rango)" : ""}.`;
+    const n = a.buckets.map((_, i) => a.cells[`100|${st.y}|${i}`]?.n ?? 0), ks = a.buckets.map((_, i) => a.cells[`100|${st.y}|${i}`]?.ind?.k);
+    $("alloc-table").innerHTML = `<div class="table-wrap"><table><thead><tr><th>${ALLOC_METRICS[st.metric][0]}<br><span class="muted">${st.y} ${st.y === "1" ? "año" : "años"} adelante</span></th>${head}</tr></thead><tbody>${rows}<tr><td class="muted">${st.ind ? "Períodos que no se solapan" : "Meses de historia (≈ períodos independientes)"}</td>${st.ind ? ks.map(k => `<td class="muted">${k ? kfmt(k) : "–"}</td>`).join("") : n.map(x => `<td class="muted">${x} (≈${indep(x, st.y)})</td>`).join("")}</tr></tbody></table></div>
+      <p class="muted note">${st.ind ? "Cada celda es el rango de la mediana de los períodos que no se solapan (según desde qué mes se empiece a contar) y abajo, cuántos períodos son. Con pocos períodos, el rango es ancho: eso es lo que realmente sabemos. " : ""}${ALLOC_METRICS[st.metric][0]}: ${ALLOC_METRICS[st.metric][1]}, empezando en cada tramo de CAPE y mirando ${st.y} ${st.y === "1" ? "año" : "años"} adelante.${+st.y >= 10 ? ` <b>A ${st.y} años casi no hay períodos independientes:</b> con datos desde ${a.from.slice(0, 4)} caben ${(2026 - a.from.slice(0, 4)) / st.y < 2 ? "menos de dos" : "pocos"}, y los meses vecinos comparten casi todo su retorno.` : ""}</p>`;
   };
   setTimeout(() => {
     $("alloc-y").addEventListener("change", e => { st.y = e.target.value; draw(); });
     $("alloc-m").addEventListener("change", e => { st.metric = e.target.value; draw(); });
+    $("alloc-p").addEventListener("change", e => {
+      st.ind = e.target.value === "ind";
+      if (st.ind) { st.metric = "median"; $("alloc-m").value = "median"; }  // con períodos independientes solo se muestra el retorno típico
+      $("alloc-m").disabled = st.ind; draw();
+    });
     draw();
   });
   return `<p class="muted">¿Cómo le habría ido a cada mezcla de acciones (S&amp;P 500, retorno total) y letras del Tesoro de 3 meses (rebalanceada cada mes) según qué tan caro estaba el CAPE mundial al empezar? Un CAPE alto no avisa una caída cercana, pero a 3-5 años suele pesar: la tabla muestra cuánto.</p>
     <div class="calc-controls"><label>Mirando<select id="alloc-y">${[1, 3, 5, 10, 15, 20].map(y => `<option value="${y}"${y == 5 ? " selected" : ""}>${y} ${y === 1 ? "año" : "años"} adelante</option>`).join("")}</select></label>
+      <label>Períodos<select id="alloc-p"><option value="all">Todos los meses de inicio</option><option value="ind">Solo períodos que no se solapan</option></select></label>
       <label>Mostrar<select id="alloc-m">${Object.entries(ALLOC_METRICS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select></label></div>
     <p id="alloc-best" class="verdict accent"></p>
     <div id="alloc-table"></div>
