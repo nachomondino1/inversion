@@ -1,7 +1,7 @@
 // Páginas con datos de indicators.json (Mercado, Asset allocation, Renta variable): arma cada bloque y lo cablea. Usa js/lib.js.
 // Qué ratios va en cada caja de las páginas (claves de common/watchlist.yaml).
 const RATIO_BOXES = {"ratios-renta-fija": ["SP500_TLT", "SP500_SGOV"], "ratios-commodities": ["SP500_GOLD", "SP500_SILVER"], "ratios-oro": ["GOLD_SILVER", "BTC_GOLD"], "ratios-rv": ["US_EXUS"], "ratios-tamano": ["IJH_SP500", "IWM_SP500"], "ratios-sector": ["XLK_SP500", "XLV_SP500", "XLF_SP500", "XLE_SP500"], "ratios-industria": ["SMH_SP500", "IHAK_SP500", "CIBR_SP500"]};
-const IDS = ["assets", "size-falls", "corr-vs", ...Object.keys(RATIO_BOXES), "macro", "rates", "cape-world", "cape-forward", "cape-alloc", "cape", "corr", "div-country", "div-sector", "div-size", "corr-countries"];
+const IDS = ["assets", "size-falls", "corr-vs", ...Object.keys(RATIO_BOXES), "macro", "rates", "cape-world", "cape-forward", "cape-alloc", "timing-evidence", "cape", "corr", "div-country", "div-sector", "div-size", "corr-countries"];
 showAll(IDS, LOADING);
 // CAGR: retorno total de un período de `years` años -> retorno anualizado.
 const cagr = (total, years) => total == null ? null : (1 + total) ** (1 / years) - 1;
@@ -251,6 +251,21 @@ function allocConclusions(a) {
     </ul>`;
 }
 
+// Evidencia para la comparación de escuelas: 100% acciones, retorno típico por año y % de veces en pérdida según el CAPE de partida, por horizonte.
+function timingEvidence(c) {
+  const a = c.world_calc?.allocation;
+  if (!a) return "";
+  const hi = a.buckets.length - 1, cur = a.buckets.findIndex(b => c.world_calc.pctile > b.lo && c.world_calc.pctile <= b.hi);
+  const hs = [1, 3, 5, 10, 15, 20], g = (y, i) => a.cells[`100|${y}|${i}`];
+  const head = a.buckets.map((b, i) => `<th colspan="2"${i === cur ? ' class="now"' : ""}>${["CAPE barato", "CAPE medio", "CAPE caro"][i] || "tramo " + (i + 1)}<br><span class="muted">percentil ${b.lo ? b.lo + "-" : "≤ "}${b.hi}${i === cur ? " · hoy" : ""}</span></th>`).join("");
+  const rows = hs.map(y => `<tr><td>${y} ${y === 1 ? "año" : "años"}</td>${a.buckets.map((_, i) => { const v = g(y, i); return v ? `<td class="${i === cur ? "now" : ""}">${pct(v.median, 1)}</td><td class="${i === cur ? "now" : ""} muted">${Math.round(v.loss * 100)}%</td>` : `<td>–</td><td>–</td>`; }).join("")}</tr>`).join("");
+  const [b1, h1, b20, h20] = [g(1, 0), g(1, hi), g(20, 0), g(20, hi)];
+  const resumen = [b1, h1, b20, h20].every(Boolean) ? `<p>A 1 año, empezando con el CAPE caro, el retorno típico fue <b>${pct(h1.median, 1)}</b> por año (barato: ${pct(b1.median, 1)}), y terminó en pérdida el ${Math.round(h1.loss * 100)}% de las veces (barato: ${Math.round(b1.loss * 100)}%). A 20 años, <b>${pct(h20.median, 1)}</b> empezando caro contra <b>${pct(b20.median, 1)}</b> empezando barato${h20.ind && b20.ind ? `; contando solo períodos que no se solapan, ${pctRange(h20.ind)} contra ${pctRange(b20.ind)}, con ${h20.ind.k[0] === h20.ind.k[1] ? h20.ind.k[0] : h20.ind.k[0] + " a " + h20.ind.k[1]} períodos en el tramo caro` : ""}.</p>` : "";
+  return `<h4>Lo que dicen los datos: 100% acciones según el CAPE de partida</h4>
+    <div class="table-wrap"><table><thead><tr><th rowspan="2">Horizonte</th>${head}</tr><tr>${a.buckets.map(() => "<th>Retorno por año</th><th>En pérdida</th>").join("")}</tr></thead><tbody>${rows}</tbody></table></div>
+    ${resumen}<p class="muted note">S&amp;P 500 con dividendos reinvertidos desde ${a.from.slice(0, 4)}, en dólares. «En pérdida»: % de los períodos que terminaron por debajo de donde empezaron. Los períodos de meses consecutivos se solapan: a 10 años o más hay muy pocos independientes, así que son pocas historias, no una ley. Detalle y metodología en el simulador, más abajo.</p>`;
+}
+
 // Metodología y robustez del simulador de asignación: qué se calcula exactamente y cuánto cambia el resultado con otras decisiones razonables.
 function allocMethod(a) {
   const r = a.robust, pc = v => v ? (v.median * 100).toFixed(1) + "%" : "–", ym = d => d.replace("-", "/");
@@ -330,7 +345,7 @@ loadJSON("indicators").then(d => {
   const rates = ["US10Y", "CURVE"];  // tasas: van en Asset allocation (acciones vs. bonos); el resto del clima, en Valor de mercado
   if ($("macro")) show("macro", d.macro && macroCards(d.macro.filter(m => !rates.includes(m.key))));
   if ($("rates")) show("rates", d.macro && macroCards(d.macro.filter(m => rates.includes(m.key))));
-  for (const [id, fn] of [["cape-world", capeNow], ["cape-forward", capeForward], ["cape-alloc", capeAllocation]]) if ($(id)) show(id, d.cape && fn(d.cape));
+  for (const [id, fn] of [["cape-world", capeNow], ["cape-forward", capeForward], ["cape-alloc", capeAllocation], ["timing-evidence", timingEvidence]]) if ($(id)) show(id, d.cape && fn(d.cape));
   if (d.cape && $("cape")) { show("cape", cape(d.cape)); wireCape(d.cape); }
   show("corr", corr(d.correlations));
   if ($("corr-vs")) {

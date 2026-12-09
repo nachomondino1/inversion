@@ -1,9 +1,77 @@
-title: Entre clases
+title: Asset allocation
 scripts: dashboard
 ---
-<header><h1>⚖️ Entre clases de activos</h1><p class="muted lead">¿Cuánto pongo en cada clase de activo? Los ratios te dicen hacia dónde inclinar.</p><p id="updated" class="muted"></p></header>
+<header><h1>⚖️ Asset allocation</h1><p class="muted lead">¿Cuánto pongo en cada clase de activo? Primero, con qué criterio decidirlo.</p><p id="updated" class="muted"></p></header>
 <main>
+  <section id="dos-escuelas"><h2>Dos formas de decidir la asignación</h2>
+    <p class="muted lead">Cuánto poner en acciones, bonos y el resto se puede decidir mirando a quién tiene que aguantar la cartera o mirando cómo está el mercado.</p>
+    <div class="versus">
+      <div class="card"><h3>Según el perfil de riesgo</h3>
+        <p class="muted">La mezcla sale de mí: horizonte, cuánta caída aguanto sin vender, ingresos y objetivos. Se fija una vez, se rebalancea por calendario o por bandas y no cambia con el humor del mercado.</p></div>
+      <div class="card"><h3>Según el valor de mercado</h3>
+        <p class="muted">La mezcla sale del mercado: más acciones cuando está barato (CAPE bajo, caídas), menos cuando está caro. Es la idea detrás del CAPE, de los ratios entre clases y de las alertas.</p></div>
+    </div>
+    <h3>El argumento a favor del timing</h3>
+    <p class="muted">Tiene toda la lógica: comprar barato y vender caro rinde más que no hacer nada, y un timing perfecto le gana a cualquier mezcla fija. Estar guardado cuando el mercado está caro y full invertido cuando está barato es lo que haría cualquiera con información perfecta.</p>
+    <div class="citas"><blockquote class="cita"><p>«Sé temeroso cuando los demás son codiciosos, y codicioso cuando los demás son temerosos.»</p><footer>Warren Buffett, 2008 (traducción propia)</footer></blockquote></div>
+    <h3>Por qué lo evito: en la teoría es fácil, en la práctica no</h3>
+    <ul class="theory-list">
+      <li><b>Un CAPE alto no dice cuándo.</b> Puede quedarse alto años y el S&amp;P seguir subiendo; la relación aparece a 5-10 años, no a 1 (tabla de abajo).</li>
+      <li><b>A largo plazo, la diferencia se achica y en esta historia no se puede afirmar.</b> A 20 años, empezar caro rindió menos que empezar barato, pero igual rindió bien y nunca terminó en pérdida; y con períodos que no se solapan los rangos se pisan y hay 0 o 1 períodos en el tramo caro. Lo que más explicó el resultado fue tener acciones, no cuándo se entró (tabla de abajo).</li>
+      <li><b>Pocos casos.</b> Son unos pocos ciclos con meses muy parecidos entre sí, y el percentil mira toda la historia, incluido el futuro. Es descriptivo, no un backtest.</li>
+      <li><b>El número cambia de significado.</b> Con tasas bajas, más tecnología en el índice u otras reglas contables, un CAPE alto puede ser lo normal de la época.</li>
+      <li><b>Salirse a destiempo cuesta:</b> te perdés los años buenos, y hay que acertar dos veces, cuándo salir y cuándo volver.</li>
+      <li><b>Cuesta tiempo y cabeza.</b> Diseñar alertas, mirar el mercado y decidir cada vez exige atención y disciplina, aunque un bot haga el aviso. Y es timing igual: inclinarse a small caps «porque aguantan mejor las caídas» o entrar cuando algo toca cierto valor también es apostar a un momento.</li>
+    </ul>
+    <div id="timing-evidence"><div class="skeleton"></div></div>
+    <div class="citas">
+      <blockquote class="cita"><p>«El único valor de los pronosticadores bursátiles es hacer que los adivinos se vean bien.»</p><footer>Warren Buffett, carta a los accionistas de 1992 (traducción propia)</footer></blockquote>
+      <blockquote class="cita"><p>«Se ha perdido mucha más plata preparándose para las correcciones, o tratando de anticiparlas, que en las correcciones mismas.»</p><footer>Peter Lynch, atribuida (Worth, 1995; traducción propia)</footer></blockquote>
+      <blockquote class="cita"><p>«La gran plata no está en comprar y vender, sino en esperar.»</p><footer>Charlie Munger, atribuida (traducción propia)</footer></blockquote>
+      <blockquote class="cita sin-texto"><p>El CAPE sirve para estimar qué retorno esperar a 10-20 años, no para entrar y salir del mercado.</p><footer>Robert Shiller, idea general (parafraseada, no es cita textual)</footer></blockquote>
+    </div></section>
+  <section id="perfil-de-riesgo"><h2>Asignar según el perfil de riesgo</h2>
+    <p class="muted">Lo que decido no depende de cómo esté el mercado hoy. Reglas simples para definir la mezcla base:</p>
+    <ul class="theory-list">
+      <li><b>Tolerancia: la caída que aguanto sin vender.</b> Las acciones de EE.UU. tuvieron caídas de cerca de la mitad (2000-02, 2008-09). Si no aguanto perder más de −25%, algo cerca del 50% en acciones es lo máximo razonable; el resto va a renta fija o liquidez. La <a href="riesgo.html">calculadora de Riesgo</a> hace esa cuenta.</li>
+      <li><b>Capacidad: cuánto puedo permitirme perder.</b> Horizonte (cuándo necesito la plata), estabilidad de ingresos, deudas y colchón de emergencia. La capacidad pone el techo; la tolerancia, el piso de lo que de verdad voy a aguantar.</li>
+      <li><b>Regla de edad:</b> un punto de partida clásico es acciones = 100 − edad (o 110 − edad). Es una referencia gruesa, no una fórmula.</li>
+      <li><b>Mezcla fija y rebalanceo por reglas,</b> por calendario (una vez al año) o por bandas (cuando una clase se corre ±5 puntos), no por opinión. Rebalancear vende lo que subió y compra lo que bajó sin tener que predecir nada.</li>
+    </ul></section>
+  <section id="errores"><h2>Errores comunes de los inversores principiantes</h2>
+    <p class="muted lead">La mayoría no son de análisis sino de conducta: tocar de más, reaccionar a las emociones o complicar lo simple. Ordenados de los que más pesan en la asignación a los más generales.</p>
+    <div class="versus">
+      <div class="card"><h3>Sobre el mercado</h3><ul>
+        <li><b>Hacer market timing.</b> Casi nadie lo logra de forma sostenida, y es mucho más fácil juzgar si un negocio es bueno que predecir su precio. Es el tema de la primera sección.</li>
+        <li><b>Seguir a la manada.</b> Asustarse cuando los demás se asustan y entusiasmarse cuando se entusiasman. Si todos coinciden con tu última idea, probablemente ya está en el precio.</li>
+        <li><b>Comprar algo porque subió o es popular.</b> Haber subido mucho no lo vuelve una buena inversión; muchas veces lo vuelve más riesgosa (acciones meme, cannabis en 2018).</li>
+        <li><b>Creer que el pasado se repite.</b> Elegir un ETF o una acción por su rendimiento histórico: «rendimientos pasados no garantizan resultados futuros».</li></ul></div>
+      <div class="card"><h3>De conducta</h3><ul>
+        <li><b>Mirar el portafolio todo el tiempo.</b> Ver las cotizaciones a cada rato no cambia el resultado y sí empuja a tocar de más y a decidir con estrés.</li>
+        <li><b>Vender por pánico.</b> Una caída del precio no es motivo para vender; sí lo es que el negocio deje de ser atractivo. Quien vendió el −29% de Microsoft en febrero de 2020 lo cristalizó, y quien se quedó lo recuperó.</li>
+        <li><b>Apegarse al precio de compra.</b> Lo único que importa hoy es el desempeño futuro probable, no a cuánto compraste. Ayuda definir el criterio de venta de antemano.</li>
+        <li><b>Sesgo de confirmación.</b> Interpretar toda la información nueva para sostener lo que ya pensaba. Conviene sopesar a favor y en contra, y anotar por qué se tiene cada posición.</li>
+        <li><b>Los errores de omisión.</b> No hacer algo que sabía hacer. A veces el mayor error es no actuar: quedarse afuera esperando el momento perfecto.</li>
+        <li><b>Parálisis por análisis.</b> Postergar el empezar a invertir por seguir analizando.</li></ul></div>
+      <div class="card"><h3>De la cartera</h3><ul>
+        <li><b>Usar mucho apalancamiento.</b> Es jugar a la ruleta rusa: según Morningstar, 55% de los ETF apalancados terminó cerrando y 17% perdió más de 98% de su valor.</li>
+        <li><b>Invertir en lo que no se entiende.</b> Cuando cae 50%, no saber qué hace la empresa impide distinguir una oportunidad de un problema.</li>
+        <li><b>Complicar lo simple.</b> Las ideas simples dan resultados excepcionales a largo plazo; la acrobacia matemática rara vez se premia en inversiones.</li>
+        <li><b>Concentrarse en un solo mercado, o diversificar de más.</b> Todo en EE.UU. deja afuera el resto del mundo; muchas posiciones diluyen las ideas buenas.</li>
+        <li><b>Mezclar ETFs diversificados con ETFs temáticos o sectoriales.</b> Los primeros sirven para invertir pasivo a largo plazo; los segundos son apuestas más riesgosas.</li>
+        <li><b>Perseguir dividendos altos.</b> Preferir ETFs de distribución a los de acumulación: los dividendos pagan impuestos antes de reinvertirse.</li></ul></div>
+    </div></section>
+  <section id="valor-de-mercado"><h2>Valor de mercado hoy (referencia)</h2>
+    <p class="muted">Sirve para ubicarse y ver qué caída podría venir, no para decidir la asignación. No decido con esto; lo dejo como contexto.</p>
+    <h3>CAPE mundial</h3><div id="cape-world"></div>
+    <h3>Retorno típico del S&amp;P 500 según el CAPE de partida</h3><div id="cape-forward"></div>
+    <h3>Clima del mercado</h3>
+    <p class="muted">Termómetros del contexto. El percentil: qué parte de su historia estuvo igual o más abajo que hoy.</p><div id="macro" class="grid"></div></section>
+  <section id="cuanta-renta-variable"><h2>Simulador: ¿qué pasaba con cada mezcla, según el CAPE de partida?</h2>
+    <p class="muted">Es la misma historia de la tabla de arriba, probando mezclas de acciones y letras. Un ejercicio para ver cuánto pesa el CAPE de partida frente a tener acciones, no una recomendación: el argumento está en la primera sección.</p>
+    <div id="cape-alloc"></div></section>
   <section><h2>Acciones vs. renta fija</h2>
+    <p class="note-timing muted"><b>Ojo:</b> de acá para abajo, los ratios, las tasas y las alertas son mirar el mercado para inclinar la cartera, o sea, timing. Quedan como referencia; la asignación base se decide arriba.</p>
     <p class="muted">Cuánto rindió cada uno en 1, 3 y 5 años (en negrita, el que ganó) y las dos líneas desde el mismo punto: ambas arrancan en 100.</p>
     <details class="example"><summary>Cómo se lee</summary>
       <p class="muted">A largo plazo las acciones rinden más que los bonos y las letras (esa es su prima por el riesgo), así que su ratio sube casi siempre y su nivel no dice nada contra la media. Por eso no se mira el ratio: se comparan los retornos de cada uno en períodos que elegís. Si las acciones ganan en los tres, vienen mejor en todos los horizontes; si ganan en uno solo, la ventaja depende del plazo. Es historia, no una predicción. En la base 100 se ve el camino: si una línea está arriba de la otra, esa ganó desde el punto de partida.</p></details>
@@ -21,14 +89,4 @@ scripts: dashboard
     <p class="muted">Retornos mensuales, 3 años: menos de 0,3 diversifica; más de 0,7 es casi lo mismo.</p>
     <div id="corr-vs"></div>
     <p class="muted"><a href="correlacion.html">Ver la tabla con todas las correlaciones →</a></p></section>
-  <section id="cuanta-renta-variable"><h2>¿Cuánta renta variable conviene, según el CAPE?</h2>
-    <div class="card aviso"><h3>Antes de mirar el CAPE: por qué no sirve para decidir cuánta renta variable tener</h3>
-    <ul>
-      <li><b>No dice cuándo.</b> Un CAPE alto no significa que el mercado vaya a caer el año que viene: puede quedarse alto muchos años y el S&amp;P seguir subiendo. La relación aparece a 5-10 años, no a 1.</li>
-      <li><b>Aun con el timing perfecto, la ganancia extra es modesta,</b> y salirse a destiempo cuesta más: te perdés los años buenos.</li>
-      <li><b>Pocos casos.</b> Son unos pocos ciclos con meses muy parecidos entre sí; el percentil además mira toda la historia, incluido lo que vino después. Es descriptivo, no un backtest.</li>
-      <li><b>El número cambia de significado.</b> Con tasas bajas, otra composición del índice (más tecnología) o otras reglas contables, un CAPE alto puede ser lo normal de la época.</li>
-    </ul>
-    <p><b>Lo que sí tiene sentido.</b> Lo que me importa es el retorno a 5 o 10 años, y ese se decide con la cartera de hoy: ahí el CAPE es información coherente para elegir cuánto tener, aunque no sirva para entrar y salir. Y como no miro el mercado todo el tiempo, no caigo en el «debería haber entrado cuando estaba barato». Es la idea que se atribuye a Peter Lynch: un inversionista pierde más plata esperando la caída que por la caída en sí misma.</p>
-    <p><b>Entonces, ¿para qué lo miro?</b> Para ubicarme y para ver qué asignación aguantaría tranquilo, no para predecir. Lo único que sí gano es sacar la emoción: los datos se actualizan solos y las alertas ya definidas me avisan cuando hay que actuar, así que no miro el mercado todo el tiempo ni decido por miedo o codicia.</p></div><div id="cape-alloc"></div></section>
 </main>

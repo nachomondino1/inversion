@@ -5,11 +5,8 @@
 // Páginas de consulta ocasional: no van en la navbar sino en el pie.
 const FOOTER = [["riesgo.html", "Riesgo", "¿cuánta caída aguanto?"], ["correlacion.html", "Todas las correlaciones", "tabla completa"], ["graficos.html", "Gráficos", "opciones, pros y contras"], ["reglas.html", "Reglas de alerta", "cuándo avisa y por qué"]];
 const SECTIONS = [
-  ["Valor de mercado", "¿está caro o barato el mercado?", [
-    ["valuacion.html", "Valor de mercado", "¿está caro o barato el mercado?"],
-  ]],
   ["Asset allocation", "¿cuánto en cada clase de activo?", [
-    ["clases.html", "Entre clases", "¿cuánto en cada clase y se mueven distinto?"],
+    ["clases.html", "Asset allocation", "¿cuánto en cada clase y con qué criterio?"],
   ]],
   ["Renta variable", "¿en qué países, sectores y tamaños?", [
     ["pais.html", "País", "¿en qué países?"],

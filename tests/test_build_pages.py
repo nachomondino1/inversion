@@ -56,7 +56,7 @@ class SitioGenerado(unittest.TestCase):
 
     def test_los_redirects_van_a_paginas_reales(self):
         for old, new in REDIRECTS.items():
-            self.assertIn(new, self.names)
+            self.assertIn(new.split("#")[0], self.names)
             self.assertIn(f'url={new}"', (self.out / old).read_text())
 
     def test_regenerar_no_toca_lo_que_no_cambio(self):
