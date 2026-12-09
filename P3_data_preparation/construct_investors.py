@@ -83,8 +83,8 @@ def build(sources: dict) -> dict:
 
 
 def main():
-    total, price = read_dated_csv(config.PRICES_CSV)[KEY], read_dated_csv(config.PRICE_ONLY_CSV)[KEY]
-    data = build({"total": ("Retorno total (con dividendos), desde 1988", total), "price": ("Solo precio, desde 1927", price)})
+    total = read_dated_csv(config.PRICES_CSV)[KEY]
+    data = build({"total": ("Retorno total (con dividendos), desde 1988", total)})
     write_json(config.INVESTORS_JSON, data)
     print(f"OK investors -> {config.INVESTORS_JSON.relative_to(config.ROOT)}")
 

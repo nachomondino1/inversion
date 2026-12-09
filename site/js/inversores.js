@@ -36,12 +36,10 @@ loadJSON("investors").then(inv => {
   $("inv-contrib").textContent = money(inv.contrib);
   const draw = () => {
     const src = inv.sources[st.src], hz = src.horizons[st.h];
-    show("inv-controls", `<label>Datos <select id="inv-src">${Object.entries(inv.sources).map(([k, v]) => `<option value="${k}"${k === st.src ? " selected" : ""}>${v.label}</option>`).join("")}</select></label>
-      <label>Ventana <select id="inv-h">${Object.keys(src.horizons).map(h => `<option value="${h}"${h === st.h ? " selected" : ""}>${h} años</option>`).join("")}</select></label>`);
+    show("inv-controls", `<label>Ventana <select id="inv-h">${Object.keys(src.horizons).map(h => `<option value="${h}"${h === st.h ? " selected" : ""}>${h} años</option>`).join("")}</select></label>`);
     show("inv-summary", invSummary(inv, hz, +st.h));
     show("inv-facts", invFacts(hz.summary));
     show("inv-window", invWindow(inv, hz, st.start));
-    $("inv-src").addEventListener("change", e => { st.src = e.target.value; st.start = null; draw(); });
     $("inv-h").addEventListener("change", e => { st.h = e.target.value; st.start = null; draw(); });
     $("inv-start").addEventListener("change", e => { st.start = +e.target.value; draw(); });
   };
