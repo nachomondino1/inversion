@@ -67,3 +67,25 @@ jobs:
     environment: github-pages
     steps:
       - uses: actions/deploy-pages@v4
+
+  # Aviso por Telegram si falla la corrida programada (el cron corre sin que yo
+  # lo mire). Usa los mismos secrets TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID; si
+  # faltan, el paso se saltea sin romper nada.
+  avisar-error:
+    needs: [build, deploy]
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Avisar por Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then
+            echo "Faltan los secrets de Telegram: no se manda el aviso."
+            exit 0
+          fi
+          curl -sS --fail -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=inversion: falló el update-and-deploy programado. ${RUN_URL}"
