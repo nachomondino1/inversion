@@ -209,7 +209,34 @@ def cape_forward(world: pd.Series, sp: pd.Series, dd_min: float = -0.20) -> list
     return out
 
 
-def cape_stats(cape: pd.DataFrame, sp: pd.Series = None) -> dict:
+EQUITY_MIXES = (100, 80, 60, 40, 20, 0)   # % en renta variable de cada asignación; el resto va a letras
+BUCKETS = ((0, 50), (50, 75), (75, 100))  # tramos de percentil del CAPE mundial al empezar
+
+
+def cape_allocation(world: pd.Series, stocks_tr: pd.Series, cash_yield: pd.Series) -> dict:
+    """Retorno anualizado a 1/3/5 años de cada mezcla acciones/letras, según el tramo de percentil del CAPE mundial al empezar.
+    Acciones = S&P 500 retorno total (desde 1988); renta fija = letras de 3 meses (tasa devengada mes a mes); mezcla
+    rebalanceada cada mes. Por celda: mediana, peor caso y % de veces que terminó en pérdida. Descriptivo, no un backtest estricto."""
+    m = stocks_tr.resample("ME").last().dropna()
+    rs = m.pct_change()
+    rc = (cash_yield.resample("ME").mean().shift(1) / 1200).reindex(m.index)  # tasa del mes anterior, en retorno mensual
+    w = world.copy(); w.index = w.index + pd.offsets.MonthEnd(0)
+    pct = (w.rank(pct=True) * 100)
+    out = {"mixes": list(EQUITY_MIXES), "from": m.index[0].strftime("%Y-%m"),
+           "buckets": [{"lo": lo, "hi": hi, "cape_hi": round(float(w[pct <= hi].max()), 1)} for lo, hi in BUCKETS], "cells": {}}
+    for eq in EQUITY_MIXES:
+        cum = (1 + (eq / 100 * rs + (1 - eq / 100) * rc)).fillna(1).cumprod()
+        for y in FWD_YEARS:
+            fwd = (cum.shift(-12 * y) / cum - 1).reindex(pct.index)
+            for i, (lo, hi) in enumerate(BUCKETS):
+                sel = fwd[(pct > lo if lo else pct >= 0) & (pct <= hi) & (pct.index >= m.index[1])].dropna()
+                ann = (1 + sel) ** (1 / y) - 1
+                out["cells"][f"{eq}|{y}|{i}"] = {"n": int(len(sel)), "median": round(float(ann.median()), 4),
+                                                  "worst": round(float(ann.min()), 4), "loss": round(float((sel < 0).mean()), 3)} if len(sel) else None
+    return out
+
+
+def cape_stats(cape: pd.DataFrame, sp: pd.Series = None, alloc_inputs: tuple = None) -> dict:
     last = cape.dropna(how="all").iloc[-1]
     countries = []
     for col in cape.columns:
@@ -232,7 +259,8 @@ def cape_stats(cape: pd.DataFrame, sp: pd.Series = None) -> dict:
                 "p10": round(float(q[.1]), 2), "p25": round(float(q[.25]), 2), "p75": round(float(q[.75]), 2), "p90": round(float(q[.9]), 2),
                 "since": world.index[0].strftime("%Y"), "date": world.index[-1].strftime("%Y-%m-%d"),
                 "skew": round(float(world.skew()), 2), "kurt": round(float(world.kurt()), 2),
-                "forward": cape_forward(world, sp) if sp is not None else []}
+                "forward": cape_forward(world, sp) if sp is not None else [],
+                "allocation": cape_allocation(world, *alloc_inputs) if alloc_inputs else None}
     return {
         "world_calc": calc,
         "date": last.name.strftime("%Y-%m-%d"), "countries": countries,
@@ -274,7 +302,9 @@ def build() -> dict:
     if config.MACRO_CSV.exists():
         out["macro"] = macro_stats(read_dated_csv(config.MACRO_CSV), wl.get("macro", []))
     if config.CAPE_CSV.exists():
-        out["cape"] = cape_stats(read_dated_csv(config.CAPE_CSV), price_only["SP500"].dropna())
+        macro = read_dated_csv(config.MACRO_CSV) if config.MACRO_CSV.exists() else None
+        alloc = (prices["SP500"].dropna(), macro["US3M"].dropna()) if macro is not None and "US3M" in macro else None
+        out["cape"] = cape_stats(read_dated_csv(config.CAPE_CSV), price_only["SP500"].dropna(), alloc)
     return out
 
 

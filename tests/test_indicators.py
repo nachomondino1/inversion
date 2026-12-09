@@ -5,7 +5,7 @@ from unittest import mock
 import numpy as np
 import pandas as pd
 
-from P3_data_preparation.construct_indicators import (asset_stats, cape_forward, macro_stats, pctile, period_return, ratio_stats,
+from P3_data_preparation.construct_indicators import (asset_stats, cape_allocation, cape_forward, macro_stats, pctile, period_return, ratio_stats,
                                                       reverts_to_mean, size_episodes)
 
 
@@ -84,6 +84,18 @@ class CapeMundial(unittest.TestCase):
         self.assertEqual(out[0]["cape_cut"], 48.0)                             # el corte p50 equivale a CAPE <= 48
         self.assertEqual(barato["1"]["n"], 48)                                 # los 48 meses baratos tienen todos 1 año de futuro
         self.assertIsNone(out[0]["rows"][2]["5"])                              # los meses caros no tienen 5 años de futuro
+
+
+    def test_asignacion_por_mezcla_y_tramo(self):
+        idx = pd.bdate_range("2000-01-03", periods=2000)
+        stocks = pd.Series(100 * 1.0005 ** np.arange(len(idx)), index=idx)        # sube parejo
+        cash = pd.Series(0.0, index=idx)                                          # letras que no rinden
+        world = pd.Series(np.arange(1, 97, dtype=float), index=pd.date_range("2000-01-31", periods=96, freq="ME"))
+        a = cape_allocation(world, stocks, cash)
+        self.assertEqual(a["mixes"][0], 100)
+        r100, r50, r0 = (a["cells"][f"{e}|1|0"]["median"] for e in (100, 40, 0))
+        self.assertGreater(r100, r50); self.assertAlmostEqual(r0, 0.0, places=6)   # más acciones, más retorno; sin acciones, nada
+        self.assertEqual(a["cells"]["100|1|0"]["loss"], 0.0)
 
 
 class CaidasPorTamano(unittest.TestCase):

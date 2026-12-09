@@ -1,7 +1,7 @@
 // Páginas con datos de indicators.json (Mercado, Asset allocation, Renta variable): arma cada bloque y lo cablea. Usa js/lib.js.
 // Qué ratios va en cada caja de las páginas (claves de common/watchlist.yaml).
 const RATIO_BOXES = {"ratios-renta-fija": ["SP500_TLT", "SP500_SGOV"], "ratios-commodities": ["SP500_GOLD", "SP500_SILVER"], "ratios-oro": ["GOLD_SILVER", "BTC_GOLD"], "ratios-rv": ["US_EXUS"], "ratios-tamano": ["IJH_SP500", "IWM_SP500"], "ratios-sector": ["XLK_SP500", "XLV_SP500", "XLF_SP500", "XLE_SP500"], "ratios-industria": ["SMH_SP500", "IHAK_SP500", "CIBR_SP500"]};
-const IDS = ["assets", "size-falls", "corr-vs", ...Object.keys(RATIO_BOXES), "macro", "rates", "cape-world", "cape-forward", "cape", "corr", "div-country", "div-sector", "div-size", "corr-countries"];
+const IDS = ["assets", "size-falls", "corr-vs", ...Object.keys(RATIO_BOXES), "macro", "rates", "cape-world", "cape-forward", "cape-alloc", "cape", "corr", "div-country", "div-sector", "div-size", "corr-countries"];
 showAll(IDS, LOADING);
 // CAGR: retorno total de un período de `years` años -> retorno anualizado.
 const cagr = (total, years) => total == null ? null : (1 + total) ** (1 / years) - 1;
@@ -217,6 +217,34 @@ function sizeFalls(eps, names) {
     <tbody>${eps.map(e => `<tr><td>${e.name} <span class="muted">${e.from === e.to ? e.from : e.from + "-" + e.to}</span></td>${keys.map(k => cell(e.assets[k])).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
+// Mezclas acciones/letras según el CAPE de partida: la misma historia que la tabla de arriba, pero probando cuánto poner en renta variable.
+const ALLOC_METRICS = {median: ["Retorno típico por año", "la mediana (el caso del medio)"], worst: ["Peor caso por año", "el peor de todos los períodos"], loss: ["Veces que terminó en pérdida", "% de los períodos que terminaron por debajo de donde empezaron"]};
+function capeAllocation(c) {
+  const a = c.world_calc?.allocation;
+  if (!a) return "";
+  const st = {y: "5", metric: "median"}, now = c.world_calc.pctile;
+  const cur = a.buckets.findIndex(b => now > b.lo && now <= b.hi);
+  const cell = (v, metric) => !v ? "–" : metric === "loss" ? `<span class="${v.loss > .25 ? "down" : ""}">${Math.round(v.loss * 100)}%</span>` : pct(v[metric], 1);
+  const draw = () => {
+    const head = a.buckets.map((b, i) => `<th${i === cur ? ' class="now"' : ""}>${i === cur ? "Hoy: " : ""}CAPE ${i === 0 ? "≤ " + fmtNum(b.cape_hi) : i === a.buckets.length - 1 ? "> " + fmtNum(a.buckets[i - 1].cape_hi) : fmtNum(a.buckets[i - 1].cape_hi) + " a " + fmtNum(b.cape_hi)}<br><span class="muted">percentil ${b.lo ? b.lo + "-" : "≤ "}${b.hi}</span></th>`).join("");
+    const rows = a.mixes.map(eq => `<tr><td>${eq}% acciones · ${100 - eq}% letras</td>${a.buckets.map((_, i) => `<td${i === cur ? ' class="now"' : ""}>${cell(a.cells[`${eq}|${st.y}|${i}`], st.metric)}</td>`).join("")}</tr>`).join("");
+    const n = a.buckets.map((_, i) => a.cells[`100|${st.y}|${i}`]?.n ?? 0);
+    $("alloc-table").innerHTML = `<div class="table-wrap"><table><thead><tr><th>Asignación</th>${head}</tr></thead><tbody>${rows}<tr><td class="muted">Meses de historia</td>${n.map(x => `<td class="muted">${x}</td>`).join("")}</tr></tbody></table></div>
+      <p class="muted note">${ALLOC_METRICS[st.metric][0]}: ${ALLOC_METRICS[st.metric][1]}, empezando en cada tramo de CAPE y mirando ${st.y} ${st.y === "1" ? "año" : "años"} adelante.</p>`;
+  };
+  setTimeout(() => {
+    $("alloc-y").addEventListener("change", e => { st.y = e.target.value; draw(); });
+    $("alloc-m").addEventListener("change", e => { st.metric = e.target.value; draw(); });
+    draw();
+  });
+  return `<p class="muted">¿Cómo le habría ido a cada mezcla de acciones (S&amp;P 500, retorno total) y letras del Tesoro de 3 meses (rebalanceada cada mes) según qué tan caro estaba el CAPE mundial al empezar? Un CAPE alto no avisa una caída cercana, pero a 3-5 años suele pesar: la tabla muestra cuánto.</p>
+    <div class="calc-controls"><label>Mirando<select id="alloc-y">${[1, 3, 5].map(y => `<option value="${y}"${y == 5 ? " selected" : ""}>${y} ${y === 1 ? "año" : "años"} adelante</option>`).join("")}</select></label>
+      <label>Mostrar<select id="alloc-m">${Object.entries(ALLOC_METRICS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select></label></div>
+    <div id="alloc-table"></div>
+    <p class="muted note">Datos desde ${a.from} (cuando empieza el retorno total del S&amp;P 500): casi 40 años y solo unos pocos ciclos, con los meses vecinos muy parecidos entre sí. Sin comisiones ni impuestos, y las letras rinden según la tasa de cada época. Es historia, no una promesa.</p>`;
+}
+
+
 loadJSON("indicators").then(d => {
   show("updated", `Actualizado: ${d.generated} (${hace(d.generated)})`);
   const byKey = Object.fromEntries(d.assets.map(a => [a.key, a])), names = Object.fromEntries(d.assets.map(a => [a.key, a.name]));
@@ -226,7 +254,7 @@ loadJSON("indicators").then(d => {
   const rates = ["US10Y", "CURVE"];  // tasas: van en Asset allocation (acciones vs. bonos); el resto del clima, en Valor de mercado
   if ($("macro")) show("macro", d.macro && macroCards(d.macro.filter(m => !rates.includes(m.key))));
   if ($("rates")) show("rates", d.macro && macroCards(d.macro.filter(m => rates.includes(m.key))));
-  for (const [id, fn] of [["cape-world", capeNow], ["cape-forward", capeForward]]) if ($(id)) show(id, d.cape && fn(d.cape));
+  for (const [id, fn] of [["cape-world", capeNow], ["cape-forward", capeForward], ["cape-alloc", capeAllocation]]) if ($(id)) show(id, d.cape && fn(d.cape));
   if (d.cape && $("cape")) { show("cape", cape(d.cape)); wireCape(d.cape); }
   show("corr", corr(d.correlations));
   if ($("corr-vs")) {

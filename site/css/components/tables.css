@@ -32,3 +32,4 @@ td.diff{font-weight:600}
 .table-wrap.text th,.table-wrap.text td{text-align:left}
 /* encabezado de dos filas: el primer título de la segunda fila no es la columna fija de la izquierda */
 thead tr+tr th:first-child{text-align:right;position:static}
+th.now,td.now{background:var(--accent-soft)}

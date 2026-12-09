@@ -99,3 +99,4 @@ details.example>summary:hover{text-decoration:underline}
 details.method{margin:10px 0 18px}
 details.method summary{cursor:pointer;font-weight:600;color:var(--accent)}
 details.method ul{padding-left:20px}
+.calc-controls select{justify-self:start;min-width:14rem}
