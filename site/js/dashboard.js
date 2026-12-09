@@ -144,13 +144,14 @@ function capeNow(c) {
     ${spark(c.world.dates, c.world.values, {levels: [w.p10, w.p25, w.median, w.p75, w.p90]})}</div>`;
 }
 // Retorno del S&P 500 después, según qué tan caro estaba el CAPE: un bloque por "cuándo" (cualquier momento / con el S&P en caída) y, adentro, una tabla por corte de percentil.
+const FWD = [1, 3, 5, 10, 15];  // horizontes de la tabla de retornos siguientes (claves de cape_forward)
 function capeForward(c) {
   const w = c.world_calc;
   if (!w) return "";
-  const table = (t, dd, tag) => `<h5>${tag} · Cortando en el percentil ${t.cut}</h5><div class="table-wrap"><table><thead><tr><th>CAPE mundial</th><th>Meses</th><th>Retorno 1 año</th><th>Retorno 3 años</th><th>Retorno 5 años</th></tr></thead><tbody>${t.rows.filter(r => r.dd === dd).map((r, i) =>
-    `<tr><td>${r.label} <span class="muted">(CAPE ${i ? ">" : "≤"} ${fmtNum(t.cape_cut)})</span></td><td>${r.n}</td>${["1", "3", "5"].map(y => `<td>${r[y] ? pct(r[y].median) : "–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const table = (t, dd, tag) => `<h5>${tag} · Cortando en el percentil ${t.cut}</h5><div class="table-wrap"><table><thead><tr><th rowspan="2">CAPE mundial</th><th rowspan="2">Meses</th><th colspan="${FWD.length}" style="text-align:center">Retorno acumulado a…</th></tr><tr>${FWD.map(y => `<th>${y} ${y === 1 ? "año" : "años"}</th>`).join("")}</tr></thead><tbody>${t.rows.filter(r => r.dd === dd).map((r, i) =>
+    `<tr><td>${r.label} <span class="muted">(CAPE ${i ? ">" : "≤"} ${fmtNum(t.cape_cut)})</span></td><td>${r.n}</td>${FWD.map(y => `<td>${r[y] ? pct(r[y].median) : "–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   const block = (letter, title, dd) => `<h4>${letter}. ${title}</h4>${w.forward.map((t, i) => table(t, dd, letter + (i + 1))).join("")}`;
-  return `<p class="muted">Si el CAPE mundial estaba caro o barato en un mes, ¿cómo le fue al S&amp;P 500 (solo precio) 1, 3 y 5 años después? Cada tabla separa los meses según el percentil del CAPE de ese mes: el retorno es la mediana (el caso del medio). Es orientativo, no una promesa.</p>
+  return `<p class="muted">Si el CAPE mundial estaba caro o barato en un mes, ¿cómo le fue al S&amp;P 500 (solo precio) 1, 3, 5, 10 y 15 años después? Cada tabla separa los meses según el percentil del CAPE de ese mes: el retorno es la mediana (el caso del medio). Es orientativo, no una promesa.</p>
     <details class="method"><summary>Cómo se calcula y qué tener en cuenta</summary>
       <p class="muted">Para cada mes desde 1982 se toma el CAPE mundial de ese mes (el CAPE de partida) y su percentil dentro de toda la historia del CAPE mundial. Después se mide el retorno del S&amp;P 500 desde ese mes hasta 1, 3 y 5 años más tarde. Los meses se agrupan según el percentil de partida: «≤ 50» es la mitad más barata de la historia y «&gt; 50» la mitad más cara; lo mismo con el corte en 75. Cada tabla muestra la mediana de esos retornos.</p>
       <ul class="muted">
@@ -218,6 +219,20 @@ function sizeFalls(eps, names) {
 }
 
 // Mezclas acciones/letras según el CAPE de partida: la misma historia que la tabla de arriba, pero probando cuánto poner en renta variable.
+// Resumen para el CAPE de hoy: una fila por horizonte con la mezcla de mayor retorno típico, comparada con 100% acciones.
+function allocSummary(a, cur) {
+  if (cur < 0) return "";
+  const rows = [1, 3, 5, 10, 15, 20].map(y => {
+    const cells = a.mixes.map(eq => [eq, a.cells[`${eq}|${y}|${cur}`]]).filter(([, c]) => c);
+    if (!cells.length) return "";
+    const [eq, c] = cells.reduce((b, x) => x[1].median > b[1].median ? x : b);
+    const all = a.cells[`100|${y}|${cur}`];
+    return `<tr><td>${y} ${y === 1 ? "año" : "años"}</td><td>${eq}% acciones · ${100 - eq}% letras</td><td>${(c.median * 100).toFixed(1)}%</td><td>${all ? (all.median * 100).toFixed(1) + "%" : "–"}</td><td>${c.n}</td></tr>`;
+  }).join("");
+  return `<h4>Con el CAPE de hoy, según el horizonte</h4>
+    <div class="table-wrap"><table><thead><tr><th>Horizonte</th><th>Mezcla de mayor retorno típico</th><th>Retorno por año</th><th>Con 100% acciones</th><th>Meses</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
 const ALLOC_METRICS = {median: ["Retorno típico por año", "la mediana (el caso del medio)"], worst: ["Peor caso por año", "el peor de todos los períodos"], loss: ["Veces que terminó en pérdida", "% de los períodos que terminaron por debajo de donde empezaron"]};
 function capeAllocation(c) {
   const a = c.world_calc?.allocation;
@@ -234,7 +249,7 @@ function capeAllocation(c) {
     $("alloc-best").innerHTML = best[cur] == null ? "" : `Con el CAPE de hoy, la mezcla de <b>mayor retorno típico a ${st.y} ${st.y === "1" ? "año" : "años"}</b> fue <b>${best[cur]}% acciones · ${100 - best[cur]}% letras</b>: ${(bc.median * 100).toFixed(1)}% por año, en ${bc.n} meses de historia. Marcada en la tabla en cada columna.`;
     const n = a.buckets.map((_, i) => a.cells[`100|${st.y}|${i}`]?.n ?? 0);
     $("alloc-table").innerHTML = `<div class="table-wrap"><table><thead><tr><th>${ALLOC_METRICS[st.metric][0]}<br><span class="muted">${st.y} ${st.y === "1" ? "año" : "años"} adelante</span></th>${head}</tr></thead><tbody>${rows}<tr><td class="muted">Meses de historia</td>${n.map(x => `<td class="muted">${x}</td>`).join("")}</tr></tbody></table></div>
-      <p class="muted note">${ALLOC_METRICS[st.metric][0]}: ${ALLOC_METRICS[st.metric][1]}, empezando en cada tramo de CAPE y mirando ${st.y} ${st.y === "1" ? "año" : "años"} adelante.</p>`;
+      <p class="muted note">${ALLOC_METRICS[st.metric][0]}: ${ALLOC_METRICS[st.metric][1]}, empezando en cada tramo de CAPE y mirando ${st.y} ${st.y === "1" ? "año" : "años"} adelante.${+st.y >= 10 ? ` <b>A ${st.y} años casi no hay períodos independientes:</b> con datos desde ${a.from.slice(0, 4)} caben ${(2026 - a.from.slice(0, 4)) / st.y < 2 ? "menos de dos" : "pocos"}, y los meses vecinos comparten casi todo su retorno.` : ""}</p>`;
   };
   setTimeout(() => {
     $("alloc-y").addEventListener("change", e => { st.y = e.target.value; draw(); });
@@ -242,11 +257,12 @@ function capeAllocation(c) {
     draw();
   });
   return `<p class="muted">¿Cómo le habría ido a cada mezcla de acciones (S&amp;P 500, retorno total) y letras del Tesoro de 3 meses (rebalanceada cada mes) según qué tan caro estaba el CAPE mundial al empezar? Un CAPE alto no avisa una caída cercana, pero a 3-5 años suele pesar: la tabla muestra cuánto.</p>
-    <div class="calc-controls"><label>Mirando<select id="alloc-y">${[1, 3, 5, 10].map(y => `<option value="${y}"${y == 5 ? " selected" : ""}>${y} ${y === 1 ? "año" : "años"} adelante</option>`).join("")}</select></label>
+    <div class="calc-controls"><label>Mirando<select id="alloc-y">${[1, 3, 5, 10, 15, 20].map(y => `<option value="${y}"${y == 5 ? " selected" : ""}>${y} ${y === 1 ? "año" : "años"} adelante</option>`).join("")}</select></label>
       <label>Mostrar<select id="alloc-m">${Object.entries(ALLOC_METRICS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select></label></div>
+    ${allocSummary(a, cur)}
     <p id="alloc-best" class="verdict accent"></p>
     <div id="alloc-table"></div>
-    <p class="muted note">Datos desde ${a.from} (cuando empieza el retorno total del S&amp;P 500): casi 40 años y solo unos pocos ciclos, con los meses vecinos muy parecidos entre sí. Sin comisiones ni impuestos, y las letras rinden según la tasa de cada época. Es historia, no una promesa.</p>
+    <p class="muted note">Datos desde ${a.from} (cuando empieza el retorno total del S&amp;P 500): casi 40 años y solo unos pocos ciclos, con los meses vecinos muy parecidos entre sí. Cada mezcla se mantiene fija todo el período: no compara trayectorias (por ejemplo, más letras al principio y más acciones después), así que la «mejor» es la mejor mezcla constante, no la mejor secuencia. Sin comisiones ni impuestos, y las letras rinden según la tasa de cada época. Es historia, no una promesa.</p>
     <p class="muted note">Ojo con la columna de hoy: el tramo caro es, en la práctica, un solo ciclo (la burbuja de fines de los 90), así que la «mejor mezcla» ahí describe ese episodio, no una regla. No es una recomendación personalizada.</p>`;
 }
 

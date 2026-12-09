@@ -181,11 +181,11 @@ def size_episodes(prices: pd.DataFrame, keys=SIZE_KEYS, episodes=EPISODES) -> li
 
 
 CUTS = (50, 75)          # cortes de percentil del CAPE mundial para la tabla de retornos siguientes
-FWD_YEARS = (1, 3, 5)
+FWD_YEARS = (1, 3, 5, 10, 15)
 
 
 def cape_forward(world: pd.Series, sp: pd.Series, dd_min: float = -0.20) -> list:
-    """Retorno mediano del S&P 500 (precio) a 1/3/5 años según el percentil del CAPE mundial ese mes, para cada corte de CUTS:
+    """Retorno mediano del S&P 500 (precio) a 1/3/5/10/15 años según el percentil del CAPE mundial ese mes, para cada corte de CUTS:
     por debajo o por encima del corte, en cualquier momento o con el S&P a `dd_min` o más debajo de su máximo.
     El percentil es sobre toda la historia del CAPE mundial (incluye el futuro: es descriptivo, no un backtest estricto)."""
     m = sp.resample("ME").last().dropna()
@@ -210,12 +210,12 @@ def cape_forward(world: pd.Series, sp: pd.Series, dd_min: float = -0.20) -> list
 
 
 EQUITY_MIXES = tuple(range(100, -1, -10))   # % en renta variable de cada asignación; el resto va a letras
-ALLOC_YEARS = (1, 3, 5, 10)
+ALLOC_YEARS = (1, 3, 5, 10, 15, 20)
 BUCKETS = ((0, 50), (50, 75), (75, 100))  # tramos de percentil del CAPE mundial al empezar
 
 
 def cape_allocation(world: pd.Series, stocks_tr: pd.Series, cash_yield: pd.Series) -> dict:
-    """Retorno anualizado a 1/3/5/10 años de cada mezcla acciones/letras, según el tramo de percentil del CAPE mundial al empezar.
+    """Retorno anualizado a 1/3/5/10/15/20 años de cada mezcla acciones/letras, según el tramo de percentil del CAPE mundial al empezar.
     Acciones = S&P 500 retorno total (desde 1988); renta fija = letras de 3 meses (tasa devengada mes a mes); mezcla
     rebalanceada cada mes. Por celda: mediana, peor caso y % de veces que terminó en pérdida. Descriptivo, no un backtest estricto."""
     m = stocks_tr.resample("ME").last().dropna()
