@@ -28,7 +28,7 @@ function invWindow(inv, hz, start) {
   const w = hz.windows.find(x => x.start === start) || hz.windows[hz.windows.length - 1];
   const top = Math.max(...inv.investors.map(i => w.final[i.key]));
   return `<label class="muted" for="inv-start">Ventana que empieza en </label><select id="inv-start">${hz.windows.map(x => `<option value="${x.start}"${x.start === w.start ? " selected" : ""}>${x.start} → ${x.end}</option>`).join("")}</select>
-    <div class="corr-list">${inv.investors.map(i => `<div class="corr-row"><span>${i.name}</span><span class="bar"><i style="width:${(w.final[i.key] / top * 100).toFixed(0)}%"></i></span><b class="num">${money(w.final[i.key])}</b><span class="muted">${mult(w.final[i.key] / (inv.contrib * (w.end - w.start + 1)))}</span></div>`).join("")}</div>`;
+    <div class="corr-list">${inv.investors.map(i => `<div class="corr-row inv-row"><span>${i.name}</span><span class="bar"><i style="width:${(w.final[i.key] / top * 100).toFixed(0)}%"></i></span><b class="num">${money(w.final[i.key])}</b><span class="muted num">${mult(w.final[i.key] / (inv.contrib * (w.end - w.start + 1)))}</span></div>`).join("")}</div>`;
 }
 
 loadJSON("investors").then(inv => {
