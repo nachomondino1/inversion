@@ -203,7 +203,7 @@ def cape_forward(world: pd.Series, sp: pd.Series, dd_min: float = -0.20) -> list
                 row = {"label": label, "dd": dd_on, "n": int(len(sel))}
                 for y in FWD_YEARS:
                     r = sel[y].dropna()
-                    row[str(y)] = {"n": int(len(r)), "median": round(float(r.median()), 4), "pos": round(float((r > 0).mean()), 3)} if len(r) else None
+                    row[str(y)] = {"n": int(len(r)), "median": round(float(r.median()), 4)} if len(r) else None
                 rows.append(row)
         out.append({"cut": cut, "rows": rows})
     return out

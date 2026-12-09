@@ -98,3 +98,6 @@ details.example>summary:hover{text-decoration:underline}
 .gauge-and{margin:6px 0 0;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}.gauge-key{font-size:.75rem;margin:8px 0}
 .rule-title{font-size:1.2rem;line-height:1.3;margin:0 0 6px}.rule-emoji{font-size:1.5rem;vertical-align:-2px}
 .rule-do{margin:10px 0;padding:8px 12px;background:var(--accent-soft);border-radius:var(--radius-sm)}
+details.method{margin:10px 0 18px}
+details.method summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details.method ul{padding-left:20px}

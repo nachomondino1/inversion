@@ -81,7 +81,7 @@ class CapeMundial(unittest.TestCase):
         self.assertEqual([c["cut"] for c in out], [50, 75])
         barato = out[0]["rows"][0]
         self.assertEqual((barato["label"], barato["dd"]), ("Percentil ≤ 50", False))
-        self.assertEqual(barato["1"]["pos"], 0.25)                             # de los 48 meses baratos, solo 12 (los últimos) vieron al S&P duplicarse al año
+        self.assertEqual(barato["1"]["n"], 48)                                 # los 48 meses baratos tienen todos 1 año de futuro
         self.assertIsNone(out[0]["rows"][2]["5"])                              # los meses caros no tienen 5 años de futuro
 
 

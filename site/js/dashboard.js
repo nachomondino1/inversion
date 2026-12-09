@@ -147,13 +147,19 @@ function capeNow(c) {
 function capeForward(c) {
   const w = c.world_calc;
   if (!w) return "";
-  const table = (t, dd) => `<h4>Cortando en el percentil ${t.cut}</h4><div class="table-wrap"><table><thead>
-    <tr><th rowspan="2">CAPE mundial</th><th rowspan="2">Meses</th><th colspan="3">Retorno típico (mediana)</th><th colspan="3">Veces que subió</th></tr>
-    <tr><th>1 año</th><th>3 años</th><th>5 años</th><th>1 año</th><th>3 años</th><th>5 años</th></tr></thead><tbody>${t.rows.filter(r => r.dd === dd).map(r =>
-    `<tr><td>${r.label}</td><td>${r.n}</td>${["1", "3", "5"].map(y => `<td>${r[y] ? pct(r[y].median) : "–"}</td>`).join("")}${["1", "3", "5"].map(y => `<td>${r[y] ? Math.round(r[y].pos * 100) + "%" : "–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-  const block = (title, dd) => `<h3>${title}</h3>${w.forward.map(t => table(t, dd)).join("")}`;
-  return `<p class="muted">Qué hizo el S&amp;P 500 (solo precio) 1, 3 y 5 años después de cada mes, según el percentil del CAPE mundial de ese mes. «Retorno típico» es la mediana; «veces que subió» es el % de casos con retorno positivo. Desde 1982: son pocos episodios independientes (2001-05, 2008-09, 2020, 2022), así que es orientativo, no una promesa. Ojo con las filas de pocos meses: son una sola crisis. Las alertas de compra usan el corte en 50 junto con la caída del S&amp;P 500.</p>
-    ${block("En cualquier momento", false)}${block("Cuando el S&amp;P 500 estaba a −20% o más de su máximo", true)}`;
+  const table = (t, dd, tag) => `<h5>${tag} · Cortando en el percentil ${t.cut}</h5><div class="table-wrap"><table><thead><tr><th>CAPE mundial</th><th>Meses</th><th>Retorno 1 año</th><th>Retorno 3 años</th><th>Retorno 5 años</th></tr></thead><tbody>${t.rows.filter(r => r.dd === dd).map(r =>
+    `<tr><td>${r.label}</td><td>${r.n}</td>${["1", "3", "5"].map(y => `<td>${r[y] ? pct(r[y].median) : "–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const block = (letter, title, dd) => `<h4>${letter}. ${title}</h4>${w.forward.map((t, i) => table(t, dd, letter + (i + 1))).join("")}`;
+  return `<p class="muted">Si el CAPE mundial estaba caro o barato en un mes, ¿cómo le fue al S&amp;P 500 (solo precio) 1, 3 y 5 años después? Cada tabla separa los meses según el percentil del CAPE de ese mes: el retorno es la mediana (el caso del medio). Es orientativo, no una promesa.</p>
+    <details class="method"><summary>Cómo se calcula y qué tener en cuenta</summary>
+      <p class="muted">Para cada mes desde 1982 se toma el CAPE mundial de ese mes (el CAPE de partida) y su percentil dentro de toda la historia del CAPE mundial. Después se mide el retorno del S&amp;P 500 desde ese mes hasta 1, 3 y 5 años más tarde. Los meses se agrupan según el percentil de partida: «≤ 50» es la mitad más barata de la historia y «&gt; 50» la mitad más cara; lo mismo con el corte en 75. Cada tabla muestra la mediana de esos retornos.</p>
+      <ul class="muted">
+        <li><strong>El percentil mira toda la historia, incluido lo que vino después.</strong> Un percentil 80 de hoy podría haber sido otro en 2000. Sirve para describir, no como backtest estricto.</li>
+        <li><strong>Pocos episodios independientes.</strong> Los meses vecinos comparten casi todo su retorno a 5 años, así que en realidad son pocos casos (2001-05, 2008-09, 2020, 2022).</li>
+        <li><strong>Las filas con pocos meses</strong> (por ejemplo, percentil &gt; 75 con caída) son una sola crisis.</li>
+        <li><strong>«Cualquier momento» o «S&amp;P 500 a −20% o más de su máximo»:</strong> el segundo bloque solo cuenta los meses en que el S&amp;P ya venía cayendo. Las alertas de compra usan el corte en 50 junto con esa caída.</li>
+      </ul></details>
+    ${block("A", "En cualquier momento", false)}${block("B", "Cuando el S&amp;P 500 estaba a −20% o más de su máximo", true)}`;
 }
 
 function cape(c) {
