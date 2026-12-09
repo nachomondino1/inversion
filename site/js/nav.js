@@ -14,6 +14,9 @@ const SECTIONS = [
   ["Renta variable", "¿cómo repartir entre países, sectores y tamaños?", [
     ["renta-variable.html", "Renta variable", "pesos del mercado por país, sector y tamaño"],
   ]],
+  ["Renta fija y otros", "¿qué instrumento uso?", [
+    ["renta-fija-y-otros.html", "Renta fija y otros", "tasas, oro, plata y commodities"],
+  ]],
 ];
 const current = document.body.dataset.page;
 const active = SECTIONS.find(([, , pages]) => pages.some(p => p[0] === current));

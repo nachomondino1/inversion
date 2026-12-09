@@ -1,6 +1,6 @@
 name: update-and-deploy
 on:
-  schedule: [{cron: "0 22 * * 1-5"}]   # lunes a viernes, después del cierre de EEUU
+  schedule: [{cron: "0 22 1 * *"}]   # una vez por mes (día 1), sin alertas no hace falta más seguido; a mano o con cada push también corre
   workflow_dispatch:
   push: {branches: [master]}
 permissions: {contents: write, pages: write, id-token: write}
@@ -24,13 +24,13 @@ jobs:
           python P3_data_preparation/construct_correlation_matrix.py
           python P6_deployment/generate_site.py
       - run: python -m unittest discover -s tests -t .
-      # Copia de seguridad de los precios: primer viernes de enero y de julio. backup_prices.py la renueva solo si no pierde datos
+      # Copia de seguridad de los precios: la corrida mensual de enero y de julio. backup_prices.py la renueva solo si no pierde datos
       # (si Yahoo acortó algún historial, falla a propósito y la copia vieja queda; el deploy sigue). Un push con el token del workflow no lo vuelve a disparar.
       - name: Renovar copia de seguridad (cada 6 meses)
         if: github.event_name == 'schedule'
         continue-on-error: true
         run: |
-          [ "$(date -u +%u)" = 5 ] && [ "$(date -u +%d)" -le 7 ] && { [ "$(date -u +%m)" = 01 ] || [ "$(date -u +%m)" = 07 ]; } || exit 0
+          [ "$(date -u +%m)" = 01 ] || [ "$(date -u +%m)" = 07 ] || exit 0
           python P2_data_understanding/collect_initial_data/yfinance/backup_prices.py
           git config user.name "github-actions"; git config user.email "actions@users.noreply.github.com"
           git add -A data/backup

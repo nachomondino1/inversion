@@ -44,6 +44,7 @@ ratios:
      link: "https://www.macrotrends.net/1437/sp500-to-gold-ratio-chart", link_label: Macrotrends}
   - {key: BTC_GOLD, num: BTC, den: GOLD, name: Bitcoin / Oro, num_label: Bitcoin, den_label: Oro}
   - {key: SP500_SILVER, num: SP500, den: SILVER, name: S&P 500 / Plata, num_label: S&P 500, den_label: Plata}
+  - {key: US_EXUS, num: VTI, den: VXUS, name: US / Ex-US, num_label: US, den_label: Ex-US}
   - {key: SP500_TLT, num: SP500, den: TLT, name: Acciones (^SP500TR) / Bonos largos (TLT), num_label: Acciones, den_label: Bonos largos}
   - {key: SP500_SGOV, num: SP500, den: SGOV, name: S&P 500 (^SP500TR) / Letras (SGOV), num_label: S&P 500, den_label: Letras de corto plazo}
 
