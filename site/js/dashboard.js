@@ -235,6 +235,22 @@ function allocSummary(a, cur, ind) {
     <div class="table-wrap"><table><thead><tr><th>Horizonte</th><th>Mezcla de mayor retorno típico</th><th>Retorno por año</th><th>Con 100% acciones</th><th>${ind ? "Períodos que no se solapan" : "Meses (≈ indep.)"}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
+// Conclusiones del análisis (cifras tomadas de los datos, tramo «caro» = el último): qué se puede y qué no se puede decir.
+function allocConclusions(a) {
+  const c = (eq, y, i) => a.cells[`${eq}|${y}|${i}`], hi = a.buckets.length - 1, p0 = v => Math.round(v * 100) + "%";
+  const [s1, s3, s5, s10, s15, s20] = [1, 3, 5, 10, 15, 20].map(y => c(100, y, hi)), l15 = c(0, 15, hi), l20 = c(0, 20, hi), b1 = c(100, 1, 0);
+  if (![s1, s3, s5, s10, s15, s20, l15, l20, b1].every(Boolean) || !s3.ind || !s5.ind || !s20.ind) return "";
+  return `<h4>Conclusiones</h4>
+    <p class="muted">Lo que muestran los datos de esta historia (no es una recomendación personalizada). «Caro» = CAPE mundial en el tramo más alto (percentil &gt; 75), con 100% acciones salvo que se diga otra cosa.</p>
+    <ul class="theory-list">
+      <li><b>Corto plazo (1 año):</b> un CAPE caro no avisa una caída inmediata: el retorno típico fue ${pct(s1.median, 1)} por año. Pero tampoco la descarta: ${p0(s1.loss)} de los períodos de 1 año terminó en pérdida (con CAPE barato, ${p0(b1.loss)}) y el peor fue ${pct(s1.worst, 1)}.</li>
+      <li><b>Mediano plazo (3 a 5 años):</b> es donde más pesa el CAPE alto, más como estancamiento que como caída: retorno típico de ${pct(s3.median, 1)} por año a 3 años y ${pct(s5.median, 1)} a 5, con pérdida en el ${p0(s3.loss)} y el ${p0(s5.loss)} de los períodos. Con períodos que no se solapan el rango es ${pctRange(s3.ind)} y ${pctRange(s5.ind)} (3 a 5 períodos): hay señal, pero poca certeza.</li>
+      <li><b>Largo plazo (15 a 20 años):</b> las acciones superaron a las letras en todos los tramos de CAPE, también empezando caro: ${pct(s15.median, 1)} contra ${pct(l15.median, 1)} por año a 15 años y ${pct(s20.median, 1)} contra ${pct(l20.median, 1)} a 20. El peor caso de las acciones (${pct(s15.worst, 1)} y ${pct(s20.worst, 1)}) quedó por encima del retorno típico de las letras. En esta historia, la diferencia entre mezclas a ese plazo no se explicó por el CAPE de partida sino por tener o no acciones.</li>
+      <li><b>Lo que cuesta empezar caro:</b> con todos los meses, el retorno típico a 20 años fue ${pct(s20.median, 1)} por año contra ${pct(c(100, 20, 0).median, 1)} y ${pct(c(100, 20, 1).median, 1)} empezando barato o medio. Con períodos que no se solapan, los rangos se pisan, pero a 20 años hay ${s20.ind.k[0]} a ${s20.ind.k[1]} períodos: no alcanza para saber si la diferencia es real o no.</li>
+      <li><b>Lo que no muestra:</b> es solo EE.UU. y desde ${a.from.slice(0, 4)}, un período muy bueno para sus acciones, y a 20 años es casi una sola ventana. Compara con letras, no con bonos largos, y en dólares sin inflación. Tampoco muestra el camino: ventanas que terminan bien incluyeron caídas de cerca de la mitad (2000-02, 2008-09), y eso es lo que hay que poder aguantar.</li>
+    </ul>`;
+}
+
 // Metodología y robustez del simulador de asignación: qué se calcula exactamente y cuánto cambia el resultado con otras decisiones razonables.
 function allocMethod(a) {
   const r = a.robust, pc = v => v ? (v.median * 100).toFixed(1) + "%" : "–", ym = d => d.replace("-", "/");
@@ -299,6 +315,7 @@ function capeAllocation(c) {
     <p id="alloc-best" class="verdict accent"></p>
     <div id="alloc-table"></div>
     <div id="alloc-summary"></div>
+    ${allocConclusions(a)}
     <p class="muted note">Datos desde ${a.from} (cuando empieza el retorno total del S&amp;P 500): casi 40 años y solo unos pocos ciclos, con los meses vecinos muy parecidos entre sí. Cada mezcla se mantiene fija todo el período: no compara trayectorias (por ejemplo, más letras al principio y más acciones después), así que la «mejor» es la mejor mezcla constante, no la mejor secuencia. Sin comisiones ni impuestos, y las letras rinden según la tasa de cada época. Es historia, no una promesa.</p>
     ${allocMethod(a)}`;
 }
