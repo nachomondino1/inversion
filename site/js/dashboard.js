@@ -1,7 +1,7 @@
 // Páginas con datos de indicators.json (Mercado, Asset allocation, Renta variable): arma cada bloque y lo cablea. Usa js/lib.js.
 // Qué ratios va en cada caja de las páginas (claves de common/watchlist.yaml).
 const RATIO_BOXES = {"ratios-renta-fija": ["SP500_TLT", "SP500_SGOV"], "ratios-commodities": ["SP500_GOLD", "SP500_SILVER"], "ratios-oro": ["GOLD_SILVER", "BTC_GOLD"], "ratios-rv": ["US_EXUS"], "ratios-tamano": ["IJH_SP500", "IWM_SP500"], "ratios-sector": ["XLK_SP500", "XLV_SP500", "XLF_SP500", "XLE_SP500"], "ratios-industria": ["SMH_SP500", "IHAK_SP500", "CIBR_SP500"]};
-const IDS = ["assets", "size-falls", "corr-vs", ...Object.keys(RATIO_BOXES), "macro", "cape", "corr", "div-country", "div-sector", "div-size", "corr-countries"];
+const IDS = ["assets", "size-falls", "corr-vs", ...Object.keys(RATIO_BOXES), "macro", "rates", "cape-world", "cape", "corr", "div-country", "div-sector", "div-size", "corr-countries"];
 IDS.forEach(id => show(id, '<div class="skeleton" aria-busy="true"></div>'));
 const fail = () => IDS.forEach(id => show(id, '<p class="error">No pude cargar los datos. Probá recargar.</p>'));
 // CAGR: retorno total de un período de `years` años -> retorno anualizado.
@@ -134,6 +134,23 @@ function macroCards(list) {
   }).join("");
 }
 
+// CAPE mundial (columna "Promedio ponderado tamaño" del Sheet): grande, con su percentil y qué rindió el S&P 500 después según qué tan caro estaba.
+function capeWorld(c) {
+  const w = c.world_calc;
+  if (!w) return "";
+  const [cls, txt] = w.pctile >= 90 ? ["accent", "Muy caro frente a su historia"] : w.pctile >= 75 ? ["accent", "Caro"] : w.pctile >= 50 ? ["muted", "Algo caro"] : w.pctile >= 25 ? ["muted", "Algo barato"] : ["accent", "Barato"];
+  const cell = (r, y) => r[y] ? `${pct(r[y].median)} <span class="muted">· ${Math.round(r[y].pos * 100)}%</span>` : "–";
+  const tables = w.forward.map(t => `<h3>Cortando en el percentil ${t.cut}</h3><div class="table-wrap"><table><thead><tr><th>CAPE mundial</th><th>Cuándo</th><th>Meses</th><th>1 año</th><th>3 años</th><th>5 años</th></tr></thead><tbody>${t.rows.map(r =>
+    `<tr><td>${r.label}</td><td>${r.dd ? "S&amp;P 500 a -20% o más de su máximo" : "Cualquier momento"}</td><td>${r.n}</td><td>${cell(r, "1")}</td><td>${cell(r, "3")}</td><td>${cell(r, "5")}</td></tr>`).join("")}</tbody></table></div>`).join("");
+  const ok = c.world.dates.map((d, i) => [d, c.world.values[i]]);
+  return `<div class="card"><p class="verdict ${cls}">${txt}</p>
+    <div><span class="big">${w.last}</span><span class="muted"> percentil ${w.pctile} · mediana ${w.median} · desde ${w.since} · dato al ${w.date}</span></div>
+    <p class="muted">Promedio de los CAPE de cada país ponderado por su peso en el mercado mundial. Se mide en <strong>percentiles</strong>: percentil ${Math.round(w.pctile)} = solo el ${100 - Math.round(w.pctile)}% de su historia estuvo más caro.</p>
+    ${spark(ok.map(r => r[0]), ok.map(r => r[1]), {levels: [w.p10, w.p25, w.median, w.p75, w.p90]})}</div>
+    <h3>¿Qué rindió el S&amp;P 500 después?</h3>
+    <p class="muted">Mediana del retorno (solo precio) a 1, 3 y 5 años de estar en cada situación, y, después del punto, el % de veces que fue positivo. Desde 1982: son pocos episodios independientes (2001-05, 2008-09, 2020, 2022), así que es orientativo, no una promesa. Ojo con las filas de pocos meses (por ejemplo, percentil > 75 con caída: 7 meses seguidos de una sola crisis). Las alertas de compra usan el corte en 50 junto con la caída del S&amp;P 500.</p>${tables}`;
+}
+
 function cape(c) {
   const chips = c.countries.map(p => `<label class="chip"><input type="checkbox" class="cape-sel" value="${p.country}"${p.country === "USA" ? " checked" : ""}> ${p.country}</label>`).join("");
   let h = `<p class="muted">Dato al ${c.date}. USA / mundo: ${c.usa_vs_world.last} (percentil ${c.usa_vs_world.pctile}).</p><div class="grid">
@@ -230,7 +247,10 @@ fetch("data/indicators.json", {cache: "no-cache"}).then(r => r.json()).then(d =>
   show("assets", assets(d.assets));
   for (const [id, keys] of Object.entries(RATIO_BOXES)) show(id, ratios(d.ratios.filter(r => keys.includes(r.key)), Object.fromEntries(d.assets.map(a => [a.key, a]))));
   if ($("size-falls") && d.size_episodes) show("size-falls", sizeFalls(d.size_episodes, Object.fromEntries(d.assets.map(a => [a.key, a.name]))));
-  if ($("macro")) show("macro", d.macro && macroCards(d.macro));
+  const rates = ["US10Y", "CURVE"];  // tasas: van en Asset allocation (acciones vs. bonos); el resto del clima, en Valor de mercado
+  if ($("macro")) show("macro", d.macro && macroCards(d.macro.filter(m => !rates.includes(m.key))));
+  if ($("rates")) show("rates", d.macro && macroCards(d.macro.filter(m => rates.includes(m.key))));
+  if ($("cape-world")) show("cape-world", d.cape && capeWorld(d.cape));
   if (d.cape && $("cape")) { show("cape", cape(d.cape)); wireCape(d.cape); }
   show("corr", corr(d.correlations));
   if ($("corr-vs")) {

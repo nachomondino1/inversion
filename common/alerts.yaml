@@ -22,24 +22,43 @@ rules:
     op: "<="
     value: -2
     message: "S&P 500 / Oro está 2 desvíos o más por debajo de su media: el oro está caro frente al S&P 500. Conviene inclinar hacia el S&P 500."
-  # "Es el momento" de mover renta fija a renta variable. Los umbrales salen de la historia del S&P 500 desde 1927 (data/P3/drawdowns.json):
-  # a -10% comprar NO rindió más que un día cualquiera (1 año: +11,8% vs +9,3%; 3 años: +26% vs +26%), por eso no hay aviso ahí.
-  # A -20% sí (12 casos): +19,9% a 1 año y +36% a 3 años, ganó a 3 años el 83% de las veces; pero todavía cayó otro 9% hasta el piso.
-  # A -30% (7 casos): +12,8% a 1 año y +20% a 3 años, y todavía cayó otro 25%. De ahí el aviso en tramos, no todo junto.
+  # "Es el momento" de mover renta fija a renta variable: caída del S&P 500 (drawdown) COMBINADA con el CAPE mundial.
+  # Solo el drawdown no alcanza: desde 1982, con S&P a -20% o más, comprar con el CAPE mundial en la mitad barata de su historia
+  # (percentil <= 50; 52 meses: 2008-09, 2020, 1987...) rindió en la mediana +19% a 1 año, +46% a 3 y +87% a 5 (ganó el 98% de las veces a 3 años);
+  # con el CAPE en la mitad cara (42 meses: 2001-05, 2022) rindió +6%, +22% y -1% a 5 años (ganó 49% de las veces a 5 años). El CAPE explica el retorno a 5 años
+  # (correlación -0,53 con su percentil; mucho de eso es persistencia, así que son ~5 episodios independientes: orientativo).
+  # CAPE mundial = columna "Promedio ponderado tamaño" del Sheet (CAPE por país ponderado por peso de mercado; P3 `cape.world_calc`).
+  # Se mide en percentil (casi normal, pero muy persistente, y el criterio es el mismo que en los CAPE por país).
+  # Los umbrales de drawdown salen de la historia del S&P 500 desde 1927 (data/P3/drawdowns.json): a -10% comprar NO rindió más que un día cualquiera.
   - id: momento-tramo-1
     kind: return
     key: SP500
     period: drawdown
     op: "<="
     value: -0.20
-    message: "Es el momento de un primer tramo: el S&P 500 está 20% o más debajo de su máximo. Mové una parte de la renta fija (por ejemplo un tercio) a renta variable. Desde 1927, comprar acá rindió en la mediana +20% a 1 año y +36% a 3 años (ganó a 3 años el 83% de las veces), contra +9% y +26% de comprar un día cualquiera. Ojo: en promedio todavía cayó otro 9% hasta el piso. Es historia, no una promesa."
+    and:
+      - {kind: cape_pctile, key: WORLD, op: "<=", value: 50}
+    message: "Es el momento de un primer tramo: el S&P 500 está 20% o más debajo de su máximo y el CAPE mundial está en la mitad barata de su historia. Mové una parte de la renta fija (por ejemplo un tercio) a renta variable. Desde 1982, con esta combinación rindió en la mediana +19% a 1 año, +46% a 3 y +87% a 5 (ganó el 98% de las veces a 3 años). Ojo: puede seguir cayendo hasta el piso. Es historia, no una promesa."
   - id: momento-tramo-2
     kind: return
     key: SP500
     period: drawdown
     op: "<="
     value: -0.30
-    message: "Segundo tramo: el S&P 500 está 30% o más debajo de su máximo. Mové otra parte de la renta fija a renta variable. Desde 1927, ya llegó 7 veces a este nivel: a 3 años ganó el 86% de las veces (mediana +20%), pero todavía cayó otro 25% hasta el piso, por eso conviene ir por partes."
+    and:
+      - {kind: cape_pctile, key: WORLD, op: "<=", value: 50}
+    message: "Segundo tramo: el S&P 500 está 30% o más debajo de su máximo y el CAPE mundial sigue barato. Mové otra parte de la renta fija a renta variable. Desde 1927, tras -30% todavía cayó otro 25% en promedio hasta el piso, por eso conviene ir por partes."
+  # Caída sin el respaldo del valuación: -20% pero el CAPE mundial sigue en la mitad cara. No es señal de compra plena (2001-05, 2022: -1% a 5 años).
+  - id: caida-con-cape-caro
+    kind: return
+    key: SP500
+    period: drawdown
+    op: "<="
+    value: -0.20
+    cross: true
+    and:
+      - {kind: cape_pctile, key: WORLD, op: ">=", value: 50}
+    message: "El S&P 500 cayó 20% o más, pero el CAPE mundial sigue en la mitad cara de su historia: la caída no alcanza para decir que es barato. Desde 1982, comprar así rindió mucho menos (mediana +6% a 1 año, -1% a 5; ganó el 49% de las veces a 5 años). Esperá o entrá con menos, y mirá si el CAPE baja de la mediana."
   # De renta variable a renta fija u oro. A diferencia de comprar en las caídas, vender no tiene un umbral que haya mostrado ventaja clara:
   # la tendencia es el que mejor se defiende, y es un seguro, no una señal de ganar más. Desde 1927 (S&P 500 de precio, efectivo sin rendimiento):
   # estar invertido solo con el precio sobre su media de 200 días rindió 6,7% anual contra 6,1% de no moverse, pero con una caída máxima de -52% en vez de -86%.

@@ -181,7 +181,36 @@ def size_episodes(prices: pd.DataFrame, keys=SIZE_KEYS, episodes=EPISODES) -> li
     return out
 
 
-def cape_stats(cape: pd.DataFrame) -> dict:
+CUTS = (50, 75)          # cortes de percentil del CAPE mundial para la tabla de retornos siguientes
+FWD_YEARS = (1, 3, 5)
+
+
+def cape_forward(world: pd.Series, sp: pd.Series, dd_min: float = -0.20) -> list:
+    """Retorno mediano del S&P 500 (precio) a 1/3/5 años según el percentil del CAPE mundial ese mes, para cada corte de CUTS:
+    por debajo o por encima del corte, en cualquier momento o con el S&P a `dd_min` o más debajo de su máximo.
+    El percentil es sobre toda la historia del CAPE mundial (incluye el futuro: es descriptivo, no un backtest estricto)."""
+    m = sp.resample("ME").last().dropna()
+    dd = (m / m.cummax() - 1)
+    w = world.copy(); w.index = w.index + pd.offsets.MonthEnd(0)
+    df = pd.DataFrame({"pct": w.rank(pct=True) * 100, "dd": dd}).dropna()
+    for y in FWD_YEARS:
+        df[y] = (m.shift(-12 * y) / m - 1).reindex(df.index)
+    out = []
+    for cut in CUTS:
+        rows = []
+        for label, mask in ((f"Percentil ≤ {cut}", df.pct <= cut), (f"Percentil > {cut}", df.pct > cut)):
+            for dd_on in (False, True):
+                sel = df[mask & (df.dd <= dd_min)] if dd_on else df[mask]
+                row = {"label": label, "dd": dd_on, "n": int(len(sel))}
+                for y in FWD_YEARS:
+                    r = sel[y].dropna()
+                    row[str(y)] = {"n": int(len(r)), "median": round(float(r.median()), 4), "pos": round(float((r > 0).mean()), 3)} if len(r) else None
+                rows.append(row)
+        out.append({"cut": cut, "rows": rows})
+    return out
+
+
+def cape_stats(cape: pd.DataFrame, sp: pd.Series = None) -> dict:
     last = cape.dropna(how="all").iloc[-1]
     countries = []
     for col in cape.columns:
@@ -197,7 +226,16 @@ def cape_stats(cape: pd.DataFrame) -> dict:
     countries.sort(key=lambda x: -x["pctile"])
     usa, world = cape["USA"].dropna(), cape["Promedio ponderado tamaño"].dropna()
     rel = (cape["USA"] / cape["Promedio ponderado tamaño"]).dropna()
+    calc = None  # CAPE mundial = "Promedio ponderado tamaño" del Sheet (pesos de mercado por país); lo usan las alertas y la página Valor de mercado
+    if not world.empty:
+        q = world.quantile([.1, .25, .75, .9])
+        calc = {"last": round(float(world.iloc[-1]), 2), "pctile": round(pctile(world), 1), "median": round(float(world.median()), 2),
+                "p10": round(float(q[.1]), 2), "p25": round(float(q[.25]), 2), "p75": round(float(q[.75]), 2), "p90": round(float(q[.9]), 2),
+                "since": world.index[0].strftime("%Y"), "date": world.index[-1].strftime("%Y-%m-%d"),
+                "skew": round(float(world.skew()), 2), "kurt": round(float(world.kurt()), 2),
+                "forward": cape_forward(world, sp) if sp is not None else []}
     return {
+        "world_calc": calc,
         "date": last.name.strftime("%Y-%m-%d"), "countries": countries,
         "dates": [d.strftime("%Y-%m-%d") for d in cape.index],  # eje común; cada país trae `values` alineado (null = sin dato)
         "usa": series_payload(usa, 2), "world": series_payload(world, 2),
@@ -260,7 +298,7 @@ def build() -> dict:
     if config.MACRO_CSV.exists():
         out["macro"] = macro_stats(pd.read_csv(config.MACRO_CSV, index_col="date", parse_dates=True), wl.get("macro", []))
     if config.CAPE_CSV.exists():
-        out["cape"] = cape_stats(pd.read_csv(config.CAPE_CSV, index_col="date", parse_dates=True))
+        out["cape"] = cape_stats(pd.read_csv(config.CAPE_CSV, index_col="date", parse_dates=True), price_only["SP500"].dropna())
     return out
 
 

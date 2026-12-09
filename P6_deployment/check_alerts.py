@@ -26,6 +26,8 @@ OPS = {">=": lambda a, b: a >= b, "<=": lambda a, b: a <= b}
 
 def current_value(rule: dict, ind: dict):
     key = rule["key"]
+    if rule["kind"] == "cape_pctile":  # percentil histórico del CAPE mundial calculado (key WORLD)
+        return ((ind.get("cape") or {}).get("world_calc") or {}).get("pctile")
     if rule["kind"] == "price":
         return next((a["last"] for a in ind["assets"] if a["key"] == key), None)
     if rule["kind"] == "return":  # retorno total en un período: period = d1 | m1 | m3 | m6 | ytd | y1 | y5 | drawdown
@@ -45,12 +47,18 @@ def previous_value(rule: dict, ind: dict):
     return next((a.get(rule["period"] + "_prev") for a in ind["assets"] if a["key"] == rule["key"]), None)
 
 
+def holds(cond: dict, ind: dict) -> bool:
+    v = current_value(cond, ind)
+    return v is not None and OPS[cond["op"]](v, cond["value"])
+
+
 def evaluate(rules: list, ind: dict) -> list:
-    """Reglas disparadas. Con `cross: true` avisa solo el día que se cruza el umbral (si ayer ya se cumplía, no vuelve a avisar)."""
+    """Reglas disparadas. Con `and: [...]` además tienen que cumplirse todas las condiciones extra (mismos campos kind/key/op/value).
+    Con `cross: true` avisa solo el día que se cruza el umbral (si ayer ya se cumplía, no vuelve a avisar)."""
     fired = []
     for rule in rules:
         v = current_value(rule, ind)
-        if v is None or not OPS[rule["op"]](v, rule["value"]):
+        if v is None or not OPS[rule["op"]](v, rule["value"]) or not all(holds(c, ind) for c in rule.get("and", [])):
             continue
         prev = previous_value(rule, ind) if rule.get("cross") else None
         if prev is not None and OPS[rule["op"]](prev, rule["value"]):
@@ -59,11 +67,12 @@ def evaluate(rules: list, ind: dict) -> list:
     return fired
 
 
-def describe(f: dict) -> str:
+def describe(f: dict, ind: dict = None) -> str:
     pct = f["kind"] == "return"
     cur, val = (f"{f['current'] * 100:.1f}%", f"{f['value'] * 100:.1f}%") if pct else (f["current"], f["value"])
     what = f"{f['key']} {f['period']}" if pct else f"{f['key']} {f['kind']}"
-    return f"[{f['id']}] {f['message']}\n  {what} = {cur} ({f['op']} {val})"
+    extra = "".join(f"\n  y {c['key']} {c['kind']} {c['op']} {c['value']} (hoy: {current_value(c, ind):.0f})" for c in f.get("and", [])) if ind else ""
+    return f"[{f['id']}] {f['message']}\n  {what} = {cur} ({f['op']} {val}){extra}"
 
 
 def send_telegram(text: str) -> bool:
@@ -90,10 +99,10 @@ def send_mail(subject: str, body: str) -> bool:
     return True
 
 
-def send(fired: list, subject: str = None):
+def send(fired: list, subject: str = None, ind: dict = None):
     """Manda por todos los canales configurados. Si alguno falla, los demás igual se intentan, el mensaje queda
     impreso en el log y el script termina con error (corrida en rojo: GitHub avisa; el deploy de ese día no se hace)."""
-    body = "\n\n".join(describe(f) for f in fired)
+    body = "\n\n".join(describe(f, ind) for f in fired)
     subject = subject or f"Inversión: {len(fired)} alerta(s)"
     sent, failed = [], []
     for name, fn, args in [("Telegram", send_telegram, (f"{subject}\n\n{body}",)), ("mail", send_mail, (subject, body))]:
@@ -116,7 +125,7 @@ def main():
     rules = yaml.safe_load(config.ALERTS.read_text())["rules"]
     fired = evaluate(rules, ind)
     if fired:
-        send(fired)
+        send(fired, ind=ind)
     else:
         print("Sin alertas disparadas.")
 

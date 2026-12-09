@@ -100,16 +100,41 @@ class Alerts(unittest.TestCase):
 class MomentoDeComprar(unittest.TestCase):
     """Las reglas «es el momento» de common/alerts.yaml: avisan por tramos según cuánto cayó el S&P 500 de su máximo."""
 
-    def ids(self, dd):
+    def ids(self, dd, cape):
         import yaml
         from common import config
         rules = yaml.safe_load(config.ALERTS.read_text())["rules"]
-        return [f["id"] for f in evaluate(rules, {"assets": [{"key": "SP500", "drawdown": dd}], "ratios": []})]
+        ind = {"assets": [{"key": "SP500", "drawdown": dd}], "ratios": [], "cape": {"world_calc": {"pctile": cape}}}
+        return [f["id"] for f in evaluate(rules, ind)]
 
-    def test_tramos(self):
-        self.assertEqual(self.ids(-0.15), [])                                    # a -10/-15% comprar no rindió más que un día cualquiera
-        self.assertEqual(self.ids(-0.22), ["momento-tramo-1"])
-        self.assertEqual(self.ids(-0.35), ["momento-tramo-1", "momento-tramo-2"])
+    def test_tramos_con_cape_barato(self):
+        self.assertEqual(self.ids(-0.15, 30), [])                                # a -10/-15% comprar no rindió más que un día cualquiera
+        self.assertEqual(self.ids(-0.22, 30), ["momento-tramo-1"])
+        self.assertEqual(self.ids(-0.35, 30), ["momento-tramo-1", "momento-tramo-2"])
+
+    def test_caida_con_cape_caro_no_es_compra(self):
+        self.assertEqual(self.ids(-0.22, 85), ["caida-con-cape-caro"])
+        self.assertEqual(self.ids(-0.10, 85), [])
+
+    def test_sin_dato_de_cape_no_hay_aviso_de_compra(self):
+        import yaml
+        from common import config
+        rules = yaml.safe_load(config.ALERTS.read_text())["rules"]
+        self.assertEqual(evaluate(rules, {"assets": [{"key": "SP500", "drawdown": -0.35}], "ratios": []}), [])
+
+
+class CapeMundial(unittest.TestCase):
+    def test_retornos_siguientes_por_percentil(self):
+        from P3_data_preparation.construct_indicators import cape_forward
+        idx = pd.date_range("2000-01-31", periods=96, freq="ME")
+        world = pd.Series(range(1, 97), index=idx, dtype=float)               # CAPE sube: los meses del final son los "caros"
+        sp = pd.Series(100.0, index=idx); sp.iloc[48:] = 200.0                 # el S&P se duplica a mitad de camino
+        out = cape_forward(world, sp)
+        self.assertEqual([c["cut"] for c in out], [50, 75])
+        barato = out[0]["rows"][0]
+        self.assertEqual((barato["label"], barato["dd"]), ("Percentil ≤ 50", False))
+        self.assertAlmostEqual(barato["1"]["pos"], barato["1"]["pos"])         # la estructura existe
+        self.assertIsNone(out[0]["rows"][2]["5"])                              # los meses caros no tienen 5 años de futuro
 
 
 class AvisoAlCruzar(unittest.TestCase):

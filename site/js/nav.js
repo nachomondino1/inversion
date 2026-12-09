@@ -5,6 +5,9 @@
 // Páginas de consulta ocasional: no van en la navbar sino en el pie.
 const FOOTER = [["riesgo.html", "Riesgo", "¿cuánta caída aguanto?"], ["correlacion.html", "Todas las correlaciones", "tabla completa"], ["graficos.html", "Gráficos", "opciones, pros y contras"]];
 const SECTIONS = [
+  ["Valor de mercado", "¿está caro o barato el mercado?", [
+    ["valuacion.html", "Valor de mercado", "¿está caro o barato el mercado?"],
+  ]],
   ["Asset allocation", "¿cuánto en cada clase de activo?", [
     ["clases.html", "Entre clases", "¿cuánto en cada clase y se mueven distinto?"],
   ]],
@@ -19,7 +22,8 @@ const active = SECTIONS.find(([, , pages]) => pages.some(p => p[0] === current))
 const link = (href, label, hint, on) => `<a href="${href}" title="${hint}"${on ? ' aria-current="page"' : ""}>${label}</a>`;
 const burger = `<details class="burger"><summary aria-label="Menú">☰</summary><div class="burger-panel">
   ${link("index.html", "Mercado", "¿cómo viene todo?", current === "index.html")}
-  ${SECTIONS.map(([name, , pages]) => `<p class="burger-group">${name}</p>${pages.map(([href, label, hint]) => link(href, label, hint, href === current)).join("")}`).join("")}</div></details>`;
+  ${SECTIONS.map(([name, hint, pages]) => pages.length === 1 ? link(pages[0][0], name, hint, pages[0][0] === current)  // una sola página: un link con el nombre del área, sin título de grupo repetido
+    : `<p class="burger-group">${name}</p>${pages.map(([href, label, h]) => link(href, label, h, href === current)).join("")}`).join("")}</div></details>`;
 document.getElementById("nav").innerHTML = `<div class="nav-inner"><a class="brand" href="index.html" title="¿cómo viene todo?"${current === "index.html" ? ' aria-current="page"' : ""}>Inversión</a>
   <nav aria-label="Áreas">${SECTIONS.map(s => `<div class="dd">${link(s[2][0][0], s[0], s[1], s === active)}
     ${s[2].length > 1 ? `<div class="dd-menu">${s[2].map(([href, label, hint]) => link(href, label, hint, href === current)).join("")}</div>` : ""}</div>`).join("")}</nav>${burger}</div>`;
