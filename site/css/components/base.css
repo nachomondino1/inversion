@@ -1,15 +1,15 @@
 /* Tokens + reset + layout genérico. Todo color/radio/sombra sale de acá (DESIGN_PLAYBOOK §3). */
 :root{
   color-scheme:light; /* preferencia: tema claro; sin modo oscuro automático (ver DESIGN_PLAYBOOK §2) */
-  --bg:#fafaf8;--bg-subtle:#f2f1ed;--surface:#fff;
-  --text:#1a1a17;--muted:#6f6d67;--muted-soft:#76736b;
-  --border:#e4e2dc;--border-soft:#ecebe6;
-  --accent:#3d5a80;--accent-soft:color-mix(in srgb,var(--accent) 12%,transparent);--accent-contrast:#fff;
-  --good:#15803d;--bad:#b91c1c;
+  --band-1:#fbf7f1;--band-2:#f4dccb;--band-3:#dfe5ea; /* bandas de sección: crema, durazno y piedra (DESIGN_PLAYBOOK §6) */
+  --bg:var(--band-1);--bg-subtle:#f3eee8;--surface:#fff; /* --bg-subtle: headers de tabla, tracks y hover sobre superficies blancas */
+  --text:#2a211c;--muted:#5f5249;--muted-soft:#6b5d54;
+  --border:#d6c6b9;--border-soft:#e4d9ce;
+  --accent:#1f4e8c;--accent-soft:color-mix(in srgb,var(--accent) 12%,transparent);--accent-contrast:#fff;
+  --good:#166534;--bad:#b91c1c;
   --radius-sm:8px;--radius:12px;--radius-lg:16px;
-  --shadow-xs:0 1px 2px rgba(20,19,15,.05);
-  --shadow-sm:0 1px 3px rgba(20,19,15,.06),0 1px 2px rgba(20,19,15,.04);
-  --nav-bg:color-mix(in srgb,#efeee8 88%,transparent);
+  --shadow-xs:0 1px 2px rgba(42,33,28,.07);
+  --shadow-sm:0 1px 3px rgba(42,33,28,.10),0 1px 2px rgba(42,33,28,.05);
   --heat-pos:21,128,61;--heat-neg:185,28,28;
   --font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
@@ -17,21 +17,25 @@
 html{scroll-padding-top:110px}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{margin:0;font:14px/1.55 var(--font);-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--text)}
-header,main{max-width:1240px;margin:0 auto;padding:24px}
-header{padding-bottom:8px}
-main{padding-top:8px;min-height:60vh}
+header{max-width:1240px;margin:0 auto;padding:24px 24px 8px}
+main{min-height:60vh}
 h1{margin:0;font-size:1.75rem;font-weight:800;letter-spacing:-.02em}
 /* jerarquía de títulos: h1 página > h2 sección > h3 subsección > h4 bloque > h5 detalle (dentro de una card, el h3 va más chico: cards.css) */
 h2{margin:40px 0 4px;font-size:1.4rem;font-weight:800;letter-spacing:-.015em}
 h3{margin:28px 0 4px;font-size:1.1rem;font-weight:700}
 h4{margin:22px 0 4px;font-size:.98rem;font-weight:700}
 h5{margin:14px 0 4px;font-size:.88rem;font-weight:600;color:var(--muted)}
-section+section{border-top:1px solid var(--border-soft);margin-top:32px}
+/* secciones = bandas a todo el ancho que ciclan 3 fondos (DESIGN_PLAYBOOK §6); el contenido queda centrado a 1240px */
+main>section{padding:32px max(24px,calc((100% - 1240px)/2)) 40px}
+main>section:nth-child(3n+1){background:var(--band-1)}
+main>section:nth-child(3n+2){background:var(--band-2)}
+main>section:nth-child(3n){background:var(--band-3)}
+main>section>h2:first-child{margin-top:0}
 .muted{color:var(--muted);font-size:.85rem;margin:4px 0}
 .up{color:var(--good)}.down{color:var(--bad)}
 .empty{color:var(--muted);text-align:center;padding:32px 0}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (max-width:767px){header,main{padding:16px}}
+@media (max-width:767px){header{padding:16px 16px 8px}main>section{padding:24px 16px 32px}}
 /* Estados de carga / error (§7): skeleton con shimmer, respeta reduced-motion */
 .skeleton{height:120px;border-radius:var(--radius);background:linear-gradient(90deg,var(--bg-subtle) 25%,var(--border-soft) 50%,var(--bg-subtle) 75%);background-size:200% 100%;margin-top:12px}
 @media (prefers-reduced-motion:no-preference){.skeleton{animation:shimmer 1.4s linear infinite}}
