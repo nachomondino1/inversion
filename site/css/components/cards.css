@@ -111,3 +111,5 @@ svg.theory .lbl.muted{fill:var(--muted);font-size:12px}
 .gauge-scale{position:relative;display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:4px;height:1em}
 .gauge-tlabel{position:absolute;transform:translateX(-50%);white-space:nowrap;color:var(--accent);font-weight:600}
 .gauge-and{margin:6px 0 0;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}.gauge-key{font-size:.75rem;margin:8px 0}
+.rule-title{font-size:1.2rem;line-height:1.3;margin:0 0 6px}.rule-emoji{font-size:1.5rem;vertical-align:-2px}
+.rule-do{margin:10px 0;padding:8px 12px;background:var(--accent-soft);border-radius:var(--radius-sm)}

@@ -72,7 +72,8 @@ def describe(f: dict, ind: dict = None) -> str:
     cur, val = (f"{f['current'] * 100:.1f}%", f"{f['value'] * 100:.1f}%") if pct else (f["current"], f["value"])
     what = f"{f['key']} {f['period']}" if pct else f"{f['key']} {f['kind']}"
     extra = "".join(f"\n  y {c['key']} {c['kind']} {c['op']} {c['value']} (hoy: {current_value(c, ind):.0f})" for c in f.get("and", [])) if ind else ""
-    return f"[{f['id']}] {f['message']}\n  {what} = {cur} ({f['op']} {val}){extra}"
+    head = f"{f.get('emoji', '')} {f['title']}".strip() if f.get("title") else f"[{f['id']}]"
+    return f"{head}\n→ {f['message']}\n  {what} = {cur} ({f['op']} {val}){extra}"
 
 
 def send_telegram(text: str) -> bool:

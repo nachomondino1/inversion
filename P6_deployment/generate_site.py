@@ -17,7 +17,7 @@ def rules_json() -> list:
     out = []
     for r in yaml.safe_load(config.ALERTS.read_text())["rules"]:
         conds = [r] + r.get("and", [])
-        out.append({"id": r["id"], "title": r.get("title", r["id"]), "when": r.get("when", ""), "why": r.get("why", ""), "risk": r.get("risk", ""),
+        out.append({"id": r["id"], "title": r.get("title", r["id"]), "emoji": r.get("emoji", ""), "when": r.get("when", ""), "why": r.get("why", ""), "risk": r.get("risk", ""),
                     "message": r["message"], "cross": bool(r.get("cross")), "active": all(holds(c, ind) for c in conds),
                     "now": [{"kind": c["kind"], "key": c["key"], "period": c.get("period"), "op": c["op"], "value": c["value"],
                              "current": current_value(c, ind)} for c in conds]})
