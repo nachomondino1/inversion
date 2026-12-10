@@ -1,10 +1,10 @@
 title: Fundamentos
-scripts: dashboard fundamentos
+scripts: dashboard fundamentos caidas calculadora graficos
 ---
 <nav class="subnav" aria-label="En esta página"><div class="subnav-inner">
-  <a href="#tiempo">El tiempo</a><a href="#riesgo-retorno">Riesgo y retorno</a><a href="#mercado-irregular">Mercado errático</a><a href="#mejores-dias">Mejores días</a><a href="#mercado-economia">Mercado y economía</a><a href="#correlacion">Correlación</a>
+  <a href="#tiempo">Tiempo y riesgo</a><a href="#caidas">Caídas</a><a href="#mercado">El mercado</a><a href="#correlacion">Correlación</a><a href="#graficos">Cómo mirar los datos</a>
 </div></nav>
-<header><h1>🧭 Fundamentos</h1><p class="muted lead">Cómo se comporta el mercado: el tiempo, el riesgo, los ciclos y qué activos se mueven juntos. Es lo que hay detrás de las decisiones del resto del tablero.</p></header>
+<header><h1>🧭 Fundamentos</h1><p class="muted lead">Cómo se comporta el mercado: el tiempo, el riesgo, las caídas, los ciclos y qué activos se mueven juntos, y cómo mirar los datos. Es lo que hay detrás de las decisiones del resto del tablero.</p><p id="updated" class="muted"></p></header>
 <main>
   <section id="tiempo"><h2>El tiempo es la variable que más pesa</h2>
     <p class="muted lead">Una inversión crece como <b>VF = VP × (1 + r)<sup>t</sup></b>: el valor futuro depende de cuánto pongo (VP), del retorno (r) y del tiempo (t). El retorno no lo controlo y el tiempo juega a favor de quien empieza antes; lo que sí controlo es cuánto aporto y cuánto tiempo me quedo.</p>
@@ -24,9 +24,20 @@ scripts: dashboard fundamentos
         <li><b>De inflación:</b> que los retornos no alcancen para mantener el poder adquisitivo.</li>
         <li><b>De concentración:</b> tener todo en pocos activos, sectores o países.</li>
       </ul></details></section>
-  <section id="mercado-irregular"><h2>El mercado tiene lógica a largo plazo y es errático en el corto</h2>
+  <section id="caidas"><h2>Todas las caídas en el tiempo</h2>
+    <p id="dd-updated" class="muted"></p>
+    <p class="muted">Distancia al máximo anterior en %, mes a mes (el valor del mes es el peor del mes). Cero = en máximos.</p>
+    <div id="dd-chart" class="card"></div></section>
+  <section><h2>Cuánto duran las caídas</h2>
+    <p class="muted">Tiempo típico (mediana): máximo → piso, piso → recuperar y total. Solo caídas de 10% o más.</p>
+    <div id="dd-buckets" class="table-wrap"></div></section>
+  <section><h2>¿Cuánta caída aguanto?</h2>
+    <p class="muted">Poné tu % en acciones y cuánta pérdida aguantás: ves qué te habría pasado en cada caída histórica.</p>
+    <div id="dd-calc"></div></section>
+  <section><h2>Las caídas, una por una</h2><div id="dd-episodes" class="table-wrap"></div></section>
+  <section id="mercado"><h2>El mercado tiene lógica a largo plazo y es errático en el corto</h2>
     <div id="years"></div>
-    <p class="muted">¿Por qué sube a largo plazo? Porque la economía crece y, con ella, las ganancias de las empresas. Lo que cambia más rápido es cuánto se paga por esas ganancias (el P/E), que se mueve en ciclos largos. Lo que sí se repite es que después de una racha de suba viene una corrección, y que se sube más rápido de lo que se cae. Cuánto duran las caídas, en <a href="riesgo.html">Riesgo</a>.</p></section>
+    <p class="muted">¿Por qué sube a largo plazo? Porque la economía crece y, con ella, las ganancias de las empresas. Lo que cambia más rápido es cuánto se paga por esas ganancias (el P/E), que se mueve en ciclos largos. Lo que sí se repite es que después de una racha de suba viene una corrección, y que se sube más rápido de lo que se cae. Cuánto duran las caídas, en <a href="#caidas">Riesgo</a>.</p></section>
   <section id="mejores-dias"><h2>Time in the market, no timing the market</h2>
     <p class="muted">Gran parte del retorno de largo plazo se concentra en pocos días. Quien sale por miedo y vuelve tarde suele perderse justo esos días:</p>
     <div id="best-days"><div class="skeleton"></div></div>
@@ -41,6 +52,43 @@ scripts: dashboard fundamentos
     <div id="rates"><div class="skeleton"></div></div></section>
   <section id="correlacion"><h2>¿Se mueven distinto? Correlación entre activos</h2>
     <p class="muted">La correlación mide si dos activos suben y bajan juntos: va de −1 (se mueven al revés) a +1 (idénticos). Diversificar sirve cuando es baja: menos de 0,3 diversifica; más de 0,7 es casi lo mismo. Retornos mensuales, 3 años.</p>
-    <div id="corr-vs"></div>
-    <p class="muted"><a href="correlacion.html">Ver la tabla con todas las correlaciones →</a></p></section>
+    <div id="corr-vs"></div></section>
+  <section><h2>Todas las correlaciones</h2>
+    <p class="muted">Retornos mensuales, 3 años. Menos de 0,3 diversifica; más de 0,7 es casi lo mismo. Países: en <a href="renta-variable.html#pais">Renta variable</a>.</p>
+    <div id="corr" class="table-wrap"></div></section>
+  <section id="graficos"><h2>Con una variable</h2>
+    <p class="muted">Un solo activo. Ejemplo: S&amp;P 500, últimos 10 años (retorno total, datos semanales; los números de las tarjetas son a dic 2026).</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
+      <div class="card"><h3>1. Drawdown</h3><p class="muted">Cuánto está un activo por debajo de su máximo anterior. 0% = en máximos.</p>
+        <div id="g-1"></div>
+        <p class="muted"><b>Pros:</b> Se entiende solo: mide cuánto dolió y cuánto falta para volver al máximo.</p><p class="muted"><b>Contras:</b> Mira para atrás y depende de un solo día (el máximo). No dice si está caro.</p><p class="muted"><b>Cuándo:</b> Para saber cuánto puede caer un activo y comparar riesgo. En 10 años, el S&amp;P 500 llegó a −31,7% (mar 2020) y Bitcoin a −81,7% (dic 2018).</p><p class="muted"><b>Cuándo no:</b> Para saber si conviene comprar. El S&amp;P 500 hoy está a −6,4% de su máximo, pero eso no dice si está caro o barato.</p></div>
+      <div class="card"><h3>2. Distancia a su media móvil</h3><p class="muted">Cuánto está el precio por encima o por debajo de su promedio de las últimas 40 semanas (unos 200 días).</p>
+        <div id="g-2"></div>
+        <p class="muted"><b>Pros:</b> Sirve con tendencia: la media la sigue. Da una señal simple: arriba o abajo de la media.</p><p class="muted"><b>Contras:</b> Hay que elegir cuántas semanas promediar. Sin tendencia, el precio la cruza seguido.</p><p class="muted"><b>Cuándo:</b> Activos con tendencia. Es la regla de la alerta del S&amp;P 500: «cruzó por debajo de su media de 200 días».</p><p class="muted"><b>Cuándo no:</b> Activos que van de lado: en 9 años el oro cruzó su media 37 veces y el S&amp;P 500, 25.</p></div>
+    </div></section>
+  <section><h2>Con dos variables</h2>
+    <p class="muted">Un par A / B. Ejemplo: S&amp;P 500 contra Oro, últimos 10 años. Excepto la base 100, los demás reducen el par a una sola serie (A dividido B o A menos B).</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
+      <div class="card"><h3>3. Base 100: A y B superpuestos</h3><p class="muted">Las dos líneas, A y B, arrancando en 100 en la misma fecha.</p>
+        <div id="g-3"></div>
+        <p class="muted"><b>Pros:</b> Lo más intuitivo: se ve quién ganó y por cuánto, y que los dos pueden subir. No hay conceptos nuevos.</p><p class="muted"><b>Contras:</b> Depende de la fecha de inicio (cambia la historia). No dice si el nivel actual es raro. Con rendimientos muy distintos, usar escala log.</p><p class="muted"><b>Cuándo:</b> Para entender qué pasó. Ejemplo: Energía (XLE) y S&amp;P 500 desde abr 2020: XLE +400% contra +194%.</p><p class="muted"><b>Cuándo no:</b> Para sacar una conclusión general: depende del punto de partida. Energía contra el S&amp;P 500 desde jul 2008 da +151% contra +704%; desde abr 2020, +400% contra +194%.</p></div>
+      <div class="card"><h3>4. Retorno relativo móvil</h3><p class="muted">A menos B, medido en ventanas de 1, 3 o 5 años que se van moviendo (+30%: A le ganó a B 30% en ese período).</p>
+        <div id="g-4"></div>
+        <p class="muted"><b>Pros:</b> Responde lo que uno quiere saber: ¿a quién le fue mejor en los últimos X años? Positivo = A gana, negativo = A pierde.</p><p class="muted"><b>Contras:</b> Hay que elegir la ventana (cambia el mensaje) y es ruidoso. Las ventanas se superponen, así que no son datos independientes.</p><p class="muted"><b>Cuándo:</b> Para decidir con horizonte claro. Ejemplo: el S&amp;P 500 le ganó al oro +20% en el último año.</p><p class="muted"><b>Cuándo no:</b> Para decidir con una sola ventana. Energía contra el S&amp;P 500 da +30% a 1 año, −2% a 3 años y +58% a 5 años: según la ventana, la conclusión cambia.</p></div>
+      <div class="card"><h3>5. Retorno relativo por año</h3><p class="muted">Barras: cuánto le ganó (verde) o perdió (rojo) A a B en cada año calendario. * = año en curso.</p>
+        <div id="g-5"></div>
+        <p class="muted"><b>Pros:</b> Muy fácil de leer: verde o rojo por año. Muestra que los ciclos existen y cuánto duran.</p><p class="muted"><b>Contras:</b> Los años calendario son arbitrarios (un diciembre malo cambia el año). Con muchos años, muchas barras.</p><p class="muted"><b>Cuándo:</b> Para ver ciclos. Energía contra el S&amp;P 500, año a año: −43% (2020), +19% (2021), +101% (2022), −21% (2023).</p><p class="muted"><b>Cuándo no:</b> Con activos muy volátiles: una barra aplasta a las demás. Bitcoin / Oro rindió +1.242% en 2017 y −74% en 2018; en el gráfico, 2017 tapa todo.</p></div>
+      <div class="card"><h3>6. Ratio con bandas</h3><p class="muted">El ratio A / B con su media (línea punteada) y bandas de ±1 y ±2 desvíos. Con una sola variable también sirve si oscila (el VIX).</p>
+        <div id="g-6"></div>
+        <p class="muted"><b>Pros:</b> Dice qué tan raro es el nivel de hoy; la balanza de percentil sale de acá.</p><p class="muted"><b>Contras:</b> Solo sirve si el ratio vuelve a su media; si tiene tendencia, «lejos de la media» no significa nada.</p><p class="muted"><b>Cuándo:</b> Ratios que revierten. Ejemplo: Oro / Plata está en 82,3, con percentil 81,6; la historia dice que suele volver.</p><p class="muted"><b>Cuándo no:</b> Ratios con tendencia. S&amp;P 500 / Bonos largos tiene un z de +3,2 (parece carísimo), pero no revierte: subió 460% desde 2002.</p></div>
+    </div></section>
+  <section><h2>Cuál usar</h2>
+    <p class="muted">Hoy el tablero usa el drawdown en cada activo, el ratio con bandas en los pares que vuelven a su media, y los retornos lado a lado con base 100 en el resto.</p>
+    <ul class="theory-list">
+      <li><b>Cuánto puede doler un activo:</b> drawdown (1).</li>
+      <li><b>Si un activo está en tendencia:</b> distancia a su media móvil (2).</li>
+      <li><b>Entender qué pasó entre dos:</b> base 100 (3).</li>
+      <li><b>Decidir con un horizonte:</b> retorno relativo móvil (4).</li>
+      <li><b>Ver ciclos:</b> retorno relativo por año (5).</li>
+      <li><b>Saber si un par está raro:</b> ratio con bandas (6), solo si revierte.</li></ul></section>
 </main>

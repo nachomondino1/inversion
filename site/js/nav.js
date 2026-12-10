@@ -2,11 +2,9 @@
 // Dos niveles: la barra de arriba tiene las áreas (Asset allocation, Renta variable); el logo vuelve al Mercado (home).
 // Cada área tiene sus páginas, en el orden en que se recorren: en desktop con mouse se despliegan al pasar sobre el área
 // (menú); en mobile/táctil hay un botón ☰ con todo el árbol.
-// Páginas de consulta ocasional: no van en la navbar sino en el pie.
-const FOOTER = [["riesgo.html", "Riesgo", "¿cuánta caída aguanto?"], ["correlacion.html", "Todas las correlaciones", "tabla completa"], ["graficos.html", "Gráficos", "opciones, pros y contras"]];
 const SECTIONS = [
   ["Fundamentos", "¿cómo se comporta el mercado?", [
-    ["fundamentos.html", "Fundamentos", "tiempo, riesgo, ciclos y correlación"],
+    ["fundamentos.html", "Fundamentos", "tiempo, caídas, ciclos y correlación"],
   ]],
   ["Asset allocation", "¿cuánto en cada clase de activo?", [
     ["clases.html", "Asset allocation", "¿cuánto en cada clase y con qué criterio?"],
@@ -31,7 +29,6 @@ const burger = `<details class="burger"><summary aria-label="Menú">☰</summary
 document.getElementById("nav").innerHTML = `<div class="nav-inner"><a class="brand" href="index.html" title="¿cómo viene todo?"${current === "index.html" ? ' aria-current="page"' : ""}>Inversión</a>
   <nav aria-label="Áreas">${SECTIONS.map(s => `<div class="dd">${link(s[2][0][0], s[0], s[1], s === active)}
     ${s[2].length > 1 ? `<div class="dd-menu">${s[2].map(([href, label, hint]) => link(href, label, hint, href === current)).join("")}</div>` : ""}</div>`).join("")}</nav>${burger}</div>`;
-document.body.insertAdjacentHTML("beforeend", `<footer class="foot"><span>Más:</span> ${FOOTER.map(([href, label, hint]) => link(href, label, hint, href === current)).join(" · ")}</footer>`);
 
 // Subnavbar de la página (si tiene): resalta la sección que está a la vista.
 const subLinks = [...document.querySelectorAll(".subnav a")];
