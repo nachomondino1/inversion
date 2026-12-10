@@ -1,7 +1,7 @@
 // Experimento de los cinco inversores (data/investors.json, P3_data_preparation/construct_investors.py). Usa show(), loadJSON(), $ de lib.js.
 const money = v => "$" + Math.round(v).toLocaleString("es-AR");
 const mult = v => v.toFixed(2).replace(".", ",") + "×";
-const INV_IDS = ["inv-controls", "inv-summary", "inv-facts", "inv-window"];
+const INV_IDS = ["inv-controls", "inv-summary", "inv-facts", "inv-window", "inv-concl"];
 showAll(INV_IDS, LOADING);
 
 function invSummary(inv, hz, years) {
@@ -24,6 +24,17 @@ function invFacts(s) {
     + f("Invertir vs. no hacer nada", (s.lump_beats_cash * 100).toFixed(0) + "%", "de las ventanas en que el lump sum terminó arriba del efectivo.");
 }
 
+// Conclusiones del experimento, con los números de la ventana elegida: qué dice sobre el pro «comprar barato y vender caro rinde más».
+function invConclusions(inv, hz, years) {
+  const s = hz.summary, m = k => s.multiple[k].median, p0 = v => Math.round(v * 100) + "%";
+  const gap = m("perfect") - m("worst"), inv_vs_cash = m("worst") - m("cash");
+  return `<div class="card"><h5>Conclusiones del experimento 2</h5><ul class="theory-list">
+    <li><b>Con información perfecta, sí rinde más:</b> acertar el mejor día de cada año terminó con <b>${p0(s.perfect_vs_lump)} más</b> que invertir el primer día, en la mediana. Es el techo de lo que podría dar un timing, y requiere conocer el futuro.</li>
+    <li><b>Pero lo que más pesa es estar invertido, no cuándo:</b> el peor timing posible (comprar siempre el día más caro) igual terminó con ${mult(m("worst"))} por cada $1, contra ${mult(m("cash"))} del ahorrador, y le ganó al efectivo en el ${p0(s.worst_beats_cash)} de las ventanas. La distancia entre el peor timing y no invertir (${mult(m("worst"))} contra ${mult(m("cash"))}) es ${inv_vs_cash > gap ? "mayor" : "menor"} que la que hay entre el mejor y el peor timing (${mult(m("perfect"))} contra ${mult(m("worst"))}).</li>
+    <li><b>Tener la plata invertida le ganó al efectivo</b> en el ${p0(s.lump_beats_cash)} de las ventanas de ${years} años, y invertir todo de una le ganó a repartirlo por mes en el ${p0(s.lump_beats_dca)}.</li>
+    <li class="muted"><b>Lectura para los pros:</b> el valor de mercado promete acercarse al «timing perfecto», que es el extremo irrealizable de este experimento. El experimento 3 muestra cuánto de ese techo se logra con una regla real. Y ${s.n} ventanas de ${years} años que se solapan son pocos casos independientes.</li></ul></div>`;
+}
+
 function invWindow(inv, hz, start) {
   const w = hz.windows.find(x => x.start === start) || hz.windows[hz.windows.length - 1];
   const top = Math.max(...inv.investors.map(i => w.final[i.key]));
@@ -40,6 +51,7 @@ loadJSON("investors").then(inv => {
     show("inv-summary", invSummary(inv, hz, +st.h));
     show("inv-facts", invFacts(hz.summary));
     show("inv-window", invWindow(inv, hz, st.start));
+    show("inv-concl", invConclusions(inv, hz, +st.h));
     $("inv-h").addEventListener("change", e => { st.h = e.target.value; st.start = null; draw(); });
     $("inv-start").addEventListener("change", e => { st.start = +e.target.value; draw(); });
   };
