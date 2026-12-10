@@ -146,12 +146,19 @@ function capeNow(c) {
 // Retorno del S&P 500 después, según qué tan caro estaba el CAPE: un bloque por "cuándo" (cualquier momento / con el S&P en caída) y, adentro, una tabla por corte de percentil.
 const FWD = [1, 3, 5, 10, 15];  // horizontes de la tabla de retornos siguientes (claves de cape_forward)
 // Conclusiones que se leen de las tablas de arriba, con los números de hoy (se recalculan solas con cada actualización).
+const HIP = {};  // veredicto de cada hipótesis (lo llena cada experimento al calcularse) → se muestra también en el resumen
+const hipVerdict = (n, rejected, text) => { HIP[n] = {rejected, text}; const r = document.getElementById("hip-resumen"); if (r) r.innerHTML = hipResumen(); return `<li class="hyp-verdict">${rejected ? "❌ <b>Se rechaza la hipótesis.</b>" : "✅ <b>No se rechaza la hipótesis.</b>"} ${text}</li>`; };
+const HIP_TITLES = {1: "Un CAPE alto trae retornos más bajos a 5-10 años", 2: "Un buen timing rinde mucho más que uno malo", 3: "Asignar según el valor de mercado rinde más y cae menos que una mezcla fija"};
+const hipResumen = () => `<div class="card hip-res"><h4>Hipótesis de cada experimento</h4><ul class="theory-list marks">${[1, 2, 3].filter(n => HIP[n]).map(n => `<li>${HIP[n].rejected ? "❌" : "✅"} <b>Experimento ${n}, ${HIP[n].rejected ? "se rechaza" : "no se rechaza"}:</b> ${HIP_TITLES[n]}. <span class="muted">${HIP[n].text}</span></li>`).join("")}</ul></div>`;
 function capeConclusions(w) {
   const t50 = w.forward.find(t => t.cut === 50), t75 = w.forward.find(t => t.cut === 75);
   if (!t50 || !t75) return "";
   const g = (t, dd, i, y) => { const r = t.rows.filter(r => r.dd === dd)[i]; return r && r[y] ? pct(r[y].median) : "–"; };
   const dd7 = t75.rows.filter(r => r.dd)[1];
+  const lowHigh = y => [g(t50, false, 0, y), g(t50, false, 1, y)], m = (t, y) => { const r = t.rows.filter(r => r.dd === false); return r[0]?.[y] && r[1]?.[y] ? [r[0][y].median, r[1][y].median] : null; };
+  const [m5, m10] = [m(t50, 5), m(t50, 10)], held = !!m5 && !!m10 && m5[0] > m5[1] && m10[0] > m10[1];
   return `<div class="card"><h5>Conclusiones del experimento 1: qué dicen las tablas</h5><ul class="theory-list">
+    ${hipVerdict(1, !held, `A 5 años, el CAPE barato rindió ${lowHigh(5)[0]} contra ${lowHigh(5)[1]} del caro; a 10 años, ${lowHigh(10)[0]} contra ${lowHigh(10)[1]}. Lo caro rindió menos después, aunque no dice cuándo.`)}
     <li><b>El CAPE de partida habla del largo plazo, no del corto.</b> A 1 año: barato (percentil ≤ 50) ${g(t50, false, 0, 1)}, caro ${g(t50, false, 1, 1)}. A 5 años: barato ${g(t50, false, 0, 5)}, caro ${g(t50, false, 1, 5)}. La brecha se ensancha con el plazo.</li>
     <li><b>Con el CAPE en el cuarto más caro de la historia (&gt; 75),</b> el retorno típico a 3 años fue ${g(t75, false, 1, 3)} y a 5 años ${g(t75, false, 1, 5)}; el resto del tiempo, ${g(t75, false, 0, 3)} y ${g(t75, false, 0, 5)}. A 10 años: ${g(t75, false, 1, 10)} contra ${g(t75, false, 0, 10)}.</li>
     <li><b>Una caída sola no alcanza: importa con qué CAPE se compra.</b> Con el S&amp;P 500 a −20% o más de su máximo, comprar con el CAPE barato rindió ${g(t50, true, 0, 3)} a 3 años y ${g(t50, true, 0, 5)} a 5; con el CAPE caro, ${g(t50, true, 1, 3)} y ${g(t50, true, 1, 5)}.</li>
@@ -385,7 +392,9 @@ function capeLinear(c) {
     const fair = rules.map(r => ({...r, f: run(() => r.avg)})), beat = fair.filter(r => r.cagr > r.f.cagr + 0.0015), calmer = fair.filter(r => r.dd > r.f.dd + 0.005);
     const best = fair.reduce((b, r) => Math.abs(r.cagr - r.f.cagr) > Math.abs(b.cagr - b.f.cagr) ? r : b), bd = (best.cagr - best.f.cagr) * 100;
     const byAvg = [...rules].sort((a, b) => a.avg - b.avg), monotone = byAvg.every((r, i) => i === 0 || r.cagr >= byAvg[i - 1].cagr) && byAvg.every((r, i) => i === 0 || r.dd <= byAvg[i - 1].dd);
+    const rejected3 = !(beat.length > fair.length / 2 && calmer.length > fair.length / 2);
     const conclusion = `<div class="card conclusion"><h4>Conclusión</h4><ul class="theory-list">
+      ${hipVerdict(3, rejected3, `Contra una mezcla fija con el mismo % medio, rindió más en ${beat.length} de ${fair.length} curvas y cayó menos en ${calmer.length} de ${fair.length}, con una diferencia máxima de ${Math.abs(bd).toFixed(1)} puntos por año.`)}
       <li><b>Contra una mezcla fija con el mismo % medio en acciones</b> (la comparación justa), asignar según el valor de mercado rindió más en <b>${beat.length} de ${fair.length}</b> curvas y tuvo menos caída máxima en <b>${calmer.length} de ${fair.length}</b>. La mayor diferencia fue de <b>${Math.abs(bd).toFixed(1)} puntos por año ${bd >= 0 ? "a favor" : "en contra"}</b> (${best.name.toLowerCase()}).</li>
       ${monotone ? `<li><b>Lo que cambia entre las curvas es sobre todo cuántas acciones tienen, no cuándo compran y venden:</b> las que tienen menos acciones en promedio rinden menos y caen menos, y las que tienen más, al revés.</li>` : ""}
       <li><b>Contra las otras formas de asignar, la ventaja no aparece:</b> contra el ${st.fx}% fijo del perfil de riesgo, asignar según el valor de mercado rindió más en <b>${rules.filter(r => r.cagr > mine.cagr + 0.0015).length} de ${rules.length}</b> curvas, y contra 100% acciones, en <b>${rules.filter(r => r.cagr > all.cagr).length} de ${rules.length}</b>. Cambiar acciones por letras cuando está caro cuesta el retorno que las acciones dieron igual.</li>

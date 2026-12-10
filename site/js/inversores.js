@@ -27,9 +27,10 @@ function invFacts(s) {
 // Conclusiones del experimento, con los números de la ventana elegida: qué dice sobre el pro «comprar barato y vender caro rinde más».
 function invConclusions(inv, hz, years) {
   const s = hz.summary, m = k => s.multiple[k].median, p0 = v => Math.round(v * 100) + "%";
-  const gap = m("perfect") - m("worst"), inv_vs_cash = m("worst") - m("cash");
+  const near0 = m("worst") / m("perfect"), gap = m("perfect") - m("worst"), inv_vs_cash = m("worst") - m("cash");
   const near = m("worst") / m("perfect");
   return `<div class="card"><h5>Conclusiones del experimento 2</h5><ul class="theory-list">
+    ${hipVerdict(2, near0 >= 0.7, `El peor timing posible logró el ${p0(near0)} de lo que logró el mejor (${mult(m("worst"))} contra ${mult(m("perfect"))} por cada $1), así que la distancia no es tan grande como se esperaría.`)}
     <li>🤯 <b>La gran sorpresa: incluso con la peor suerte del mundo, la rentabilidad queda muy cerca de la del timing perfecto.</b> Entrando siempre en el día más caro de cada año, cada $1 terminó valiendo <b>${mult(m("worst"))}</b>; con el timing perfecto, ${mult(m("perfect"))}; con el timing «normal» (todo el primer día o repartido por mes), ${mult(m("lump"))} y ${mult(m("dca"))}. O sea, el peor timing posible logró el <b>${p0(near)}</b> de lo que logró el mejor.</li>
     <li>⏳ <b>Lo que más pesa es estar invertido, no cuándo:</b> el peor timing terminó con ${mult(m("worst"))} contra ${mult(m("cash"))} del ahorrador, y le ganó al efectivo en el ${p0(s.worst_beats_cash)} de las ventanas. La distancia entre el peor timing y no invertir (${mult(m("worst"))} contra ${mult(m("cash"))}) es ${inv_vs_cash > gap ? "mayor" : "menor"} que la que hay entre el mejor y el peor timing (${mult(m("perfect"))} contra ${mult(m("worst"))}).</li>
     <li>🔮 <b>Con información perfecta sí rinde más, pero poco:</b> acertar el mejor día de cada año terminó con <b>${p0(s.perfect_vs_lump)} más</b> que invertir el primer día, en la mediana. Es el techo de lo que podría dar un timing, y requiere conocer el futuro.</li>
