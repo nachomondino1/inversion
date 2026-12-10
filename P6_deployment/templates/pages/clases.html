@@ -6,8 +6,9 @@ scripts: dashboard inversores
 </div></nav>
 <header><h1>⚖️ Asset allocation</h1><p class="muted lead">¿Cuánto pongo en cada clase de activo? Primero, con qué criterio decidirlo.</p><p id="updated" class="muted"></p></header>
 <main>
-<div class="grupo">
-  <section id="dos-escuelas"><h2>Dos formas de decidir la asignación</h2>
+<div class="grupo" id="dos-escuelas">
+  <h2 class="grupo-titulo">Comparación</h2>
+  <section><h3 class="sub">Dos formas de decidir la asignación</h3>
     <p class="muted lead">Cuánto poner en acciones, bonos y el resto se puede decidir mirando a quién tiene que aguantar la cartera o mirando cómo está el mercado.</p>
     <div class="versus">
       <div class="card"><h3>Según el perfil de riesgo</h3>
@@ -34,7 +35,7 @@ scripts: dashboard inversores
       <blockquote class="cita"><p>«La gran plata no está en comprar y vender, sino en esperar.»</p><footer>Charlie Munger, atribuida (traducción propia)</footer></blockquote>
       <blockquote class="cita sin-texto"><p>El CAPE sirve para estimar qué retorno esperar a 10-20 años, no para entrar y salir del mercado.</p><footer>Robert Shiller, idea general (parafraseada, no es cita textual)</footer></blockquote>
     </div></section>
-  <section id="timing-inversores"><h2>¿Importa el timing? Cinco inversores</h2>
+  <section id="timing-inversores"><h3 class="sub">¿Importa el timing? Cinco inversores</h3>
     <p class="muted">Todos aportan lo mismo cada año (<span id="inv-contrib"></span>); cambia solo <b>cuándo</b> compran. S&amp;P 500, sin comisiones ni impuestos.</p>
     <div id="inv-controls" class="calc-controls"></div>
     <div id="inv-summary" class="table-wrap"></div>
@@ -42,8 +43,9 @@ scripts: dashboard inversores
     <h3 class="sub">Una ventana en particular</h3>
     <div id="inv-window" class="card"></div></section>
 </div>
-<div class="grupo">
-  <section id="perfil-de-riesgo"><h2>#1 Asignar según el perfil de riesgo</h2>
+<div class="grupo" id="perfil-de-riesgo">
+  <h2 class="grupo-titulo">#1 Perfil de riesgo</h2>
+  <section><h3 class="sub">Asignar según el perfil de riesgo</h3>
     <p class="muted">Lo que decido no depende de cómo esté el mercado hoy. Reglas simples para definir la mezcla base:</p>
     <ul class="theory-list">
       <li><b>Tolerancia: la caída que aguanto sin vender.</b> Las acciones de EE.UU. tuvieron caídas de cerca de la mitad (2000-02, 2008-09). Si no aguanto perder más de −25%, algo cerca del 50% en acciones es lo máximo razonable; el resto va a renta fija o liquidez. La <a href="fundamentos.html#caidas">calculadora de Riesgo</a> hace esa cuenta.</li>
@@ -52,7 +54,7 @@ scripts: dashboard inversores
       <li><b>Un plan escrito para las caídas.</b> Si el S&amp;P 500 cae 20% o 30% desde su máximo, paso parte de la renta fija a acciones. No es predecir el piso (todavía suele caer más, por eso se compra por partes) sino tener decidido de antemano qué hacer cuando duele, en vez de decidirlo con miedo. Junto con una alerta de CAPE mundial barato, son las únicas <a href="reglas.html">alertas</a> que quedan: todas de compra, ninguna de venta.</li>
       <li><b>Mezcla fija y rebalanceo por reglas,</b> por calendario (una vez al año) o por bandas (cuando una clase se corre ±5 puntos), no por opinión. Rebalancear vende lo que subió y compra lo que bajó sin tener que predecir nada.</li>
     </ul></section>
-  <section id="errores"><h2>Errores comunes de los inversores principiantes</h2>
+  <section id="errores"><h3 class="sub">Errores comunes de los inversores principiantes</h3>
     <p class="muted lead">La mayoría no son de análisis sino de conducta: tocar de más, reaccionar a las emociones o complicar lo simple. Ordenados de los que más pesan en la asignación a los más generales.</p>
     <div class="versus">
       <div class="card"><h3>Sobre el mercado</h3><ul>
@@ -76,14 +78,15 @@ scripts: dashboard inversores
         <li><b>Perseguir dividendos altos.</b> Preferir ETFs de distribución a los de acumulación: los dividendos pagan impuestos antes de reinvertirse.</li></ul></div>
     </div></section>
 </div>
-<div class="grupo">
-  <section id="valor-de-mercado"><h2>#2 Valor de mercado hoy (referencia)</h2>
+<div class="grupo" id="valor-de-mercado">
+  <h2 class="grupo-titulo">#2 Valor de mercado</h2>
+  <section><h3 class="sub">Valor de mercado hoy (referencia)</h3>
     <p class="muted">Sirve para ubicarse y ver qué caída podría venir, no para decidir la asignación. No decido con esto; lo dejo como contexto.</p>
     <h3>CAPE mundial</h3><div id="cape-world"></div>
     <h3>Retorno típico del S&amp;P 500 según el CAPE de partida</h3><div id="cape-forward"></div>
     <h3>Clima del mercado</h3>
     <p class="muted">Termómetros del contexto. El percentil: qué parte de su historia estuvo igual o más abajo que hoy.</p><div id="macro" class="grid"></div></section>
-  <section id="cuanta-renta-variable"><h2>Simulador: ¿qué pasaba con cada mezcla, según el CAPE de partida?</h2>
+  <section id="cuanta-renta-variable"><h3 class="sub">Simulador: ¿qué pasaba con cada mezcla, según el CAPE de partida?</h3>
     <p class="muted">Es la misma historia de la tabla de arriba, probando mezclas de acciones y letras. Un ejercicio para ver cuánto pesa el CAPE de partida frente a tener acciones, no una recomendación: el argumento está en la primera sección.</p>
     <div id="cape-alloc"></div></section>
 </div>
