@@ -398,11 +398,11 @@ function capeLinear(c) {
         <tbody>${CAPE_CURVES.map(([, name], k) => `<tr><td>${name}</td>${ps.map(p => `<td>${Math.round(eqAt(k, p))}%</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
       <h4>¿Cómo le habría ido entre ${s.dates[ix[0]]} y ${s.dates[ix[ix.length - 1]]}? <span class="muted">(${(ix.length / 12).toFixed(0)} años)</span></h4>
       <div class="table-wrap"><table><thead><tr><th>Forma de asignar</th><th>% medio en acciones</th><th>Retorno por año</th><th>Peor caída</th><th>100 se convirtieron en</th></tr></thead><tbody>
-        ${group("Según el valor de mercado (el % cambia con el CAPE, ajustado todos los meses)")}${rules.map(r => row(`${r.name} <span class="muted">· ${r.desc}</span>`, r, r.avg)).join("")}
         ${group("Según el perfil de riesgo o pasivo (el % no depende del mercado)")}
         ${row(st.fx + "% en acciones fijo, rebalanceado todos los meses", mine, st.fx)}
         ${row("Sin tocar nada: arranco con " + st.fx + "% y lo dejo como está (sin rebalancear)", still, st.fx)}
-        ${row("100% acciones", all, 100)}</tbody></table></div>
+        ${row("100% acciones", all, 100)}
+        ${group("Según el valor de mercado (el % cambia con el CAPE, ajustado todos los meses)")}${rules.map(r => row(`${r.name} <span class="muted">· ${r.desc}</span>`, r, r.avg)).join("")}</tbody></table></div>
       ${conclusion}
       <p class="muted"><b>Cada forma de valor de mercado contra el ${st.fx}% fijo:</b></p><ul class="theory-list">${rules.map(cmp).join("")}</ul>
       <p class="muted">Ojo: las curvas tienen distinto % medio en acciones que el fijo, así que parte de la diferencia es solo tener más o menos acciones. Para comparar justo, mové el % fijo hasta el % medio de la curva (<button type="button" id="lin-match" class="linkbtn">igualar al de la lineal: ${Math.round(rules[0].avg)}%</button>). Las curvas están en su mejor caso: rebalancean todos los meses, sin comisiones ni impuestos.</p>`;
@@ -417,7 +417,7 @@ function capeLinear(c) {
     });
     draw();
   });
-  return `<p class="muted">El experimento que compara las dos formas de asignar. <b>Según el valor de mercado:</b> el % en acciones depende del percentil del CAPE mundial en su historia y se ajusta todos los meses (el mejor caso). Elegís dos puntos, el % con el CAPE más barato (percentil 0) y con el más caro (percentil 100), y la curva que los une puede tener distinta forma: lineal, exponencial, tardía o por tramos. <b>Según el perfil de riesgo:</b> un % fijo, el que sale de mi horizonte y mi tolerancia, o directamente no tocar nada.</p>
+  return `<p class="muted">El experimento que compara las dos formas de asignar. <b>Según el perfil de riesgo:</b> un % fijo, el que sale de mi horizonte y mi tolerancia, o directamente no tocar nada. <b>Según el valor de mercado:</b> el % en acciones depende del percentil del CAPE mundial en su historia y se ajusta todos los meses (el mejor caso). Elegís dos puntos, el % con el CAPE más barato (percentil 0) y con el más caro (percentil 100), y la curva que los une puede tener distinta forma: lineal, exponencial, tardía o por tramos.</p>
     <div class="calc-controls fila3"><label>Acciones con el CAPE más barato (percentil 0): <b id="lin-hi-v">${st.hi}%</b><input id="lin-hi" type="range" min="0" max="100" step="5" value="${st.hi}"></label>
       <label>Acciones con el CAPE más caro (percentil 100): <b id="lin-lo-v">${st.lo}%</b><input id="lin-lo" type="range" min="0" max="100" step="5" value="${st.lo}"></label>
       <label>Según el perfil de riesgo: % en acciones fijo: <b id="lin-fx-v">${st.fx}%</b><input id="lin-fx" type="range" min="0" max="100" step="5" value="${st.fx}"></label></div>
