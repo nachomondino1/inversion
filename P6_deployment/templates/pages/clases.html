@@ -1,5 +1,5 @@
 title: Asset allocation
-scripts: dashboard inversores
+scripts: dashboard inversores calculadora
 ---
 <nav class="subnav" aria-label="En esta página"><div class="subnav-inner">
   <a href="#dos-escuelas">Comparación</a><a href="#perfil-de-riesgo">#1 Perfil de riesgo</a><a href="#valor-de-mercado">#2 Valor de mercado</a>
@@ -114,8 +114,11 @@ scripts: dashboard inversores
       <li><b>Un plan escrito para las caídas.</b> Si el S&amp;P 500 cae 20% o 30% desde su máximo, paso parte de la renta fija a acciones. No es predecir el piso (todavía suele caer más, por eso se compra por partes) sino tener decidido de antemano qué hacer cuando duele, en vez de decidirlo con miedo. Junto con una alerta de CAPE mundial barato, son las únicas <a href="reglas.html">alertas</a> que quedan: todas de compra, ninguna de venta.</li>
       <li><b>Mezcla fija y rebalanceo por reglas,</b> por calendario (una vez al año) o por bandas (cuando una clase se corre ±5 puntos), no por opinión. Rebalancear vende lo que subió y compra lo que bajó sin tener que predecir nada.</li>
     </ul></section>
-  <section id="cape-100"><h3 class="sub">📉 Cuánta caída aguanto: todo en acciones, según el CAPE de partida</h3>
-    <p class="muted">Para fijar cuánta caída aguanto conviene ver qué pasó con el caso extremo, todo en acciones, a horizontes de 1 a 20 años: cuánto rindió por año y cuántas veces terminó en pérdida, según qué tan caro estaba el CAPE al empezar. Es el dato para ponerle número a la tolerancia.</p>
+  <section id="cuanta-caida"><h3 class="sub">📉 ¿Cuánta caída aguanto?</h3>
+    <p class="muted">Poné tu % en acciones y cuánta pérdida aguantás: ves qué te habría pasado en cada caída histórica del S&amp;P 500. Es la tolerancia, el techo para definir la mezcla.</p>
+    <div id="dd-calc"></div></section>
+  <section id="cape-100"><h3 class="sub">📊 ¿Cuántas veces terminó en pérdida? Todo en acciones, según el CAPE de partida</h3>
+    <p class="muted">Para ponerle número a la tolerancia conviene ver qué pasó con el caso extremo, todo en acciones, a horizontes de 1 a 20 años: cuánto rindió por año y cuántas veces terminó en pérdida, según qué tan caro estaba el CAPE al empezar. Es el dato para ponerle número a la tolerancia.</p>
     <div id="timing-evidence"><div class="skeleton"></div></div></section>
   <section id="errores"><h3 class="sub">🚫 Errores comunes de los inversores principiantes</h3>
     <p class="muted lead">La mayoría no son de análisis sino de conducta: tocar de más, reaccionar a las emociones o complicar lo simple. Ordenados de los que más pesan en la asignación a los más generales.</p>

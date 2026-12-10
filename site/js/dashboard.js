@@ -363,7 +363,7 @@ const CAPE_CURVES = [
   ["tardia", "Tardía", "casi no toca las acciones hasta que está muy caro y ahí baja rápido", (x, hi, lo) => hi - (hi - lo) * x ** 3],
   ["tramos", "Por tramos", "cuatro escalones: percentil 0-25, 25-50, 50-75 y 75-100", (x, hi, lo) => hi - (hi - lo) * Math.min(3, Math.floor(x * 4)) / 3],
 ];
-const yrs = (a, b, sel) => Array.from({length: b - a + 1}, (_, k) => a + k).map(y => `<option value="${y}"${y === sel ? " selected" : ""}>${y}</option>`).join("");
+const yearOpts = (a, b, sel) => Array.from({length: b - a + 1}, (_, k) => a + k).map(y => `<option value="${y}"${y === sel ? " selected" : ""}>${y}</option>`).join("");
 function capeLinear(c) {
   const w = c.world_calc, s = w?.allocation?.series;
   if (!w || !s) return "";
@@ -431,7 +431,7 @@ function capeLinear(c) {
     <div class="calc-controls fila3"><label>Acciones con el CAPE más barato (percentil 0): <b id="lin-hi-v">${st.hi}%</b><input id="lin-hi" type="range" min="0" max="100" step="5" value="${st.hi}"></label>
       <label>Acciones con el CAPE más caro (percentil 100): <b id="lin-lo-v">${st.lo}%</b><input id="lin-lo" type="range" min="0" max="100" step="5" value="${st.lo}"></label>
       <label>Según el perfil de riesgo: % en acciones fijo: <b id="lin-fx-v">${st.fx}%</b><input id="lin-fx" type="range" min="0" max="100" step="5" value="${st.fx}"></label></div>
-    <div class="calc-controls fila"><label>Período: desde<select id="lin-y0">${yrs(Y0, Y1, st.y0)}</select></label><label>hasta<select id="lin-y1">${yrs(Y0, Y1, st.y1)}</select></label>
+    <div class="calc-controls fila"><label>Período: desde<select id="lin-y0">${yearOpts(Y0, Y1, st.y0)}</select></label><label>hasta<select id="lin-y1">${yearOpts(Y0, Y1, st.y1)}</select></label>
       <label>Atajos<select id="lin-pre"><option value="">Elegir un período…</option><option value="all">Todo (${Y0} a ${Y1})</option><option value="dot">Burbuja punto com y crisis (1998-2009)</option><option value="post">Después de la crisis (2010 en adelante)</option><option value="last10">Últimos 10 años</option></select></label></div>
     <div id="lin-out"></div>
     <ul class="theory-list">
