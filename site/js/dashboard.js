@@ -145,6 +145,19 @@ function capeNow(c) {
 }
 // Retorno del S&P 500 después, según qué tan caro estaba el CAPE: un bloque por "cuándo" (cualquier momento / con el S&P en caída) y, adentro, una tabla por corte de percentil.
 const FWD = [1, 3, 5, 10, 15];  // horizontes de la tabla de retornos siguientes (claves de cape_forward)
+// Conclusiones que se leen de las tablas de arriba, con los números de hoy (se recalculan solas con cada actualización).
+function capeConclusions(w) {
+  const t50 = w.forward.find(t => t.cut === 50), t75 = w.forward.find(t => t.cut === 75);
+  if (!t50 || !t75) return "";
+  const g = (t, dd, i, y) => { const r = t.rows.filter(r => r.dd === dd)[i]; return r && r[y] ? pct(r[y].median) : "–"; };
+  const dd7 = t75.rows.filter(r => r.dd)[1];
+  return `<div class="card"><h5>Qué dicen las tablas</h5><ul class="theory-list">
+    <li><b>El CAPE de partida habla del largo plazo, no del corto.</b> A 1 año: barato (percentil ≤ 50) ${g(t50, false, 0, 1)}, caro ${g(t50, false, 1, 1)}. A 5 años: barato ${g(t50, false, 0, 5)}, caro ${g(t50, false, 1, 5)}. La brecha se ensancha con el plazo.</li>
+    <li><b>Con el CAPE en el cuarto más caro de la historia (&gt; 75),</b> el retorno típico a 3 años fue ${g(t75, false, 1, 3)} y a 5 años ${g(t75, false, 1, 5)}; el resto del tiempo, ${g(t75, false, 0, 3)} y ${g(t75, false, 0, 5)}. A 10 años: ${g(t75, false, 1, 10)} contra ${g(t75, false, 0, 10)}.</li>
+    <li><b>Una caída sola no alcanza: importa con qué CAPE se compra.</b> Con el S&amp;P 500 a −20% o más de su máximo, comprar con el CAPE barato rindió ${g(t50, true, 0, 3)} a 3 años y ${g(t50, true, 0, 5)} a 5; con el CAPE caro, ${g(t50, true, 1, 3)} y ${g(t50, true, 1, 5)}.</li>
+    <li><b>Es contexto, no una señal de salida.</b> Aun con el CAPE muy caro, a 15 años la mediana fue ${g(t75, false, 1, 15)}: caro anticipa retornos más bajos, no una pérdida segura. Por eso no lo uso para vender ni para cambiar cuánto pongo en acciones.</li>
+    <li class="muted"><b>Ojo con los pocos casos:</b> son pocos episodios independientes, y la fila «&gt; 75 con caída» tiene ${dd7 ? dd7.n : "pocos"} meses, que es una sola crisis.</li></ul></div>`;
+}
 function capeForward(c) {
   const w = c.world_calc;
   if (!w) return "";
@@ -152,6 +165,7 @@ function capeForward(c) {
     `<tr><td>${r.label} <span class="muted">(CAPE ${i ? ">" : "≤"} ${fmtNum(t.cape_cut)})</span></td><td>${r.n}</td>${FWD.map(y => `<td>${r[y] ? pct(r[y].median) : "–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   const block = (letter, title, dd) => `<h4>${letter}. ${title}</h4>${w.forward.map((t, i) => table(t, dd, letter + (i + 1))).join("")}`;
   return `<p class="muted">Si el CAPE mundial estaba caro o barato en un mes, ¿cómo le fue al S&amp;P 500 (solo precio) 1, 3, 5, 10 y 15 años después? Cada tabla separa los meses según el percentil del CAPE de ese mes: el retorno es la mediana (el caso del medio). Es orientativo, no una promesa.</p>
+    ${capeConclusions(w)}
     <details class="method"><summary>Cómo se calcula y qué tener en cuenta</summary>
       <p class="muted">Para cada mes desde 1982 se toma el CAPE mundial de ese mes (el CAPE de partida) y su percentil dentro de toda la historia del CAPE mundial. Después se mide el retorno del S&amp;P 500 desde ese mes hasta 1, 3 y 5 años más tarde. Los meses se agrupan según el percentil de partida: «≤ 50» es la mitad más barata de la historia y «&gt; 50» la mitad más cara; lo mismo con el corte en 75. Cada tabla muestra la mediana de esos retornos.</p>
       <ul class="muted">
