@@ -41,4 +41,4 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 @media (prefers-reduced-motion:no-preference){.skeleton{animation:shimmer 1.4s linear infinite}}
 @keyframes shimmer{to{background-position:-200% 0}}
 .error{color:var(--bad);text-align:center;padding:32px 0}
-.lead{font-size:.95rem;margin:6px 0 0;max-width:70ch}
+.lead{font-size:.95rem;margin:6px 0 0}

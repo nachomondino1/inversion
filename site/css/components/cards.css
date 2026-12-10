@@ -101,7 +101,7 @@ details.method{margin:10px 0 18px}
 details.method summary{cursor:pointer;font-weight:600;color:var(--accent)}
 details.method ul{padding-left:20px}
 .calc-controls select{justify-self:start;min-width:14rem}
-.aviso{margin-top:16px;border-left:4px solid var(--accent);max-width:80ch}
+.aviso{margin-top:16px;border-left:4px solid var(--accent)}
 .aviso h3{font-size:1rem;margin-bottom:8px}
 .aviso ul{margin:0 0 10px;padding-left:20px;display:grid;gap:6px}
 .aviso p{margin:0}
