@@ -376,23 +376,23 @@ function capeLinear(c) {
         <tbody><tr><td>% en acciones</td>${[0, 25, 50, 75, 90, 100].map(p => `<td>${Math.round(eqAt(p))}%</td>`).join("")}</tr></tbody></table></div></div>
       <h4>¿Cómo le habría ido desde ${s.dates[0]}?</h4>
       <div class="table-wrap"><table><thead><tr><th>Mezcla</th><th>Retorno por año</th><th>Peor caída</th><th>100 se convirtieron en</th></tr></thead><tbody>
-        ${row("<b>Con la regla:</b> % según el CAPE, ajustado todos los meses (promedio " + Math.round(avg) + "% en acciones)", rule)}
-        ${row("<b>Sin la regla:</b> " + st.fx + "% acciones fijo, rebalanceado todos los meses", mine)}
-        ${row("<b>Sin tocar nada:</b> arranco con " + st.fx + "% acciones y lo dejo como está (sin rebalancear)", still)}
+        ${row("<b>Según el valor de mercado:</b> % según el CAPE, ajustado todos los meses (promedio " + Math.round(avg) + "% en acciones)", rule)}
+        ${row("<b>Según el perfil de riesgo:</b> " + st.fx + "% acciones fijo, rebalanceado todos los meses", mine)}
+        ${row("<b>Sin tocar nada (perfil de riesgo):</b> arranco con " + st.fx + "% acciones y lo dejo como está (sin rebalancear)", still)}
         ${row("Referencia: mezcla fija con el mismo promedio que la regla (" + Math.round(avg) + "% acciones)", fixed)}${row("Referencia: 100% acciones", all)}</tbody></table></div>
-      <p class="muted"><b>Contra no usar la regla</b> (${st.fx}% acciones fijo): ${Math.abs(dif) < 0.15 ? "rindió casi lo mismo" : dif > 0 ? `la regla rindió ${dif.toFixed(1)} puntos por año más` : `la regla rindió ${(-dif).toFixed(1)} puntos por año menos`}${ddr > 0.005 ? ", con una caída máxima menor" : ddr < -0.005 ? ", con una caída máxima mayor" : ", con una caída máxima parecida"}. Ojo: las dos mezclas tienen distinto promedio de acciones (${Math.round(avg)}% la regla, ${st.fx}% la fija), así que parte de la diferencia es simplemente tener más o menos acciones; la comparación justa de la regla en sí es la fila de referencia con el mismo promedio. La regla está en su mejor caso: rebalancea todos los meses, sin comisiones ni impuestos.</p>`;
+      <p class="muted"><b>Valor de mercado contra perfil de riesgo</b> (${st.fx}% acciones fijo): ${Math.abs(dif) < 0.15 ? "rindió casi lo mismo" : dif > 0 ? `la regla rindió ${dif.toFixed(1)} puntos por año más` : `la regla rindió ${(-dif).toFixed(1)} puntos por año menos`}${ddr > 0.005 ? ", con una caída máxima menor" : ddr < -0.005 ? ", con una caída máxima mayor" : ", con una caída máxima parecida"}. Ojo: las dos mezclas tienen distinto promedio de acciones (${Math.round(avg)}% la regla, ${st.fx}% la fija), así que parte de la diferencia es simplemente tener más o menos acciones; la comparación justa de la regla en sí es la fila de referencia con el mismo promedio. La regla está en su mejor caso: rebalancea todos los meses, sin comisiones ni impuestos.</p>`;
   };
   setTimeout(() => {
     for (const [id, key] of [["lin-hi", "hi"], ["lin-lo", "lo"], ["lin-fx", "fx"]]) $(id).addEventListener("input", e => { st[key] = +e.target.value; $(id + "-v").textContent = st[key] + "%"; draw(); });
     draw();
   });
-  return `<p class="muted">Un ejercicio: el % en acciones baja de forma pareja a medida que el CAPE mundial sube en su historia, sin saltos ni tramos. Elegís dos puntos y la recta une los demás: el % en acciones con el CAPE más barato de la historia (percentil 0) y con el más caro (percentil 100).</p>
+  return `<p class="muted">El experimento que compara las dos formas de asignar. <b>Según el valor de mercado:</b> el % en acciones baja de forma pareja a medida que el CAPE mundial sube en su historia, y se ajusta todos los meses (el mejor caso). Elegís dos puntos y una recta une los demás: el % con el CAPE más barato de la historia (percentil 0) y con el más caro (percentil 100). <b>Según el perfil de riesgo:</b> un % fijo, el que sale de mi horizonte y mi tolerancia.</p>
     <div class="calc-controls fila3"><label>Acciones con el CAPE más barato (percentil 0): <b id="lin-hi-v">${st.hi}%</b><input id="lin-hi" type="range" min="0" max="100" step="5" value="${st.hi}"></label>
       <label>Acciones con el CAPE más caro (percentil 100): <b id="lin-lo-v">${st.lo}%</b><input id="lin-lo" type="range" min="0" max="100" step="5" value="${st.lo}"></label>
-      <label>Sin la regla: % en acciones fijo: <b id="lin-fx-v">${st.fx}%</b><input id="lin-fx" type="range" min="0" max="100" step="5" value="${st.fx}"></label></div>
+      <label>Según el perfil de riesgo: % en acciones fijo: <b id="lin-fx-v">${st.fx}%</b><input id="lin-fx" type="range" min="0" max="100" step="5" value="${st.fx}"></label></div>
     <div id="lin-out"></div>
     <ul class="theory-list">
-      <li><b>No es una recomendación ni cambia mi asignación:</b> lo que decido sale del perfil de riesgo (#1). Esto muestra lo que daría una regla mecánica y cómo le habría ido, para contrastar.</li>
+      <li><b>No es una recomendación personalizada:</b> muestra lo que daría una regla mecánica por valor de mercado y cómo le habría ido contra un % fijo por perfil de riesgo (#1), para contrastar las dos formas.</li>
       <li><b>Pocos ciclos:</b> desde 1988 hay solo tres o cuatro (1990, 2000-02, 2008-09, 2020-22), y el percentil de los primeros años se calcula con apenas cinco años de historia.</li>
       <li><b>Sin comisiones ni impuestos,</b> con rebalanceo mensual: una regla así en la vida real cuesta más cambios y más decisiones. Y no incluye el costo de equivocarse en el momento en que más duele.</li></ul>`;
 }
