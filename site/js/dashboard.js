@@ -378,6 +378,16 @@ function capeLinear(c) {
     const ps = [0, 25, 50, 75, 90, 100];
     const row = (name, r, avg) => `<tr><td>${name}</td><td>${avg == null ? "–" : Math.round(avg) + "%"}</td><td>${pct(r.cagr, 1)}</td><td>${pct(r.dd, 0)}</td><td>${Math.round(r.v).toLocaleString("en-US")}</td></tr>`;
     const group = t => `<tr><th colspan="5" class="grp">${t}</th></tr>`;
+    // Comparación justa: cada curva contra una mezcla fija con SU mismo % medio en acciones (así solo cambia cuándo se tiene cada %, no cuánto en promedio).
+    const fair = rules.map(r => ({...r, f: run(() => r.avg)})), beat = fair.filter(r => r.cagr > r.f.cagr + 0.0015), calmer = fair.filter(r => r.dd > r.f.dd + 0.005);
+    const best = fair.reduce((b, r) => Math.abs(r.cagr - r.f.cagr) > Math.abs(b.cagr - b.f.cagr) ? r : b), bd = (best.cagr - best.f.cagr) * 100;
+    const byAvg = [...rules].sort((a, b) => a.avg - b.avg), monotone = byAvg.every((r, i) => i === 0 || r.cagr >= byAvg[i - 1].cagr) && byAvg.every((r, i) => i === 0 || r.dd <= byAvg[i - 1].dd);
+    const conclusion = `<div class="card conclusion"><h4>Conclusión</h4><ul class="theory-list">
+      <li><b>Contra una mezcla fija con el mismo % medio en acciones</b> (la comparación justa), asignar según el valor de mercado rindió más en <b>${beat.length} de ${fair.length}</b> curvas y tuvo menos caída máxima en <b>${calmer.length} de ${fair.length}</b>. La mayor diferencia fue de <b>${Math.abs(bd).toFixed(1)} puntos por año ${bd >= 0 ? "a favor" : "en contra"}</b> (${best.name.toLowerCase()}).</li>
+      ${monotone ? `<li><b>Lo que cambia entre las curvas es sobre todo cuántas acciones tienen, no cuándo compran y venden:</b> las que tienen menos acciones en promedio rinden menos y caen menos, y las que tienen más, al revés.</li>` : ""}
+      <li><b>Contra las otras formas de asignar, la ventaja no aparece:</b> contra el ${st.fx}% fijo del perfil de riesgo, asignar según el valor de mercado rindió más en <b>${rules.filter(r => r.cagr > mine.cagr + 0.0015).length} de ${rules.length}</b> curvas, y contra 100% acciones, en <b>${rules.filter(r => r.cagr > all.cagr).length} de ${rules.length}</b>. Cambiar acciones por letras cuando está caro cuesta el retorno que las acciones dieron igual.</li>
+      <li><b>El beneficio que uno imagina, un salto de rentabilidad por salir cuando está caro y entrar cuando está barato, no apareció:</b> lo máximo fueron <b>${Math.abs(bd).toFixed(1)} puntos por año</b> con la misma exposición${calmer.length === 0 ? ", y con más caída máxima" : ""}. El CAPE sí ayuda a estimar qué retorno esperar a plazos largos (ver las tablas de arriba), pero convertirlo en cambios de asignación mejoró poco.</li>
+      <li class="muted">Con las salvedades de siempre: solo tres o cuatro ciclos, EE.UU. desde 1988, mejor caso (rebalanceo mensual, sin costos) y curvas elegidas por mí. No prueba que nunca funcione; muestra que no es la ventaja segura que parece.</li></ul></div>`;
     const cmp = r => { const d = (r.cagr - mine.cagr) * 100, dd = r.dd - mine.dd; return `<li><b>${r.name}</b> (promedio ${Math.round(r.avg)}% en acciones): ${Math.abs(d) < 0.15 ? "rindió casi lo mismo" : d > 0 ? `rindió ${d.toFixed(1)} puntos por año más` : `rindió ${(-d).toFixed(1)} puntos por año menos`}, con una caída máxima ${dd > 0.005 ? "menor" : dd < -0.005 ? "mayor" : "parecida"}.</li>`; };
     $("lin-out").innerHTML = `<div class="card"><p class="verdict accent">Con el CAPE de hoy (percentil ${w.pctile}), según el valor de mercado el % en acciones sería: ${rules.map(r => `<b>${Math.round(r.today)}%</b> (${r.name.toLowerCase()})`).join(", ")}. Según el perfil de riesgo: <b>${st.fx}%</b>.</p>
       <div class="table-wrap"><table><thead><tr><th>% en acciones según el percentil del CAPE mundial</th>${ps.map(p => `<th>${p}</th>`).join("")}</tr></thead>
@@ -389,6 +399,7 @@ function capeLinear(c) {
         ${row(st.fx + "% en acciones fijo, rebalanceado todos los meses", mine, st.fx)}
         ${row("Sin tocar nada: arranco con " + st.fx + "% y lo dejo como está (sin rebalancear)", still, st.fx)}
         ${row("100% acciones", all, 100)}</tbody></table></div>
+      ${conclusion}
       <p class="muted"><b>Cada forma de valor de mercado contra el ${st.fx}% fijo:</b></p><ul class="theory-list">${rules.map(cmp).join("")}</ul>
       <p class="muted">Ojo: las curvas tienen distinto % medio en acciones que el fijo, así que parte de la diferencia es solo tener más o menos acciones. Para comparar justo, mové el % fijo hasta el % medio de la curva (<button type="button" id="lin-match" class="linkbtn">igualar al de la lineal: ${Math.round(rules[0].avg)}%</button>). Las curvas están en su mejor caso: rebalancean todos los meses, sin comisiones ni impuestos.</p>`;
     const mt = $("lin-match"); if (mt) mt.addEventListener("click", () => { st.fx = Math.round(rules[0].avg / 5) * 5; $("lin-fx").value = st.fx; $("lin-fx-v").textContent = st.fx + "%"; draw(); });
