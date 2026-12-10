@@ -354,33 +354,42 @@ function capeAllocation(c) {
 function capeLinear(c) {
   const w = c.world_calc, s = w?.allocation?.series;
   if (!w || !s) return "";
-  const st = {hi: 90, lo: 30};
+  const st = {hi: 90, lo: 30, fx: 60};
   const eqAt = p => Math.min(100, Math.max(0, st.hi + (st.lo - st.hi) * p / 100));
   const run = pick => {  // pick(mes) -> % en acciones; devuelve CAGR, peor caída y valor final de 100
     let v = 100, peak = 100, dd = 0;
     s.dates.forEach((_, i) => { const e = pick(i) / 100; v *= 1 + e * s.rs[i] + (1 - e) * s.rc[i]; peak = Math.max(peak, v); dd = Math.min(dd, v / peak - 1); });
     return {cagr: (v / 100) ** (12 / s.dates.length) - 1, dd, v};
   };
+  const hold = x => {  // sin tocar: arranca con x% en acciones y nunca rebalancea (los pesos se mueven solos)
+    let S = x, C = 100 - x, peak = 100, dd = 0;
+    s.dates.forEach((_, i) => { S *= 1 + s.rs[i]; C *= 1 + s.rc[i]; peak = Math.max(peak, S + C); dd = Math.min(dd, (S + C) / peak - 1); });
+    return {cagr: ((S + C) / 100) ** (12 / s.dates.length) - 1, dd, v: S + C};
+  };
   const draw = () => {
     const today = eqAt(w.pctile), eqs = s.pct.map(eqAt), avg = eqs.reduce((a, b) => a + b, 0) / eqs.length;
-    const rule = run(i => eqs[i]), fixed = run(() => avg), all = run(() => 100);
+    const rule = run(i => eqs[i]), fixed = run(() => avg), all = run(() => 100), mine = run(() => st.fx), still = hold(st.fx);
     const row = (name, r) => `<tr><td>${name}</td><td>${pct(r.cagr, 1)}</td><td>${pct(r.dd, 0)}</td><td>${Math.round(r.v).toLocaleString("en-US")}</td></tr>`;
-    const dif = (rule.cagr - fixed.cagr) * 100;
+    const dif = (rule.cagr - mine.cagr) * 100, ddr = rule.dd - mine.dd;
     $("lin-out").innerHTML = `<div class="card"><p class="verdict accent">Con el CAPE de hoy (percentil ${w.pctile}), la regla da <b>${Math.round(today)}% en acciones</b> y ${100 - Math.round(today)}% en renta fija o letras.</p>
       <div class="table-wrap"><table><thead><tr><th>Percentil del CAPE mundial</th>${[0, 25, 50, 75, 90, 100].map(p => `<th>${p}</th>`).join("")}</tr></thead>
         <tbody><tr><td>% en acciones</td>${[0, 25, 50, 75, 90, 100].map(p => `<td>${Math.round(eqAt(p))}%</td>`).join("")}</tr></tbody></table></div></div>
       <h4>¿Cómo le habría ido desde ${s.dates[0]}?</h4>
       <div class="table-wrap"><table><thead><tr><th>Mezcla</th><th>Retorno por año</th><th>Peor caída</th><th>100 se convirtieron en</th></tr></thead><tbody>
-        ${row("Regla lineal (promedio " + Math.round(avg) + "% en acciones)", rule)}${row("Mezcla fija con el mismo promedio (" + Math.round(avg) + "% acciones)", fixed)}${row("100% acciones", all)}</tbody></table></div>
-      <p class="muted">${Math.abs(dif) < 0.15 ? "La regla rindió casi lo mismo que la mezcla fija" : dif > 0 ? `La regla rindió ${dif.toFixed(1)} puntos por año más que la mezcla fija con el mismo promedio` : `La regla rindió ${(-dif).toFixed(1)} puntos por año menos que la mezcla fija con el mismo promedio`}${rule.dd > fixed.dd + 0.005 ? ", con una caída máxima menor" : rule.dd < fixed.dd - 0.005 ? ", con una caída máxima mayor" : ", con una caída máxima parecida"}. Es la comparación justa: mismo promedio de acciones, distinta forma de repartirlo en el tiempo.</p>`;
+        ${row("<b>Con la regla:</b> % según el CAPE, ajustado todos los meses (promedio " + Math.round(avg) + "% en acciones)", rule)}
+        ${row("<b>Sin la regla:</b> " + st.fx + "% acciones fijo, rebalanceado todos los meses", mine)}
+        ${row("<b>Sin tocar nada:</b> arranco con " + st.fx + "% acciones y lo dejo como está (sin rebalancear)", still)}
+        ${row("Referencia: mezcla fija con el mismo promedio que la regla (" + Math.round(avg) + "% acciones)", fixed)}${row("Referencia: 100% acciones", all)}</tbody></table></div>
+      <p class="muted"><b>Contra no usar la regla</b> (${st.fx}% acciones fijo): ${Math.abs(dif) < 0.15 ? "rindió casi lo mismo" : dif > 0 ? `la regla rindió ${dif.toFixed(1)} puntos por año más` : `la regla rindió ${(-dif).toFixed(1)} puntos por año menos`}${ddr > 0.005 ? ", con una caída máxima menor" : ddr < -0.005 ? ", con una caída máxima mayor" : ", con una caída máxima parecida"}. Ojo: las dos mezclas tienen distinto promedio de acciones (${Math.round(avg)}% la regla, ${st.fx}% la fija), así que parte de la diferencia es simplemente tener más o menos acciones; la comparación justa de la regla en sí es la fila de referencia con el mismo promedio. La regla está en su mejor caso: rebalancea todos los meses, sin comisiones ni impuestos.</p>`;
   };
   setTimeout(() => {
-    for (const [id, key] of [["lin-hi", "hi"], ["lin-lo", "lo"]]) $(id).addEventListener("input", e => { st[key] = +e.target.value; $(id + "-v").textContent = st[key] + "%"; draw(); });
+    for (const [id, key] of [["lin-hi", "hi"], ["lin-lo", "lo"], ["lin-fx", "fx"]]) $(id).addEventListener("input", e => { st[key] = +e.target.value; $(id + "-v").textContent = st[key] + "%"; draw(); });
     draw();
   });
   return `<p class="muted">Un ejercicio: el % en acciones baja de forma pareja a medida que el CAPE mundial sube en su historia, sin saltos ni tramos. Elegís dos puntos y la recta une los demás: el % en acciones con el CAPE más barato de la historia (percentil 0) y con el más caro (percentil 100).</p>
-    <div class="calc-controls fila"><label>Acciones con el CAPE más barato (percentil 0): <b id="lin-hi-v">${st.hi}%</b><input id="lin-hi" type="range" min="0" max="100" step="5" value="${st.hi}"></label>
-      <label>Acciones con el CAPE más caro (percentil 100): <b id="lin-lo-v">${st.lo}%</b><input id="lin-lo" type="range" min="0" max="100" step="5" value="${st.lo}"></label></div>
+    <div class="calc-controls fila3"><label>Acciones con el CAPE más barato (percentil 0): <b id="lin-hi-v">${st.hi}%</b><input id="lin-hi" type="range" min="0" max="100" step="5" value="${st.hi}"></label>
+      <label>Acciones con el CAPE más caro (percentil 100): <b id="lin-lo-v">${st.lo}%</b><input id="lin-lo" type="range" min="0" max="100" step="5" value="${st.lo}"></label>
+      <label>Sin la regla: % en acciones fijo: <b id="lin-fx-v">${st.fx}%</b><input id="lin-fx" type="range" min="0" max="100" step="5" value="${st.fx}"></label></div>
     <div id="lin-out"></div>
     <ul class="theory-list">
       <li><b>No es una recomendación ni cambia mi asignación:</b> lo que decido sale del perfil de riesgo (#1). Esto muestra lo que daría una regla mecánica y cómo le habría ido, para contrastar.</li>
