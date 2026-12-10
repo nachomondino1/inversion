@@ -18,7 +18,7 @@ def rules_json() -> list:
     """Reglas de alerta con su estado de hoy (valor actual y si se cumple) para la página Reglas."""
     ind = read_json(config.INDICATORS_JSON)
     return [{"id": r["id"], "idea": r.get("idea", r["id"]), "level": r.get("level", 1), "idea_title": r.get("idea_title", ""), "idea_why": r.get("idea_why", ""), "idea_risk": r.get("idea_risk", ""), "title": r.get("title", r["id"]), "emoji": r.get("emoji", ""), "action": r["action"], "when": r.get("when", ""), "why": r.get("why", ""),
-             "risk": r.get("risk", ""), "message": r["message"], "cross": bool(r.get("cross")), "active": is_active(r, ind),
+             "risk": r.get("risk", ""), "warning": r.get("warning", ""), "data_date": (((ind.get("cape") or {}).get("world_calc") or {}).get("date") if r["kind"] == "cape_pctile" else None), "message": r["message"], "cross": bool(r.get("cross")), "active": is_active(r, ind),
              "now": [{"kind": c["kind"], "key": c["key"], "period": c.get("period"), "op": c["op"], "value": c["value"],
                       "current": current_value(c, ind)} for c in conditions(r)]}
             for r in load_rules()]

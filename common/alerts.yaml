@@ -63,4 +63,5 @@ rules:
     cross: true
     op: "<="
     value: 50
+    warning: "Esta alerta depende de la hoja de Google «Historic CAPE Ratio», que hoy se actualiza a mano. Si no la actualizo, el indicador queda viejo y la alerta no se entera de que el CAPE cambió."
     message: "Pasar parte de la renta fija a acciones."

@@ -19,7 +19,7 @@ function gauge(c) {
 function level(r, n) {
   const [cls, txt] = r.active ? ["accent", "Se cumple hoy"] : ["muted", "No se cumple hoy"];
   return `<div class="level"><h4>${n > 1 || r.level > 1 ? `Nivel ${r.level}: ` : ""}${r.title} <span class="verdict ${cls}">· ${txt}${r.cross ? " · avisa al cruzar" : ""}</span></h4>
-    <p class="rule-do"><b>Qué hacer:</b> ${r.message}</p><p class="muted"><b>Cuándo avisa:</b> ${r.when}</p>${r.now.map(gauge).join('<p class="gauge-and muted">y a la vez</p>')}</div>`;
+    <p class="rule-do"><b>Qué hacer:</b> ${r.message}</p>${r.warning ? `<p class="warn"><b>⚠️ Ojo:</b> ${r.warning}${r.data_date ? ` Último dato del CAPE: <b>${r.data_date}</b>.` : ""}</p>` : ""}<p class="muted"><b>Cuándo avisa:</b> ${r.when}</p>${r.now.map(gauge).join('<p class="gauge-and muted">y a la vez</p>')}</div>`;
 }
 function idea(rs) {
   const r = rs[0], many = rs.length;
