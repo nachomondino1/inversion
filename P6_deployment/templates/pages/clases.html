@@ -6,6 +6,7 @@ scripts: dashboard inversores
 </div></nav>
 <header><h1>⚖️ Asset allocation</h1><p class="muted lead">¿Cuánto pongo en cada clase de activo? Primero, con qué criterio decidirlo.</p><p id="updated" class="muted"></p></header>
 <main>
+<div class="grupo">
   <section id="dos-escuelas"><h2>Dos formas de decidir la asignación</h2>
     <p class="muted lead">Cuánto poner en acciones, bonos y el resto se puede decidir mirando a quién tiene que aguantar la cartera o mirando cómo está el mercado.</p>
     <div class="versus">
@@ -40,6 +41,8 @@ scripts: dashboard inversores
     <div id="inv-facts" class="grid"></div>
     <h3 class="sub">Una ventana en particular</h3>
     <div id="inv-window" class="card"></div></section>
+</div>
+<div class="grupo">
   <section id="perfil-de-riesgo"><h2>#1 Asignar según el perfil de riesgo</h2>
     <p class="muted">Lo que decido no depende de cómo esté el mercado hoy. Reglas simples para definir la mezcla base:</p>
     <ul class="theory-list">
@@ -72,6 +75,8 @@ scripts: dashboard inversores
         <li><b>Mezclar ETFs diversificados con ETFs temáticos o sectoriales.</b> Los primeros sirven para invertir pasivo a largo plazo; los segundos son apuestas más riesgosas.</li>
         <li><b>Perseguir dividendos altos.</b> Preferir ETFs de distribución a los de acumulación: los dividendos pagan impuestos antes de reinvertirse.</li></ul></div>
     </div></section>
+</div>
+<div class="grupo">
   <section id="valor-de-mercado"><h2>#2 Valor de mercado hoy (referencia)</h2>
     <p class="muted">Sirve para ubicarse y ver qué caída podría venir, no para decidir la asignación. No decido con esto; lo dejo como contexto.</p>
     <h3>CAPE mundial</h3><div id="cape-world"></div>
@@ -81,4 +86,5 @@ scripts: dashboard inversores
   <section id="cuanta-renta-variable"><h2>Simulador: ¿qué pasaba con cada mezcla, según el CAPE de partida?</h2>
     <p class="muted">Es la misma historia de la tabla de arriba, probando mezclas de acciones y letras. Un ejercicio para ver cuánto pesa el CAPE de partida frente a tener acciones, no una recomendación: el argumento está en la primera sección.</p>
     <div id="cape-alloc"></div></section>
+</div>
 </main>

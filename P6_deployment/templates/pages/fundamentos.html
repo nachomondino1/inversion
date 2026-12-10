@@ -6,6 +6,7 @@ scripts: dashboard fundamentos caidas calculadora graficos
 </div></nav>
 <header><h1>🧭 Fundamentos</h1><p class="muted lead">Cómo se comporta el mercado: el tiempo, el riesgo, las caídas, los ciclos y qué activos se mueven juntos, y cómo mirar los datos. Es lo que hay detrás de las decisiones del resto del tablero.</p><p id="updated" class="muted"></p></header>
 <main>
+<div class="grupo">
   <section id="tiempo"><h2>El tiempo es la variable que más pesa</h2>
     <p class="muted lead">Una inversión crece como <b>VF = VP × (1 + r)<sup>t</sup></b>: el valor futuro depende de cuánto pongo (VP), del retorno (r) y del tiempo (t). El retorno no lo controlo y el tiempo juega a favor de quien empieza antes; lo que sí controlo es cuánto aporto y cuánto tiempo me quedo.</p>
     <div class="card"><h3>Ojo con la inflación: contá en términos reales</h3>
@@ -24,6 +25,8 @@ scripts: dashboard fundamentos caidas calculadora graficos
         <li><b>De inflación:</b> que los retornos no alcancen para mantener el poder adquisitivo.</li>
         <li><b>De concentración:</b> tener todo en pocos activos, sectores o países.</li>
       </ul></details></section>
+</div>
+<div class="grupo">
   <section id="caidas"><h2>Todas las caídas en el tiempo</h2>
     <p id="dd-updated" class="muted"></p>
     <p class="muted">Distancia al máximo anterior en %, mes a mes (el valor del mes es el peor del mes). Cero = en máximos.</p>
@@ -35,6 +38,8 @@ scripts: dashboard fundamentos caidas calculadora graficos
     <p class="muted">Poné tu % en acciones y cuánta pérdida aguantás: ves qué te habría pasado en cada caída histórica.</p>
     <div id="dd-calc"></div></section>
   <section><h2>Las caídas, una por una</h2><div id="dd-episodes" class="table-wrap"></div></section>
+</div>
+<div class="grupo">
   <section id="mercado"><h2>El mercado tiene lógica a largo plazo y es errático en el corto</h2>
     <div id="years"></div>
     <p class="muted">¿Por qué sube a largo plazo? Porque la economía crece y, con ella, las ganancias de las empresas. Lo que cambia más rápido es cuánto se paga por esas ganancias (el P/E), que se mueve en ciclos largos. Lo que sí se repite es que después de una racha de suba viene una corrección, y que se sube más rápido de lo que se cae. Cuánto duran las caídas, en <a href="#caidas">Riesgo</a>.</p></section>
@@ -50,12 +55,16 @@ scripts: dashboard fundamentos caidas calculadora graficos
     <p class="muted">Los datos económicos (PBI, inflación, empleo) miran hacia atrás; el mercado cotiza expectativas sobre el futuro, y buena parte de una noticia ya está en el precio antes de darse. Por eso usar datos macro para anticipar la bolsa no funciona. Entender cómo influyen en cada clase de activos sí sirve, para armar una estrategia a largo plazo y no para entrar y salir.</p>
     <div class="citas"><blockquote class="cita"><p>«Si dedicás 13 minutos al año a la economía, desperdiciaste 10.»</p><footer>Peter Lynch, atribuida (traducción propia)</footer></blockquote></div>
     <div id="rates"><div class="skeleton"></div></div></section>
+</div>
+<div class="grupo">
   <section id="correlacion"><h2>¿Se mueven distinto? Correlación entre activos</h2>
     <p class="muted">La correlación mide si dos activos suben y bajan juntos: va de −1 (se mueven al revés) a +1 (idénticos). Diversificar sirve cuando es baja: menos de 0,3 diversifica; más de 0,7 es casi lo mismo. Retornos mensuales, 3 años.</p>
     <div id="corr-vs"></div></section>
   <section><h2>Todas las correlaciones</h2>
     <p class="muted">Retornos mensuales, 3 años. Menos de 0,3 diversifica; más de 0,7 es casi lo mismo. Países: en <a href="renta-variable.html#pais">Renta variable</a>.</p>
     <div id="corr" class="table-wrap"></div></section>
+</div>
+<div class="grupo">
   <section id="graficos"><h2>Con una variable</h2>
     <p class="muted">Un solo activo. Ejemplo: S&amp;P 500, últimos 10 años (retorno total, datos semanales; los números de las tarjetas son a dic 2026).</p>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
@@ -91,4 +100,5 @@ scripts: dashboard fundamentos caidas calculadora graficos
       <li><b>Decidir con un horizonte:</b> retorno relativo móvil (4).</li>
       <li><b>Ver ciclos:</b> retorno relativo por año (5).</li>
       <li><b>Saber si un par está raro:</b> ratio con bandas (6), solo si revierte.</li></ul></section>
+</div>
 </main>

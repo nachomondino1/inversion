@@ -6,6 +6,7 @@ scripts: dashboard
 </div></nav>
 <header><h1>🏦 Renta fija y otros</h1><p class="muted lead">Estos ratios y tasas no deciden cuánto poner en cada clase de activo (eso va por perfil de riesgo), sino qué instrumento usar dentro de cada una: bonos largos o letras, oro o plata, entre otros.</p><p id="updated" class="muted"></p></header>
 <main>
+<div class="grupo">
   <section id="renta-fija"><h2>Acciones vs. renta fija</h2>
     <p class="muted">Cuánto rindió cada uno en 1, 3 y 5 años (en negrita, el que ganó) y las dos líneas desde el mismo punto: ambas arrancan en 100.</p>
     <details class="example"><summary>Cómo se lee</summary>
@@ -13,6 +14,8 @@ scripts: dashboard
     <div id="ratios-renta-fija" class="grid"></div></section>
   <section><h2>Tasas: ¿cuánto paga la renta fija?</h2>
     <p class="muted">Lo que rinde un bono hoy es la vara contra la que se mide una acción. El percentil: qué parte de su historia estuvo igual o más abajo que hoy.</p><div id="rates" class="grid"></div></section>
+</div>
+<div class="grupo">
   <section id="commodities"><h2>Acciones vs. commodities</h2>
     <p class="muted">Cada par es un <b>ratio</b> (precio de A sobre el de B) si históricamente volvió a su media; si no, se comparan sus retornos lado a lado.</p>
     <details class="example"><summary>Cómo se lee</summary><p class="muted">Acá se muestra un <b>ratio</b>: el precio de A dividido el de B. Si sube, A rinde más que B; si baja, rinde menos. Lo útil es compararlo con su propia historia: lejos de su media, suele volver hacia ella (no siempre). Se lee en desvíos (z): arriba de +1 conviene comprar B, debajo de −1 conviene comprar A, ±2 es extremo (igual que las alertas). La balanza muestra dónde está hoy el ratio frente a su historia: si el punto se corre hacia un lado, ese activo se encareció contra el otro, y lo que dice la historia es comprar el que quedó más barato. Cuando «Comprar» se resalta, el desvío ya pasó ±1. Es histórico, no una predicción.</p></details>
@@ -20,4 +23,5 @@ scripts: dashboard
   <section><h2>Commodities</h2>
     <p class="muted">Ojo: el Bitcoin no es un commodity, se compara con el oro como reserva de valor.</p>
     <div id="ratios-oro" class="grid"></div></section>
+</div>
 </main>
