@@ -63,5 +63,5 @@ rules:
     cross: true
     op: "<="
     value: 50
-    warning: "Esta alerta depende de la hoja de Google «Historic CAPE Ratio», que hoy se actualiza a mano. Si no la actualizo, el indicador queda viejo y la alerta no se entera de que el CAPE cambió."
+    warning: "Esta alerta depende de la hoja de Google «Historic CAPE Ratio», que hoy se actualiza a mano (la fuente es <a href=\"https://indices.cib.barclays/IM/21/en/indices/static/historic-cape.app\" target=\"_blank\" rel=\"noopener\">Barclays</a>; la hoja, <a href=\"https://docs.google.com/spreadsheets/d/1NugBR4SzWKnUJThRaT7ivS48YJxmaFV6HJMUQ9AIhrE/edit?gid=1021625034#gid=1021625034\" target=\"_blank\" rel=\"noopener\">acá</a>). Si no la actualizo, el indicador queda viejo y la alerta no se entera de que el CAPE cambió."
     message: "Pasar parte de la renta fija a acciones."
