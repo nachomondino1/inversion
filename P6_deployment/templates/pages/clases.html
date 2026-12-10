@@ -7,93 +7,101 @@ scripts: dashboard inversores
 <header><h1>⚖️ Asset allocation</h1><p class="muted lead">¿Cuánto pongo en cada clase de activo? Primero, con qué criterio decidirlo.</p><p id="updated" class="muted"></p></header>
 <main>
 <div class="grupo" id="dos-escuelas">
-  <h2 class="grupo-titulo">Comparación</h2>
-  <section><h3 class="sub">Dos formas de decidir la asignación</h3>
+  <h2 class="grupo-titulo">⚖️ Comparación</h2>
+  <section><h3 class="sub">🔀 Dos formas de decidir la asignación</h3>
     <p class="muted lead">Cuánto poner en acciones, bonos y el resto se puede decidir mirando a quién tiene que aguantar la cartera o mirando cómo está el mercado.</p>
     <div class="versus">
-      <div class="card"><h3>Según el perfil de riesgo</h3>
+      <div class="card"><h3>🎯 Según el perfil de riesgo</h3>
         <p class="muted">La mezcla sale de mí: horizonte, cuánta caída aguanto sin vender, ingresos y objetivos. Se fija una vez, se rebalancea por calendario o por bandas y no cambia con el humor del mercado.</p></div>
-      <div class="card"><h3>Según el valor de mercado</h3>
+      <div class="card"><h3>🌡️ Según el valor de mercado</h3>
         <p class="muted">La mezcla sale del mercado: más acciones cuando está barato (CAPE bajo, caídas), menos cuando está caro. Es la idea detrás del CAPE y de los ratios entre clases.</p></div>
     </div>
-    <h4>Los pros de cada una</h4>
+    <h4>✅ Pros y ❌ contras de cada una</h4>
     <div class="versus">
-      <div class="card"><h3>Pros del perfil de riesgo</h3>
-        <ul class="theory-list">
-          <li><b>No hay que predecir nada:</b> no depende de acertar cuándo está caro o barato el mercado.</li>
-          <li><b>Parte de lo que sí controlo:</b> mi horizonte, cuánta caída aguanto, mis ingresos y mis objetivos.</li>
-          <li><b>Es simple y barata de sostener:</b> se fija una vez, hay pocos cambios, comisiones e impuestos, y no exige mirar el mercado.</li>
-          <li><b>Evita decidir con miedo:</b> la mezcla ya es la que puedo aguantar, así que una caída no obliga a hacer nada.</li></ul></div>
-      <div class="card"><h3>Pros del valor de mercado</h3>
-        <ul class="theory-list">
-          <li><b>Comprar barato y vender caro rinde más que no hacer nada:</b> un timing perfecto le gana a cualquier mezcla fija.</li>
-          <li><b>Lo caro suele rendir menos después:</b> con el CAPE alto, los retornos de los años siguientes tienden a ser más bajos.</li>
-          <li><b>Menos caída en las crisis:</b> tener menos acciones cuando está caro debería amortiguar las caídas grandes.</li>
-          <li><b>Aprovecha las oportunidades:</b> comprar más cuando todos venden, que es lo que haría cualquiera con información perfecta.</li></ul></div>
+      <div class="card"><h3>🎯 Perfil de riesgo</h3>
+        <ul class="theory-list marks">
+          <li>✅ <b>No hay que predecir nada:</b> no depende de acertar cuándo está caro o barato el mercado.</li>
+          <li>✅ <b>Parte de lo que sí controlo:</b> mi horizonte, cuánta caída aguanto, mis ingresos y mis objetivos.</li>
+          <li>✅ <b>Es simple y barata de sostener:</b> se fija una vez, hay pocos cambios, comisiones e impuestos, y no exige mirar el mercado.</li>
+          <li>✅ <b>Evita decidir con miedo:</b> la mezcla ya es la que puedo aguantar, así que una caída no obliga a hacer nada.</li></ul>
+        <ul class="theory-list marks cons">
+          <li>❌ <b>No aprovecha las oportunidades:</b> un timing perfecto le ganaría, aunque nadie lo logra.</li>
+          <li>❌ <b>Exige conocerse bien:</b> si estimo mal cuánta caída aguanto, termino vendiendo en pánico.</li>
+          <li>❌ <b>Hay que actualizarla</b> cuando cambia mi vida (horizonte, ingresos, objetivos).</li></ul></div>
+      <div class="card"><h3>🌡️ Valor de mercado</h3>
+        <ul class="theory-list marks">
+          <li>✅ <b>Comprar barato y vender caro rinde más que no hacer nada:</b> un timing perfecto le gana a cualquier mezcla fija.</li>
+          <li>✅ <b>Lo caro suele rendir menos después:</b> con el CAPE alto, los retornos de los años siguientes tienden a ser más bajos.</li>
+          <li>✅ <b>Menos caída en las crisis:</b> tener menos acciones cuando está caro debería amortiguar las caídas grandes.</li>
+          <li>✅ <b>Aprovecha las oportunidades:</b> comprar más cuando todos venden, que es lo que haría cualquiera con información perfecta.</li></ul>
+        <ul class="theory-list marks cons">
+          <li>❌ <b>El CAPE no dice cuándo:</b> puede estar caro años y el mercado seguir subiendo.</li>
+          <li>❌ <b>Hay que acertar dos veces:</b> cuándo salir y cuándo volver.</li>
+          <li>❌ <b>Pocos casos y números que cambian de significado,</b> más tiempo y cabeza para decidir (detalle más abajo).</li></ul></div>
     </div></section>
-  <section id="cita-inversores"><h3 class="sub">Qué dicen los grandes inversores</h3>
+  <section id="cita-inversores"><h3 class="sub">💬 Qué dicen los grandes inversores</h3>
     <p class="muted">Frases de inversores famosos sobre cada una. Son opiniones, no evidencia; la evidencia son los experimentos de abajo.</p>
     <div class="versus">
-      <div><h4>A favor de mirar el valor de mercado</h4>
+      <div><h4>🌡️ A favor de mirar el valor de mercado</h4>
         <div class="citas"><blockquote class="cita"><p>«Sé temeroso cuando los demás son codiciosos, y codicioso cuando los demás son temerosos.»</p><footer>Warren Buffett, 2008 (traducción propia)</footer></blockquote></div></div>
-      <div><h4>A favor de un plan fijo (perfil de riesgo)</h4>
+      <div><h4>🎯 A favor de un plan fijo (perfil de riesgo)</h4>
         <div class="citas">
           <blockquote class="cita"><p>«El único valor de los pronosticadores bursátiles es hacer que los adivinos se vean bien.»</p><footer>Warren Buffett, carta a los accionistas de 1992 (traducción propia)</footer></blockquote>
           <blockquote class="cita"><p>«Se ha perdido mucha más plata preparándose para las correcciones, o tratando de anticiparlas, que en las correcciones mismas.»</p><footer>Peter Lynch, atribuida (Worth, 1995; traducción propia)</footer></blockquote>
           <blockquote class="cita"><p>«La gran plata no está en comprar y vender, sino en esperar.»</p><footer>Charlie Munger, atribuida (traducción propia)</footer></blockquote>
           <blockquote class="cita sin-texto"><p>El CAPE sirve para estimar qué retorno esperar a 10-20 años, no para entrar y salir del mercado.</p><footer>Robert Shiller, idea general (parafraseada, no es cita textual)</footer></blockquote></div></div>
     </div></section>
-  <section id="cape-partida"><h3 class="sub">Experimento 1: ¿lo caro rinde menos después? Retorno según el CAPE de partida</h3>
+  <section id="cape-partida"><h3 class="sub">🧪 Experimento 1: ¿lo caro rinde menos después? Retorno según el CAPE de partida</h3>
     <p class="muted">Este es el experimento que más favorece al valor de mercado: pone a prueba su pro central, que empezar con el CAPE alto trae retornos más bajos. Y lo muestra con claridad a 5-10 años.</p>
     <div id="cape-forward"></div></section>
-  <section id="timing-inversores"><h3 class="sub">Experimento 2: ¿importa el timing? Cinco inversores</h3>
+  <section id="timing-inversores"><h3 class="sub">🧪 Experimento 2: ¿importa el timing? Cinco inversores</h3>
     <p class="muted">Todos aportan lo mismo cada año (<span id="inv-contrib"></span>); cambia solo <b>cuándo</b> compran. S&amp;P 500, sin comisiones ni impuestos.</p>
     <div id="inv-controls" class="calc-controls"></div>
     <div id="inv-summary" class="table-wrap"></div>
     <div id="inv-facts" class="grid"></div>
     <h3>Una ventana en particular</h3>
     <div id="inv-window" class="card"></div></section>
-  <section id="regla-lineal"><h3 class="sub">Experimento 3: asignar según el valor de mercado contra el perfil de riesgo</h3>
+  <section id="regla-lineal"><h3 class="sub">🧪 Experimento 3: asignar según el valor de mercado contra el perfil de riesgo</h3>
     <div id="cape-linear"></div></section>
-  <section id="veredicto"><h3 class="sub">¿Qué tan ciertos son los pros? Qué dicen los datos</h3>
-    <p class="muted">Los pros del valor de mercado, uno por uno, contra lo que mostraron los tres experimentos (los números exactos están arriba y se recalculan con cada actualización). Saber que lo caro rinde menos no alcanza para sacarle provecho.</p>
+  <section id="veredicto"><h3 class="sub">🏁 ¿Qué tan ciertos son los pros? Qué dicen los datos</h3>
+    <p class="muted">✅ se sostiene · ⚠️ a medias · ❌ no se sostuvo · ➖ no se puede medir con datos de mercado. Los pros, uno por uno, contra lo que mostraron los tres experimentos (los números exactos están arriba y se recalculan con cada actualización). Saber que lo caro rinde menos no alcanza para sacarle provecho.</p>
     <div class="versus">
-      <div class="card"><h3>Pros del valor de mercado</h3>
-        <ul class="theory-list">
-          <li><b>«Comprar barato y vender caro rinde más»:</b> cierto con información perfecta (experimento 2). Sin ella, con una regla mecánica por el CAPE, la mejora fue de décimas de punto por año (experimento 3).</li>
-          <li><b>«Lo caro rinde menos después»:</b> es lo que mejor sostienen los datos: cierto a 5-10 años (experimento 1). Pero un CAPE alto no dice cuándo, y a 20 años la diferencia se achica.</li>
-          <li><b>«Menos caída en las crisis»:</b> solo porque se tienen menos acciones; con el mismo promedio de acciones, la regla no tuvo menos caída máxima (experimento 3).</li>
-          <li><b>«Aprovechar las oportunidades»:</b> el único pro que conservo, y por eso solo hay alertas de compra por caída del S&amp;P 500 y por CAPE barato, y ninguna de venta (<a href="reglas.html">alertas</a>).</li></ul></div>
-      <div class="card"><h3>Pros del perfil de riesgo</h3>
-        <ul class="theory-list">
-          <li><b>«No hay que predecir»:</b> cierto por construcción.</li>
-          <li><b>«Parte de lo que controlo»:</b> cierto, y es donde la mezcla sí se puede justificar.</li>
-          <li><b>«Simple y barata»:</b> los experimentos no la miden, pero el valor de mercado exige más cambios (en su mejor caso, rebalanceos mensuales sin costos).</li>
-          <li><b>«Evita decidir con miedo»:</b> no se puede medir con datos de mercado; es conducta.</li></ul></div>
+      <div class="card"><h3>🌡️ Pros del valor de mercado</h3>
+        <ul class="theory-list marks">
+          <li>⚠️ <b>«Comprar barato y vender caro rinde más»:</b> cierto con información perfecta (experimento 2). Sin ella, con una regla mecánica por el CAPE, la mejora fue de décimas de punto por año (experimento 3).</li>
+          <li>✅ <b>«Lo caro rinde menos después»:</b> es lo que mejor sostienen los datos: cierto a 5-10 años (experimento 1). Pero un CAPE alto no dice cuándo, y a 20 años la diferencia se achica.</li>
+          <li>❌ <b>«Menos caída en las crisis»:</b> solo porque se tienen menos acciones; con el mismo promedio de acciones, la regla no tuvo menos caída máxima (experimento 3).</li>
+          <li>✅ <b>«Aprovechar las oportunidades»:</b> el único pro que conservo, y por eso solo hay alertas de compra por caída del S&amp;P 500 y por CAPE barato, y ninguna de venta (<a href="reglas.html">alertas</a>).</li></ul></div>
+      <div class="card"><h3>🎯 Pros del perfil de riesgo</h3>
+        <ul class="theory-list marks">
+          <li>✅ <b>«No hay que predecir»:</b> cierto por construcción.</li>
+          <li>✅ <b>«Parte de lo que controlo»:</b> cierto, y es donde la mezcla sí se puede justificar.</li>
+          <li>⚠️ <b>«Simple y barata»:</b> los experimentos no la miden, pero el valor de mercado exige más cambios (en su mejor caso, rebalanceos mensuales sin costos).</li>
+          <li>➖ <b>«Evita decidir con miedo»:</b> no se puede medir con datos de mercado; es conducta.</li></ul></div>
     </div>
-    <h4>Por qué evito el valor de mercado: en la teoría es fácil, en la práctica no</h4>
-    <ul class="theory-list">
-      <li><b>Un CAPE alto no dice cuándo.</b> Puede quedarse alto años y el S&amp;P seguir subiendo; la relación aparece a 5-10 años, no a 1 (experimento 1).</li>
-      <li><b>A largo plazo, la diferencia se achica y en esta historia no se puede afirmar.</b> A 20 años, empezar caro rindió menos que empezar barato, pero igual rindió bien y nunca terminó en pérdida; y con períodos que no se solapan los rangos se pisan y hay 0 o 1 períodos en el tramo caro. Lo que más explicó el resultado fue tener acciones, no cuándo se entró (experimento 1).</li>
-      <li><b>Pocos casos.</b> Son unos pocos ciclos con meses muy parecidos entre sí, y el percentil mira toda la historia, incluido el futuro. Es descriptivo, no un backtest.</li>
-      <li><b>El número cambia de significado.</b> Con tasas bajas, más tecnología en el índice u otras reglas contables, un CAPE alto puede ser lo normal de la época.</li>
-      <li><b>Salirse a destiempo cuesta:</b> te perdés los años buenos, y hay que acertar dos veces, cuándo salir y cuándo volver.</li>
-      <li><b>Cuesta tiempo y cabeza.</b> Diseñar alertas, mirar el mercado y decidir cada vez exige atención y disciplina, aunque un bot haga el aviso. Y es timing igual: inclinarse a small caps «porque aguantan mejor las caídas», a un sector o a un país, o entrar cuando algo toca cierto valor, también es apostar a un momento. Por eso no hay alertas de valor de mercado: la renta variable replica los pesos del mercado.</li>
+    <h4>❌ Por qué evito el valor de mercado: en la teoría es fácil, en la práctica no</h4>
+    <ul class="theory-list marks">
+      <li>❌ <b>Un CAPE alto no dice cuándo.</b> Puede quedarse alto años y el S&amp;P seguir subiendo; la relación aparece a 5-10 años, no a 1 (experimento 1).</li>
+      <li>❌ <b>A largo plazo, la diferencia se achica y en esta historia no se puede afirmar.</b> A 20 años, empezar caro rindió menos que empezar barato, pero igual rindió bien y nunca terminó en pérdida; y con períodos que no se solapan los rangos se pisan y hay 0 o 1 períodos en el tramo caro. Lo que más explicó el resultado fue tener acciones, no cuándo se entró (experimento 1).</li>
+      <li>❌ <b>Pocos casos.</b> Son unos pocos ciclos con meses muy parecidos entre sí, y el percentil mira toda la historia, incluido el futuro. Es descriptivo, no un backtest.</li>
+      <li>❌ <b>El número cambia de significado.</b> Con tasas bajas, más tecnología en el índice u otras reglas contables, un CAPE alto puede ser lo normal de la época.</li>
+      <li>❌ <b>Salirse a destiempo cuesta:</b> te perdés los años buenos, y hay que acertar dos veces, cuándo salir y cuándo volver.</li>
+      <li>❌ <b>Cuesta tiempo y cabeza.</b> Diseñar alertas, mirar el mercado y decidir cada vez exige atención y disciplina, aunque un bot haga el aviso. Y es timing igual: inclinarse a small caps «porque aguantan mejor las caídas», a un sector o a un país, o entrar cuando algo toca cierto valor, también es apostar a un momento. Por eso no hay alertas de valor de mercado: la renta variable replica los pesos del mercado.</li>
     </ul>
     <div id="timing-evidence"><div class="skeleton"></div></div></section>
 </div>
 <div class="grupo" id="perfil-de-riesgo">
-  <h2 class="grupo-titulo">#1 Perfil de riesgo</h2>
-  <section><h3 class="sub">Asignar según el perfil de riesgo</h3>
+  <h2 class="grupo-titulo">🎯 #1 Perfil de riesgo</h2>
+  <section><h3 class="sub">🎯 Asignar según el perfil de riesgo</h3>
     <p class="muted">Lo que decido no depende de cómo esté el mercado hoy. Reglas simples para definir la mezcla base:</p>
-    <ul class="theory-list">
+    <ul class="theory-list marks">
       <li><b>Tolerancia: la caída que aguanto sin vender.</b> Las acciones de EE.UU. tuvieron caídas de cerca de la mitad (2000-02, 2008-09). Si no aguanto perder más de −25%, algo cerca del 50% en acciones es lo máximo razonable; el resto va a renta fija o liquidez. La <a href="fundamentos.html#caidas">calculadora de Riesgo</a> hace esa cuenta.</li>
       <li><b>Capacidad: cuánto puedo permitirme perder.</b> Horizonte (cuándo necesito la plata), estabilidad de ingresos, deudas y colchón de emergencia. La capacidad pone el techo; la tolerancia, el piso de lo que de verdad voy a aguantar.</li>
       <li><b>Regla de edad:</b> un punto de partida clásico es acciones = 100 − edad (o 110 − edad). Es una referencia gruesa, no una fórmula.</li>
       <li><b>Un plan escrito para las caídas.</b> Si el S&amp;P 500 cae 20% o 30% desde su máximo, paso parte de la renta fija a acciones. No es predecir el piso (todavía suele caer más, por eso se compra por partes) sino tener decidido de antemano qué hacer cuando duele, en vez de decidirlo con miedo. Junto con una alerta de CAPE mundial barato, son las únicas <a href="reglas.html">alertas</a> que quedan: todas de compra, ninguna de venta.</li>
       <li><b>Mezcla fija y rebalanceo por reglas,</b> por calendario (una vez al año) o por bandas (cuando una clase se corre ±5 puntos), no por opinión. Rebalancear vende lo que subió y compra lo que bajó sin tener que predecir nada.</li>
     </ul></section>
-  <section id="errores"><h3 class="sub">Errores comunes de los inversores principiantes</h3>
+  <section id="errores"><h3 class="sub">🚫 Errores comunes de los inversores principiantes</h3>
     <p class="muted lead">La mayoría no son de análisis sino de conducta: tocar de más, reaccionar a las emociones o complicar lo simple. Ordenados de los que más pesan en la asignación a los más generales.</p>
     <div class="versus">
       <div class="card"><h3>Sobre el mercado</h3><ul>
@@ -118,8 +126,8 @@ scripts: dashboard inversores
     </div></section>
 </div>
 <div class="grupo" id="valor-de-mercado">
-  <h2 class="grupo-titulo">#2 Valor de mercado</h2>
-  <section id="cuanta-renta-variable"><h3 class="sub">Simulador: ¿qué pasaba con cada mezcla, según el CAPE de partida?</h3>
+  <h2 class="grupo-titulo">🌡️ #2 Valor de mercado</h2>
+  <section id="cuanta-renta-variable"><h3 class="sub">🎛️ Simulador: ¿qué pasaba con cada mezcla, según el CAPE de partida?</h3>
     <p class="muted">Es la misma historia de la tabla del experimento 1 (en Comparación), probando mezclas de acciones y letras. Un ejercicio para ver cuánto pesa el CAPE de partida frente a tener acciones, no una recomendación: el argumento está en Comparación. Sirve para ubicarse con el CAPE de hoy, no para decidir la asignación.</p>
     <div id="cape-alloc"></div></section>
 </div>

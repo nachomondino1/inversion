@@ -121,3 +121,4 @@ details.method ul{padding-left:20px}
 @media (min-width:768px){.calc-controls.fila3{grid-template-columns:repeat(3,1fr);gap:12px 28px}}
 .grp{text-align:left;background:var(--bg-subtle);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.linkbtn{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}
 .conclusion{margin:16px 0}.conclusion h4{margin:0 0 6px}
+.marks{list-style:none;padding-left:0}.marks li{margin:6px 0}.cons{margin-top:12px;border-top:1px dashed var(--border);padding-top:6px}
