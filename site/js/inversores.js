@@ -28,11 +28,13 @@ function invFacts(s) {
 function invConclusions(inv, hz, years) {
   const s = hz.summary, m = k => s.multiple[k].median, p0 = v => Math.round(v * 100) + "%";
   const gap = m("perfect") - m("worst"), inv_vs_cash = m("worst") - m("cash");
+  const near = m("worst") / m("perfect");
   return `<div class="card"><h5>Conclusiones del experimento 2</h5><ul class="theory-list">
-    <li><b>Con información perfecta, sí rinde más:</b> acertar el mejor día de cada año terminó con <b>${p0(s.perfect_vs_lump)} más</b> que invertir el primer día, en la mediana. Es el techo de lo que podría dar un timing, y requiere conocer el futuro.</li>
-    <li><b>Pero lo que más pesa es estar invertido, no cuándo:</b> el peor timing posible (comprar siempre el día más caro) igual terminó con ${mult(m("worst"))} por cada $1, contra ${mult(m("cash"))} del ahorrador, y le ganó al efectivo en el ${p0(s.worst_beats_cash)} de las ventanas. La distancia entre el peor timing y no invertir (${mult(m("worst"))} contra ${mult(m("cash"))}) es ${inv_vs_cash > gap ? "mayor" : "menor"} que la que hay entre el mejor y el peor timing (${mult(m("perfect"))} contra ${mult(m("worst"))}).</li>
-    <li><b>Tener la plata invertida le ganó al efectivo</b> en el ${p0(s.lump_beats_cash)} de las ventanas de ${years} años, y invertir todo de una le ganó a repartirlo por mes en el ${p0(s.lump_beats_dca)}.</li>
-    <li class="muted"><b>Lectura para los pros:</b> el valor de mercado promete acercarse al «timing perfecto», que es el extremo irrealizable de este experimento. El experimento 3 muestra cuánto de ese techo se logra con una regla real. Y ${s.n} ventanas de ${years} años que se solapan son pocos casos independientes.</li></ul></div>`;
+    <li>🤯 <b>La gran sorpresa: incluso con la peor suerte del mundo, la rentabilidad queda muy cerca de la del timing perfecto.</b> Entrando siempre en el día más caro de cada año, cada $1 terminó valiendo <b>${mult(m("worst"))}</b>; con el timing perfecto, ${mult(m("perfect"))}; con el timing «normal» (todo el primer día o repartido por mes), ${mult(m("lump"))} y ${mult(m("dca"))}. O sea, el peor timing posible logró el <b>${p0(near)}</b> de lo que logró el mejor.</li>
+    <li>⏳ <b>Lo que más pesa es estar invertido, no cuándo:</b> el peor timing terminó con ${mult(m("worst"))} contra ${mult(m("cash"))} del ahorrador, y le ganó al efectivo en el ${p0(s.worst_beats_cash)} de las ventanas. La distancia entre el peor timing y no invertir (${mult(m("worst"))} contra ${mult(m("cash"))}) es ${inv_vs_cash > gap ? "mayor" : "menor"} que la que hay entre el mejor y el peor timing (${mult(m("perfect"))} contra ${mult(m("worst"))}).</li>
+    <li>🔮 <b>Con información perfecta sí rinde más, pero poco:</b> acertar el mejor día de cada año terminó con <b>${p0(s.perfect_vs_lump)} más</b> que invertir el primer día, en la mediana. Es el techo de lo que podría dar un timing, y requiere conocer el futuro.</li>
+    <li>✅ <b>Tener la plata invertida le ganó al efectivo</b> en el ${p0(s.lump_beats_cash)} de las ventanas de ${years} años, y invertir todo de una le ganó a repartirlo por mes en el ${p0(s.lump_beats_dca)}.</li>
+    <li class="muted">📌 <b>Lectura para los pros:</b> el valor de mercado promete acercarse al «timing perfecto», pero el premio de acertar es chico frente al costo de no estar invertido. El experimento 3 muestra cuánto de ese techo se logra con una regla real. Y ${s.n} ventanas de ${years} años que se solapan son pocos casos independientes.</li></ul></div>`;
 }
 
 function invWindow(inv, hz, start) {
