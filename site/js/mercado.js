@@ -31,8 +31,8 @@ function ddNow(d) {
     <p class="verdict muted">${head}</p>
     <div><span class="big">${pct(c.drawdown, 1)}</span> <span class="muted">vs. máx ${c.peak.toLocaleString("en-US")}</span></div>
     <p class="muted">Desde ${d.since.slice(0, 4)} (${d.years} años), el ${c.pctile.toFixed(0)}% de los días estuvo igual o más lejos del máximo que hoy.</p>
-    <h3>Cuánto tiempo pasa el mercado en caída</h3><div class="chips" id="dd-chips">${v.chips}</div></div>
-    <div class="card"><h3>Drawdown del S&P 500</h3>
+    <h3>⏱️ Cuánto tiempo pasa el mercado en caída</h3><div class="chips" id="dd-chips">${v.chips}</div></div>
+    <div class="card"><h3>📉 Drawdown del S&P 500</h3>
     <div class="seg" id="dd-seg">${DD_PERIODS.map(([y, l], k) => `<button type="button" data-y="${y ?? ""}" aria-pressed="${k === 0}">${l}</button>`).join("")}</div>
     <div id="dd-chart">${v.svg}</div>
     <div class="chips" id="dd-legend">${v.legend}</div></div>`;
