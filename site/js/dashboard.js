@@ -357,24 +357,28 @@ const CAPE_CURVES = [
   ["tardia", "Tardía", "casi no toca las acciones hasta que está muy caro y ahí baja rápido", (x, hi, lo) => hi - (hi - lo) * x ** 3],
   ["tramos", "Por tramos", "cuatro escalones: percentil 0-25, 25-50, 50-75 y 75-100", (x, hi, lo) => hi - (hi - lo) * Math.min(3, Math.floor(x * 4)) / 3],
 ];
+const yrs = (a, b, sel) => Array.from({length: b - a + 1}, (_, k) => a + k).map(y => `<option value="${y}"${y === sel ? " selected" : ""}>${y}</option>`).join("");
 function capeLinear(c) {
   const w = c.world_calc, s = w?.allocation?.series;
   if (!w || !s) return "";
-  const st = {hi: 90, lo: 30, fx: 60};
+  const Y0 = +s.dates[0].slice(0, 4), Y1 = +s.dates[s.dates.length - 1].slice(0, 4), st = {hi: 90, lo: 30, fx: 60, y0: Y0, y1: Y1};
+  let ix = s.dates.map((_, i) => i);  // meses del período elegido (desde/hasta, por año)
   const eqAt = (k, p) => Math.min(100, Math.max(0, CAPE_CURVES[k][3](p / 100, st.hi, st.lo)));
   const run = pick => {  // pick(mes) -> % en acciones; devuelve CAGR, peor caída y valor final de 100
     let v = 100, peak = 100, dd = 0;
-    s.dates.forEach((_, i) => { const e = pick(i) / 100; v *= 1 + e * s.rs[i] + (1 - e) * s.rc[i]; peak = Math.max(peak, v); dd = Math.min(dd, v / peak - 1); });
-    return {cagr: (v / 100) ** (12 / s.dates.length) - 1, dd, v};
+    ix.forEach(i => { const e = pick(i) / 100; v *= 1 + e * s.rs[i] + (1 - e) * s.rc[i]; peak = Math.max(peak, v); dd = Math.min(dd, v / peak - 1); });
+    return {cagr: (v / 100) ** (12 / ix.length) - 1, dd, v};
   };
   const hold = x => {  // sin tocar: arranca con x% en acciones y nunca rebalancea (los pesos se mueven solos)
     let S = x, C = 100 - x, peak = 100, dd = 0;
-    s.dates.forEach((_, i) => { S *= 1 + s.rs[i]; C *= 1 + s.rc[i]; peak = Math.max(peak, S + C); dd = Math.min(dd, (S + C) / peak - 1); });
-    return {cagr: ((S + C) / 100) ** (12 / s.dates.length) - 1, dd, v: S + C};
+    ix.forEach(i => { S *= 1 + s.rs[i]; C *= 1 + s.rc[i]; peak = Math.max(peak, S + C); dd = Math.min(dd, (S + C) / peak - 1); });
+    return {cagr: ((S + C) / 100) ** (12 / ix.length) - 1, dd, v: S + C};
   };
   const draw = () => {
+    ix = s.dates.map((_, i) => i).filter(i => { const y = +s.dates[i].slice(0, 4); return y >= st.y0 && y <= st.y1; });
+    if (ix.length < 24) { $("lin-out").innerHTML = `<p class="muted">Elegí un período de al menos dos años (el «hasta» tiene que ser posterior al «desde»).</p>`; return; }
     const mine = run(() => st.fx), still = hold(st.fx), all = run(() => 100);
-    const rules = CAPE_CURVES.map(([, name, desc], k) => { const eqs = s.pct.map(p => eqAt(k, p)); return {name, desc, today: eqAt(k, w.pctile), avg: eqs.reduce((a, b) => a + b, 0) / eqs.length, ...run(i => eqs[i])}; });
+    const rules = CAPE_CURVES.map(([, name, desc], k) => { const eqs = ix.map(i => eqAt(k, s.pct[i])); return {name, desc, today: eqAt(k, w.pctile), avg: eqs.reduce((a, b) => a + b, 0) / eqs.length, ...run(i => eqs[i])}; });
     const ps = [0, 25, 50, 75, 90, 100];
     const row = (name, r, avg) => `<tr><td>${name}</td><td>${avg == null ? "–" : Math.round(avg) + "%"}</td><td>${pct(r.cagr, 1)}</td><td>${pct(r.dd, 0)}</td><td>${Math.round(r.v).toLocaleString("en-US")}</td></tr>`;
     const group = t => `<tr><th colspan="5" class="grp">${t}</th></tr>`;
@@ -392,7 +396,7 @@ function capeLinear(c) {
     $("lin-out").innerHTML = `<div class="card"><p class="verdict accent">Con el CAPE de hoy (percentil ${w.pctile}), según el valor de mercado el % en acciones sería: ${rules.map(r => `<b>${Math.round(r.today)}%</b> (${r.name.toLowerCase()})`).join(", ")}. Según el perfil de riesgo: <b>${st.fx}%</b>.</p>
       <div class="table-wrap"><table><thead><tr><th>% en acciones según el percentil del CAPE mundial</th>${ps.map(p => `<th>${p}</th>`).join("")}</tr></thead>
         <tbody>${CAPE_CURVES.map(([, name], k) => `<tr><td>${name}</td>${ps.map(p => `<td>${Math.round(eqAt(k, p))}%</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>
-      <h4>¿Cómo le habría ido desde ${s.dates[0]}?</h4>
+      <h4>¿Cómo le habría ido entre ${s.dates[ix[0]]} y ${s.dates[ix[ix.length - 1]]}? <span class="muted">(${(ix.length / 12).toFixed(0)} años)</span></h4>
       <div class="table-wrap"><table><thead><tr><th>Forma de asignar</th><th>% medio en acciones</th><th>Retorno por año</th><th>Peor caída</th><th>100 se convirtieron en</th></tr></thead><tbody>
         ${group("Según el valor de mercado (el % cambia con el CAPE, ajustado todos los meses)")}${rules.map(r => row(`${r.name} <span class="muted">· ${r.desc}</span>`, r, r.avg)).join("")}
         ${group("Según el perfil de riesgo o pasivo (el % no depende del mercado)")}
@@ -406,12 +410,19 @@ function capeLinear(c) {
   };
   setTimeout(() => {
     for (const [id, key] of [["lin-hi", "hi"], ["lin-lo", "lo"], ["lin-fx", "fx"]]) $(id).addEventListener("input", e => { st[key] = +e.target.value; $(id + "-v").textContent = st[key] + "%"; draw(); });
+    for (const [id, key] of [["lin-y0", "y0"], ["lin-y1", "y1"]]) $(id).addEventListener("change", e => { st[key] = +e.target.value; draw(); });
+    $("lin-pre").addEventListener("change", e => {
+      const v = e.target.value, pre = {all: [Y0, Y1], dot: [1998, 2009], post: [2010, Y1], last10: [Y1 - 9, Y1]}[v];
+      if (pre) { [st.y0, st.y1] = [Math.max(Y0, pre[0]), Math.min(Y1, pre[1])]; $("lin-y0").value = st.y0; $("lin-y1").value = st.y1; draw(); }
+    });
     draw();
   });
   return `<p class="muted">El experimento que compara las dos formas de asignar. <b>Según el valor de mercado:</b> el % en acciones depende del percentil del CAPE mundial en su historia y se ajusta todos los meses (el mejor caso). Elegís dos puntos, el % con el CAPE más barato (percentil 0) y con el más caro (percentil 100), y la curva que los une puede tener distinta forma: lineal, exponencial, tardía o por tramos. <b>Según el perfil de riesgo:</b> un % fijo, el que sale de mi horizonte y mi tolerancia, o directamente no tocar nada.</p>
     <div class="calc-controls fila3"><label>Acciones con el CAPE más barato (percentil 0): <b id="lin-hi-v">${st.hi}%</b><input id="lin-hi" type="range" min="0" max="100" step="5" value="${st.hi}"></label>
       <label>Acciones con el CAPE más caro (percentil 100): <b id="lin-lo-v">${st.lo}%</b><input id="lin-lo" type="range" min="0" max="100" step="5" value="${st.lo}"></label>
       <label>Según el perfil de riesgo: % en acciones fijo: <b id="lin-fx-v">${st.fx}%</b><input id="lin-fx" type="range" min="0" max="100" step="5" value="${st.fx}"></label></div>
+    <div class="calc-controls fila"><label>Período: desde<select id="lin-y0">${yrs(Y0, Y1, st.y0)}</select></label><label>hasta<select id="lin-y1">${yrs(Y0, Y1, st.y1)}</select></label>
+      <label>Atajos<select id="lin-pre"><option value="">Elegir un período…</option><option value="all">Todo (${Y0} a ${Y1})</option><option value="dot">Burbuja punto com y crisis (1998-2009)</option><option value="post">Después de la crisis (2010 en adelante)</option><option value="last10">Últimos 10 años</option></select></label></div>
     <div id="lin-out"></div>
     <ul class="theory-list">
       <li><b>No es una recomendación personalizada:</b> muestra lo que daría cada regla mecánica por valor de mercado y cómo le habría ido contra un % fijo por perfil de riesgo (#1), para contrastar las dos formas.</li>
