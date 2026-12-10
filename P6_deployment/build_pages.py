@@ -17,8 +17,8 @@ from common import config
 COMMON_SCRIPTS = ("nav", "lib")  # van en todas las páginas, en este orden, antes de los propios
 # Links viejos que siguen funcionando: página vieja -> página nueva.
 REDIRECTS = {"asset-allocation.html": "fundamentos.html#caidas", "caidas.html": "fundamentos.html#caidas",
-             "riesgo.html": "fundamentos.html#caidas", "correlacion.html": "fundamentos.html#correlacion", "graficos.html": "fundamentos.html#graficos",
-             "diversificacion.html": "fundamentos.html#correlacion", "pais.html": "renta-variable.html#pais", "sector.html": "renta-variable.html#sector", "tamano.html": "renta-variable.html#tamano",
+             "riesgo.html": "fundamentos.html#caidas", "correlacion.html": "clases.html#correlacion", "graficos.html": "fundamentos.html#graficos",
+             "diversificacion.html": "clases.html#correlacion", "pais.html": "renta-variable.html#pais", "sector.html": "renta-variable.html#sector", "tamano.html": "renta-variable.html#tamano",
              "valuacion.html": "clases.html#valor-de-mercado"}
 REDIRECT = Template('<!DOCTYPE html>\n<html lang="es"><head><meta charset="utf-8"><title>Redirigiendo…</title>'
                     '<meta http-equiv="refresh" content="0; url=$to"><script>location.replace("$to"+location.hash)</script></head>'
