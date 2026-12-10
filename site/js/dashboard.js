@@ -338,7 +338,7 @@ function capeAllocation(c) {
     draw();
   });
   return `<p class="muted">¿Cómo le habría ido a cada mezcla de acciones (S&amp;P 500, retorno total) y letras del Tesoro de 3 meses (rebalanceada cada mes) según qué tan caro estaba el CAPE mundial al empezar? Un CAPE alto no avisa una caída cercana, pero a 3-5 años suele pesar: la tabla muestra cuánto.</p>
-    <div class="calc-controls"><label>Mirando<select id="alloc-y">${[1, 3, 5, 10, 15, 20].map(y => `<option value="${y}"${y == 5 ? " selected" : ""}>${y} ${y === 1 ? "año" : "años"} adelante</option>`).join("")}</select></label>
+    <div class="calc-controls fila"><label>Mirando<select id="alloc-y">${[1, 3, 5, 10, 15, 20].map(y => `<option value="${y}"${y == 5 ? " selected" : ""}>${y} ${y === 1 ? "año" : "años"} adelante</option>`).join("")}</select></label>
       <label>Períodos<select id="alloc-p"><option value="all">Todos los meses de inicio</option><option value="ind">Solo períodos que no se solapan</option></select></label>
       <label>Mostrar<select id="alloc-m">${Object.entries(ALLOC_METRICS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select></label></div>
     <p id="alloc-best" class="verdict accent"></p>
