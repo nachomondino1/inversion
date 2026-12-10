@@ -124,3 +124,4 @@ details.method ul{padding-left:20px}
 .marks{list-style:none;padding-left:0}.marks li{margin:6px 0}.cons{margin-top:12px;border-top:1px dashed var(--border);padding-top:6px}
 .activos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0 6px}.activos .card{display:grid;gap:2px;padding:10px 12px}.activos .card b{font-size:.95rem}.activos .muted{font-size:.8rem}
 .hip{margin:10px 0;padding:10px 14px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:6px}.hyp-verdict{list-style:none;margin-left:-20px}.hip-res li{margin:6px 0}
+.gchart .c{stroke:var(--bad)}

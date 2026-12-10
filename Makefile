@@ -11,11 +11,13 @@ help:
 update:
 	$(PY) P2_data_understanding/collect_initial_data/yfinance/collect_prices.py
 	$(PY) P2_data_understanding/collect_initial_data/sheet/collect_cape.py
+	$(PY) P2_data_understanding/collect_initial_data/yfinance/collect_country_etfs.py
 	$(PY) P3_data_preparation/construct_indicators.py
 	$(PY) P3_data_preparation/construct_drawdowns.py
 	$(PY) P3_data_preparation/construct_investors.py
 	$(PY) P3_data_preparation/construct_fundamentals.py
 	$(PY) P3_data_preparation/construct_correlation_matrix.py
+	$(PY) P3_data_preparation/construct_country_backtest.py
 	$(PY) P6_deployment/generate_site.py
 
 backup:

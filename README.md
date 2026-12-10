@@ -15,8 +15,8 @@ Un solo lugar con lo que uso para decidir el portafolio: precios, ratios (SP500/
 
 ## Estructura (CRISP-DM, ver el playbook en `utils/`)
 - `common/`: `config.py` (todos los paths), `data_io.py` (leer/escribir CSV, JSON y YAML), `watchlist.yaml` (qué activos y ratios), `market_weights.yaml` (pesos del mercado por sector, a mano), `alerts.yaml` (alertas de compra: caída del S&P 500 en dos niveles y CAPE mundial barato).
-- `P2_data_understanding/collect_initial_data/`: `yfinance/` (precios, copia de seguridad) y `sheet/` (CAPE por país).
-- `P3_data_preparation/`: `construct_indicators.py` (retornos, ratios, percentiles, correlaciones, CAPE), `construct_drawdowns.py`, `construct_investors.py` y `construct_fundamentals.py` (página Fundamentos: pérdidas por plazo, mejores días, tasas) (página Riesgo: episodios de caída del S&P 500 y el experimento de los cinco inversores), `construct_correlation_matrix.py` (correlación entre países).
+- `P2_data_understanding/collect_initial_data/`: `yfinance/` (precios, ETF por país para el backtest de países baratos, copia de seguridad) y `sheet/` (CAPE por país).
+- `P3_data_preparation/`: `construct_indicators.py` (retornos, ratios, percentiles, correlaciones, CAPE), `construct_drawdowns.py`, `construct_investors.py` y `construct_fundamentals.py` (página Fundamentos: pérdidas por plazo, mejores días, tasas) (página Riesgo: episodios de caída del S&P 500 y el experimento de los cinco inversores), `construct_correlation_matrix.py` (correlación entre países) y `construct_country_backtest.py` (retornos y CAPE por país, mes a mes, para el mini experimento de Renta variable > País).
 - `P6_deployment/`: `generate_site.py` (arma `site/`: páginas + `site/data/`), `build_pages.py` (genera las páginas HTML desde `templates/`), `check_alerts.py`, `serve.py`.
   `templates/base.html` es el `<head>` y los scripts comunes, escritos una vez; `templates/pages/<página>.html` es el contenido de cada una.
 - `P1`, `P4`, `P5`: vacías por ahora (solo README).

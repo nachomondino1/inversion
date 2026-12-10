@@ -54,3 +54,31 @@ macro:
   - {key: US10Y, ticker: "^TNX", name: Tasa del bono a 10 años}
   - {key: US3M, ticker: "^IRX", name: Tasa de la letra a 3 meses}
   - {key: DXY, ticker: "DX-Y.NYB", name: Dólar global (DXY)}
+
+# ETF de cada país con historia larga (desde 1996 los de iShares MSCI), para el backtest «comprar los países más baratos» (Renta variable > País).
+# key = nombre de la columna del Sheet de CAPE por país; se baja el retorno total mensual en dólares.
+country_etfs:
+  - {key: Australia, ticker: EWA, name: Australia}
+  - {key: Canada, ticker: EWC, name: Canadá}
+  - {key: France, ticker: EWQ, name: Francia}
+  - {key: Germany, ticker: EWG, name: Alemania}
+  - {key: Hong Kong, ticker: EWH, name: Hong Kong}
+  - {key: Italy, ticker: EWI, name: Italia}
+  - {key: Japan, ticker: EWJ, name: Japón}
+  - {key: Netherlands, ticker: EWN, name: Países Bajos}
+  - {key: Singapore, ticker: EWS, name: Singapur}
+  - {key: Spain, ticker: EWP, name: España}
+  - {key: Sweden, ticker: EWD, name: Suecia}
+  - {key: Switzerland, ticker: EWL, name: Suiza}
+  - {key: UK, ticker: EWU, name: Reino Unido}
+  - {key: USA, ticker: SPY, name: EE.UU.}
+  - {key: Mexico, ticker: EWW, name: México}
+  - {key: Korea, ticker: EWY, name: Corea del Sur}
+  - {key: Taiwan, ticker: EWT, name: Taiwán}
+  - {key: Brazil, ticker: EWZ, name: Brasil}
+  - {key: South Africa, ticker: EZA, name: Sudáfrica}
+  - {key: China, ticker: FXI, name: China}
+  - {key: Israel, ticker: EIS, name: Israel}
+  - {key: Turkey, ticker: TUR, name: Turquía}
+  - {key: Poland, ticker: EPOL, name: Polonia}
+  - {key: India, ticker: INDA, name: India}

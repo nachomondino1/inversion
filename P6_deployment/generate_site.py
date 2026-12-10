@@ -11,7 +11,7 @@ from common.data_io import read_json, read_yaml, write_json
 from P6_deployment.build_pages import build_pages
 from P6_deployment.check_alerts import conditions, current_value, is_active, load_rules
 
-COPIED = (config.INDICATORS_JSON, config.INVESTORS_JSON, config.DRAWDOWNS_JSON, config.FUNDAMENTALS_JSON, config.CORR_COUNTRIES_JSON)
+COPIED = (config.INDICATORS_JSON, config.INVESTORS_JSON, config.DRAWDOWNS_JSON, config.FUNDAMENTALS_JSON, config.CORR_COUNTRIES_JSON, config.COUNTRY_BACKTEST_JSON)
 
 
 def rules_json() -> list:

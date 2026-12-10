@@ -17,9 +17,11 @@ MARKET_WEIGHTS = ROOT / "common" / "market_weights.yaml"  # pesos del mercado po
 PRICES_CSV = P2_DATA / "prices.csv"          # RETORNO TOTAL (Adj Close: con dividendos reinvertidos), columnas = key de la watchlist
 PRICE_ONLY_CSV = P2_DATA / "prices_price_only.csv"  # PRECIO sin dividendos (Close), mismas columnas
 MACRO_CSV = P2_DATA / "macro.csv"            # VIX, tasas y dólar (Close), columnas = key de `macro` en la watchlist
+COUNTRY_ETFS_CSV = P2_DATA / "prices_country_etfs.csv"  # retorno total mensual de los ETF por país (backtest de países baratos)
 CAPE_CSV = P2_DATA / "cape_by_country.csv"   # export de la pestaña Data del Sheet
 COUNTRY_WEIGHTS_CSV = P2_DATA / "country_weights.csv"  # peso de cada país en el mercado (fila 1 del Sheet)
 PRICE_COUNTRIES_DIR = P2_DATA / "price_countries"       # CSV mensuales exportados a mano de Investing (versionados: no se pueden volver a bajar)
+COUNTRY_BACKTEST_JSON = P3_DATA / "country_backtest.json"  # retornos y CAPE por país, mes a mes (backtest de países baratos)
 CORR_COUNTRIES_JSON = P3_DATA / "corr_countries.json"  # matriz de correlación entre países, para la página
 INDICATORS_JSON = P3_DATA / "indicators.json"
 INVESTORS_JSON = P3_DATA / "investors.json"            # experimento de los cinco inversores (página Caídas)
