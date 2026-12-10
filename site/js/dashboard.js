@@ -384,7 +384,7 @@ function capeLinear(c) {
     ix = s.dates.map((_, i) => i).filter(i => { const y = +s.dates[i].slice(0, 4); return y >= st.y0 && y <= st.y1; });
     if (ix.length < 24) { $("lin-out").innerHTML = `<p class="muted">Elegí un período de al menos dos años (el «hasta» tiene que ser posterior al «desde»).</p>`; return; }
     const mine = run(() => st.fx), still = hold(st.fx), all = run(() => 100);
-    const rules = CAPE_CURVES.map(([, name, desc], k) => { const eqs = ix.map(i => eqAt(k, s.pct[i])); return {name, desc, today: eqAt(k, w.pctile), avg: eqs.reduce((a, b) => a + b, 0) / eqs.length, ...run(i => eqs[i])}; });
+    const rules = CAPE_CURVES.map(([, name, desc], k) => { const eqs = s.pct.map(p => eqAt(k, p)); return {name, desc, today: eqAt(k, w.pctile), avg: ix.reduce((a, i) => a + eqs[i], 0) / ix.length, ...run(i => eqs[i])}; });
     const ps = [0, 25, 50, 75, 90, 100];
     const row = (name, r, avg) => `<tr><td>${name}</td><td>${avg == null ? "–" : Math.round(avg) + "%"}</td><td>${pct(r.cagr, 1)}</td><td>${pct(r.dd, 0)}</td><td>${Math.round(r.v).toLocaleString("en-US")}</td></tr>`;
     const group = t => `<tr><th colspan="5" class="grp">${t}</th></tr>`;
