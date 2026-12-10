@@ -119,3 +119,4 @@ details.method ul{padding-left:20px}
 .warn{margin:8px 0;padding:8px 12px;border-radius:var(--radius);background:var(--accent-soft);border:1px solid var(--accent);font-size:.9rem}
 @media (min-width:768px){.calc-controls.fila{grid-template-columns:repeat(3,max-content);justify-content:start;gap:12px 28px}}
 @media (min-width:768px){.calc-controls.fila3{grid-template-columns:repeat(3,1fr);gap:12px 28px}}
+.grp{text-align:left;background:var(--bg-subtle);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.linkbtn{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}
