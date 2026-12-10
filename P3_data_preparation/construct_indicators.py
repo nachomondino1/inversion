@@ -303,6 +303,12 @@ def cape_allocation(world: pd.Series, stocks_tr: pd.Series, cash_yield: pd.Serie
                 out["cells"][f"{eq}|{y}|{i}"] = {"n": int(len(sel)), "median": round(float(ann.median()), 4),
                                                   "worst": round(float(ann.min()), 4), "loss": round(float((sel < 0).mean()), 3),
                                                   "ind": _independent(ann, m.index.get_indexer(sel.index), 12 * y)} if len(sel) else None
+    # Serie mensual para la regla lineal de la página (se recalcula en el navegador con los parámetros que elija el usuario):
+    # retorno del mes de acciones (rs) y letras (rc) y el percentil del CAPE mundial conocido AL EMPEZAR cada mes (solo con la historia previa).
+    pp = _past_percentile(w).reindex(m.index).shift(1)
+    ok = rs.notna() & rc.notna() & pp.notna()
+    out["series"] = {"dates": [d.strftime("%Y-%m") for d in m.index[ok]], "pct": [round(float(v), 1) for v in pp[ok]],
+                     "rs": [round(float(v), 5) for v in rs[ok]], "rc": [round(float(v), 5) for v in rc[ok]]}
     if usa is not None:
         out["robust"] = allocation_robustness(world, usa, m)
     return out
