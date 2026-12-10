@@ -44,7 +44,9 @@ def current_value(rule: dict, ind: dict):
 
 
 def previous_value(rule: dict, ind: dict):
-    """Valor del dato anterior (solo para reglas `return` con período que guarde `<period>_prev`); None si no hay."""
+    """Valor del dato anterior (para reglas `return` con período que guarde `<period>_prev`, y `cape_pctile`); None si no hay."""
+    if rule["kind"] == "cape_pctile":
+        return ((ind.get("cape") or {}).get("world_calc") or {}).get("pctile_prev")
     if rule["kind"] != "return":
         return None
     return next((a.get(rule["period"] + "_prev") for a in ind["assets"] if a["key"] == rule["key"]), None)

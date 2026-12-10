@@ -327,7 +327,7 @@ def cape_stats(cape: pd.DataFrame, sp: pd.Series = None, alloc_inputs: tuple = N
     calc = None  # CAPE mundial = "Promedio ponderado tamaño" del Sheet (pesos de mercado por país); lo usa la sección Valor de mercado de Asset allocation
     if not world.empty:
         q = world.quantile([.1, .25, .75, .9])
-        calc = {"last": round(float(world.iloc[-1]), 2), "pctile": round(pctile(world), 1), "median": round(float(world.median()), 2),
+        calc = {"last": round(float(world.iloc[-1]), 2), "pctile": round(pctile(world), 1), "pctile_prev": round(pctile(world.iloc[:-1]), 1) if len(world) > 1 else None, "median": round(float(world.median()), 2),
                 "p10": round(float(q[.1]), 2), "p25": round(float(q[.25]), 2), "p75": round(float(q[.75]), 2), "p90": round(float(q[.9]), 2),
                 "since": world.index[0].strftime("%Y"), "date": world.index[-1].strftime("%Y-%m-%d"),
                 "skew": round(float(world.skew()), 2), "kurt": round(float(world.kurt()), 2),

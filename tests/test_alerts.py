@@ -41,14 +41,20 @@ class Alerts(unittest.TestCase):
 class MomentoDeComprar(unittest.TestCase):
     """Las reglas de common/alerts.yaml: avisan por tramos según cuánto cayó el S&P 500 de su máximo (sin mirar el valor de mercado)."""
 
-    def ids(self, dd):
-        ind = {"assets": [{"key": "SP500", "drawdown": dd}], "ratios": []}
+    def ids(self, dd, cape=None, cape_prev=None):
+        ind = {"assets": [{"key": "SP500", "drawdown": dd}], "ratios": [], "cape": {"world_calc": {"pctile": cape, "pctile_prev": cape_prev}}}
         return [f["id"] for f in evaluate(load_rules(), ind)]
 
     def test_tramos(self):
         self.assertEqual(self.ids(-0.15), [])                                # a -10/-15% comprar no rindió más que un día cualquiera
         self.assertEqual(self.ids(-0.22), ["caida-20"])
         self.assertEqual(self.ids(-0.35), ["caida-20", "caida-30"])
+
+    def test_cape_barato_avisa_solo_al_cruzar(self):
+        self.assertEqual(self.ids(-0.05, 45, 55), ["cape-barato"])           # cruzó el percentil 50 hacia abajo
+        self.assertEqual(self.ids(-0.05, 45, 48), [])                        # ya estaba barato: no repite
+        self.assertEqual(self.ids(-0.05, 60, 70), [])                        # caro: nada
+        self.assertEqual(self.ids(-0.25, 45, 55), ["caida-20", "cape-barato"])
 
     def test_sin_dato_no_hay_aviso(self):
         self.assertEqual(evaluate(load_rules(), {"assets": [], "ratios": []}), [])

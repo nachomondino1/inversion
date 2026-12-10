@@ -15,15 +15,21 @@ function gauge(c) {
     ${c.current == null ? "" : `<i class="gauge-dot${ok ? " on" : ""}" style="left:${at(c.current)}%" title="Hoy: ${isPct ? pc(c.current, 1) : c.current}"></i>`}</div>
     <div class="gauge-scale"><span>${fmt(lo)}</span><span class="gauge-tlabel" style="left:${t}%">umbral ${fmt(c.value)}</span><span>${fmt(hi)}</span></div></div>`;
 }
-function rule(r) {
+// Una idea = una tarjeta; sus reglas (niveles) comparten el porqué y el riesgo, y cada nivel trae su umbral y su medidor.
+function level(r, n) {
   const [cls, txt] = r.active ? ["accent", "Se cumple hoy"] : ["muted", "No se cumple hoy"];
-  return `<div class="card rule"><h3 class="rule-title"><span class="rule-emoji">${r.emoji}</span> ${r.title}</h3><p class="verdict ${cls}">${txt}${r.cross ? " · avisa solo el día que se cruza" : ""}</p>
-    <p class="rule-do"><b>Qué hacer:</b> ${r.message}</p>
-    <p class="muted"><b>Cuándo avisa:</b> ${r.when}</p>${r.now.map(gauge).join('<p class="gauge-and muted">y a la vez</p>')}
+  return `<div class="level"><h4>${n > 1 || r.level > 1 ? `Nivel ${r.level}: ` : ""}${r.title} <span class="verdict ${cls}">· ${txt}${r.cross ? " · avisa al cruzar" : ""}</span></h4>
+    <p class="rule-do"><b>Qué hacer:</b> ${r.message}</p><p class="muted"><b>Cuándo avisa:</b> ${r.when}</p>${r.now.map(gauge).join('<p class="gauge-and muted">y a la vez</p>')}</div>`;
+}
+function idea(rs) {
+  const r = rs[0], many = rs.length;
+  return `<div class="card rule"><h3 class="rule-title"><span class="rule-emoji">${r.emoji}</span> ${r.idea_title || r.title}</h3>
+    ${rs.map(x => level(x, many)).join("")}
     <p class="muted gauge-key">Sombreado: donde la regla se cumple · punto: dónde está hoy.</p>
-    <details class="example"><summary>Por qué tiene sentido</summary><p class="muted">${r.why}</p></details>
-    <details class="example"><summary>Riesgos</summary><p class="muted">${r.risk}</p></details></div>`;
+    <details class="example"><summary>Por qué tiene sentido</summary><p class="muted">${r.idea_why || r.why}</p></details>
+    <details class="example"><summary>Riesgos</summary><p class="muted">${r.idea_risk || r.risk}</p></details></div>`;
 }
 const GROUPS = ["rules-comprar"];
+const byIdea = list => Object.values(list.reduce((m, r) => ((m[r.idea] = m[r.idea] || []).push(r), m), {})).map(rs => rs.sort((a, b) => a.level - b.level));
 showAll(GROUPS, LOADING);
-loadJSON("rules").then(list => GROUPS.forEach(id => show(id, list.filter(r => "rules-" + r.action === id).map(rule).join("")))).catch(() => showAll(GROUPS, LOAD_ERROR));
+loadJSON("rules").then(list => GROUPS.forEach(id => show(id, byIdea(list.filter(r => "rules-" + r.action === id)).map(idea).join("")))).catch(() => showAll(GROUPS, LOAD_ERROR));

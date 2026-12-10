@@ -11,10 +11,10 @@ make backup   # renueva la copia de seguridad de precios (después: git add -A d
 ```
 
 ## Qué es
-Un solo lugar con lo que uso para decidir el portafolio: precios, ratios (SP500/Oro, Acciones/Bonos) con su percentil histórico, CAPE por país, caídas del S&P 500 y correlaciones. La asignación se decide por perfil de riesgo y la renta variable replica los pesos del mercado; la única alerta es de compra cuando el S&P 500 cae 20% o 30% (`common/alerts.yaml`, ver `DECISIONS.md`).
+Un solo lugar con lo que uso para decidir el portafolio: precios, ratios (SP500/Oro, Acciones/Bonos) con su percentil histórico, CAPE por país, caídas del S&P 500 y correlaciones. La asignación se decide por perfil de riesgo y la renta variable replica los pesos del mercado; las únicas alertas son de compra (el S&P 500 cae 20% o 30%, o el CAPE mundial baja al percentil 50) (`common/alerts.yaml`, ver `DECISIONS.md`).
 
 ## Estructura (CRISP-DM, ver el playbook en `utils/`)
-- `common/`: `config.py` (todos los paths), `data_io.py` (leer/escribir CSV, JSON y YAML), `watchlist.yaml` (qué activos y ratios), `market_weights.yaml` (pesos del mercado por sector, a mano), `alerts.yaml` (las dos alertas de compra por caída).
+- `common/`: `config.py` (todos los paths), `data_io.py` (leer/escribir CSV, JSON y YAML), `watchlist.yaml` (qué activos y ratios), `market_weights.yaml` (pesos del mercado por sector, a mano), `alerts.yaml` (alertas de compra: caída del S&P 500 en dos niveles y CAPE mundial barato).
 - `P2_data_understanding/collect_initial_data/`: `yfinance/` (precios, copia de seguridad) y `sheet/` (CAPE por país).
 - `P3_data_preparation/`: `construct_indicators.py` (retornos, ratios, percentiles, correlaciones, CAPE), `construct_drawdowns.py`, `construct_investors.py` y `construct_fundamentals.py` (página Fundamentos: pérdidas por plazo, mejores días, tasas) (página Riesgo: episodios de caída del S&P 500 y el experimento de los cinco inversores), `construct_correlation_matrix.py` (correlación entre países).
 - `P6_deployment/`: `generate_site.py` (arma `site/`: páginas + `site/data/`), `build_pages.py` (genera las páginas HTML desde `templates/`), `check_alerts.py`, `serve.py`.
@@ -42,5 +42,5 @@ Es lo que se publica. **Los `site/*.html` se generan y no se versionan:** se edi
 ## Agregar cosas
 - Una página: `P6_deployment/templates/pages/<nombre>.html` (arranca con `title:` y `scripts:`, ver las existentes) y su link en `site/js/nav.js`. Un test chequea que todo link y script exista.
 - Un activo o ratio: editarlo en `common/watchlist.yaml` y `make update`. Para que un ratio aparezca en una página hay que sumar su `key` a `RATIO_BOXES` en `site/js/dashboard.js`.
-- Una alerta: `common/alerts.yaml` (`price`, `ratio`, `ratio_pctile`, `ratio_zscore`, `return`, `cape_pctile`; `and:` suma condiciones). Hoy solo hay de compra por caída.
+- Una alerta: `common/alerts.yaml` (`price`, `ratio`, `ratio_pctile`, `ratio_zscore`, `return`, `cape_pctile`; `and:` suma condiciones). Hoy solo hay de compra. `idea` + `level` agrupan niveles de una misma alerta en la página.
 - Canales de alerta: secrets `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` (principal), o `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`, `ALERT_TO` para mail; en GitHub (o `.env` local).
