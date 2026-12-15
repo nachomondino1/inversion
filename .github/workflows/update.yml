@@ -1,6 +1,6 @@
 name: update-and-deploy
 on:
-  schedule: [{cron: "0 22 * * *"}]   # todos los días, después del cierre de EEUU (19:00 ARG); a mano o con cada push también corre
+  schedule: [{cron: "0 22 * * 1-5"}]   # de lunes a viernes (el mercado cierra los fines de semana), después del cierre de EEUU (19:00 ARG); a mano o con cada push también corre
   workflow_dispatch:
     inputs:
       test_alert: {description: "Mandar una notificación de prueba (para chequear el canal de alertas)", type: boolean, default: false}

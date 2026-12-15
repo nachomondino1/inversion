@@ -1,4 +1,4 @@
-# Reglas de alerta. Se evalúan en cada corrida del workflow (una vez por día); si una se cumple, llega un aviso por Telegram (o mail si hay SMTP_*).
+# Reglas de alerta. Se evalúan en cada corrida del workflow (de lunes a viernes); si una se cumple, llega un aviso por Telegram (o mail si hay SMTP_*).
 # Solo hay reglas de COMPRA: pasar de renta fija a renta variable cuando el S&P 500 está muy abajo, o cuando el CAPE mundial está barato. No hay reglas de venta
 # (eso sería entrar y salir del mercado; ver DECISIONS.md). Son un plan escrito de antemano para no decidir con miedo ni perder la oportunidad por no mirar.
 # idea / level: reglas de la misma idea (ej. caída del S&P 500 a -20% y a -30%) se muestran juntas en la página, como niveles de una sola alerta. La regla de nivel 1
@@ -9,7 +9,7 @@
 # op: ">=" o "<="
 # Si una regla se sigue cumpliendo, avisa en cada corrida hasta que deje de cumplirse.
 # cross: true -> avisa solo cuando se cruza el umbral (si el dato anterior ya lo cumplía, no repite). Sirve en datos que cambian despacio (el CAPE es mensual: puede
-#   repetir varios días seguidos del mes del cruce). En las caídas del S&P 500 no se usa: avisan cada día mientras la caída siga.
+#   repetir varios días hábiles seguidos del mes del cruce). En las caídas del S&P 500 no se usa: avisan cada día hábil mientras la caída siga.
 #
 # Respaldo (S&P 500 de solo precio desde 1927, de cada caída que llegó al nivel, comprando al cruzarlo; un día cualquiera: +9% a 1 año, +26% a 3, +47% a 5, ganó 79% de las veces a 3 años):
 #   -20%: 12 caídas. Mediana +20% a 1 año, +36% a 3 y +35% a 5; ganó 83% de las veces a 3 años. Todavía cayó otro 9% hasta el piso.
