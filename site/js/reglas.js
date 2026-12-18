@@ -33,3 +33,5 @@ const GROUPS = ["rules-comprar"];
 const byIdea = list => Object.values(list.reduce((m, r) => ((m[r.idea] = m[r.idea] || []).push(r), m), {})).map(rs => rs.sort((a, b) => a.level - b.level));
 showAll(GROUPS, LOADING);
 loadJSON("rules").then(list => GROUPS.forEach(id => show(id, byIdea(list.filter(r => "rules-" + r.action === id)).map(idea).join("")))).catch(() => showAll(GROUPS, LOAD_ERROR));
+// Fecha del último dato de CAPE (el que cargás a mano en la hoja) y cuántos días pasaron.
+loadJSON("indicators").then(d => show("cape-updated", `CAPE al ${d.cape.date} (${hace(d.cape.date)})`)).catch(() => {});
