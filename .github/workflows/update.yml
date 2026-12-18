@@ -1,6 +1,6 @@
 name: update-and-deploy
 on:
-  schedule: [{cron: "0 22 * * 1-5"}]   # de lunes a viernes (el mercado cierra los fines de semana), después del cierre de EEUU (19:00 ARG); a mano o con cada push también corre
+  schedule: [{cron: "0 22 * * 1-5"}]   # de lunes a viernes (el mercado cierra los fines de semana), después del cierre de EEUU (19:00 ARG); a mano también corre; un push reconstruye con los datos en caché (no baja de Yahoo)
   workflow_dispatch:
     inputs:
       test_alert: {description: "Mandar una notificación de prueba (para chequear el canal de alertas)", type: boolean, default: false}
@@ -14,14 +14,39 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
+      # Un push (cambio de diseño o de código) reusa los datos de la última descarga y NO vuelve a bajar de Yahoo;
+      # solo el cron y "Run workflow" bajan datos nuevos. Sin caché disponible, el push baja igual.
+      - id: restaurar
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/P2_data_understanding/*.csv
+            data/P2_data_understanding/descarga.txt
+          key: datos-${{ github.run_id }}
+          restore-keys: datos-
+      - id: modo
+        run: echo "bajar=${{ github.event_name != 'push' || steps.restaurar.outputs.cache-matched-key == '' }}" >> "$GITHUB_OUTPUT"
       # Precios: críticos (sin ellos no hay indicadores ni alertas). El CAPE es secundario:
       # si su fuente falla ese día, el resto sigue (y las alertas también).
-      - run: python P2_data_understanding/collect_initial_data/yfinance/collect_prices.py
-      - run: python P2_data_understanding/collect_initial_data/sheet/collect_cape.py
+      - if: steps.modo.outputs.bajar == 'true'
+        run: python P2_data_understanding/collect_initial_data/yfinance/collect_prices.py
+      - if: steps.modo.outputs.bajar == 'true'
+        run: python P2_data_understanding/collect_initial_data/sheet/collect_cape.py
         continue-on-error: true
       # ETF por país para el backtest de países baratos: secundario, si falla la página muestra el aviso de datos y el resto sigue.
-      - run: python P2_data_understanding/collect_initial_data/yfinance/collect_country_etfs.py
+      - if: steps.modo.outputs.bajar == 'true'
+        run: python P2_data_understanding/collect_initial_data/yfinance/collect_country_etfs.py
         continue-on-error: true
+      # Hora de la descarga (hora argentina): es la que muestra el sitio en "Actualizado", también en los push que reusan la caché.
+      - if: steps.modo.outputs.bajar == 'true'
+        run: TZ=America/Argentina/Buenos_Aires date '+%Y-%m-%d %H:%M' > data/P2_data_understanding/descarga.txt
+      - if: steps.modo.outputs.bajar == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/P2_data_understanding/*.csv
+            data/P2_data_understanding/descarga.txt
+          key: datos-${{ github.run_id }}
       - run: |
           python P3_data_preparation/construct_indicators.py
           python P3_data_preparation/construct_drawdowns.py

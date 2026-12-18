@@ -2,8 +2,11 @@ title: Mercado
 scripts: dashboard mercado
 ---
 <header class="con-accion">
-  <div><h1>📈 Mercado</h1><p id="updated" class="muted"></p></div>
-  <a class="btn" href="https://github.com/nachomondino1/inversion/actions/workflows/update.yml" target="_blank" rel="noopener" title="Actualiza los datos a mano. Se abre GitHub: tocá Run workflow. Si no, se actualizan solos de lunes a viernes a las 19:00 (hora Argentina) y con cada push a master.">🔄 Actualizar datos <span aria-hidden="true">↗</span></a>
+  <h1>📈 Mercado</h1>
+  <div class="accion">
+  <a class="btn" href="https://github.com/nachomondino1/inversion/actions/workflows/update.yml" target="_blank" rel="noopener" title="Actualiza los datos a mano. Se abre GitHub: tocá Run workflow. Si no, se actualizan solos de lunes a viernes a las 19:00 (hora Argentina) y se vuelve a publicar con cada push a master (sin bajar datos nuevos).">🔄 Actualizar datos <span aria-hidden="true">↗</span></a>
+  <p id="updated" class="muted"></p>
+  </div>
 </header>
 <main>
   <section><h2>🇺🇸 S&amp;P 500 hoy</h2><div id="dd-now" class="grid"></div></section>
