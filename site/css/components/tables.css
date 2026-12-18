@@ -34,3 +34,7 @@ td.diff{font-weight:600}
 thead tr+tr th:first-child{text-align:right;position:static}
 th.now,td.now{background:var(--accent-soft)}
 td.best{font-weight:700;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+/* Tabla de activos del index: stickyHead (lib.js) baja el header con transform para que quede bajo el nav mientras se recorre la tabla.
+   (position:sticky no sirve: el wrap necesita overflow-x para el scroll horizontal y eso corta el sticky vertical.) */
+#assets thead th{position:relative;z-index:2}
+#assets thead th:first-child{position:sticky;left:0;z-index:3}

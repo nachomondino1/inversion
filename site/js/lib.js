@@ -119,3 +119,17 @@ function lineChart(labels, series, o = {}) {
   const marks = (o.marks || []).map(m => `<circle class="mark" cx="${x(m.i).toFixed(1)}" cy="${y(m.v).toFixed(1)}" r="2.6"><title>${m.title}</title></circle>`).join("");  // puntos con tooltip (opts.marks: [{i, v, title}])
   return `<svg class="gchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label}">${vl}${refs}${zero}${body}${marks}${ticks}${xl}</svg>`;
 }
+
+// Header pegado bajo el nav (#nav) mientras se recorre la tabla del wrap; vuelve a su lugar al terminar.
+function stickyHead(wrap) {
+  const ths = wrap.querySelectorAll("thead th"), table = wrap.querySelector("table"), head = wrap.querySelector("thead");
+  const update = () => {
+    const nav = document.getElementById("nav"), top = nav ? nav.getBoundingClientRect().bottom : 0;
+    const max = Math.max(0, table.offsetHeight - head.offsetHeight);
+    const y = Math.min(max, Math.max(0, top - wrap.getBoundingClientRect().top));
+    ths.forEach(th => th.style.transform = y ? `translateY(${y}px)` : "");
+  };
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  update();
+}
