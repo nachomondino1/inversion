@@ -445,7 +445,7 @@ loadJSON("indicators").then(d => {
   show("updated", `Actualizado: ${d.generated} (${hace(d.generated)})`);
   const byKey = Object.fromEntries(d.assets.map(a => [a.key, a])), names = Object.fromEntries(d.assets.map(a => [a.key, a.name]));
   show("assets", assets(d.assets));
-  stickyHead($("assets"));
+  if ($("assets")) stickyHead($("assets"));  // #assets solo existe en el index; sin la guarda, en las otras páginas tira y corta el resto del render
   for (const [id, keys] of Object.entries(RATIO_BOXES)) show(id, ratios(d.ratios.filter(r => keys.includes(r.key)), byKey));
   if ($("size-falls") && d.size_episodes) show("size-falls", sizeFalls(d.size_episodes, names));
   const rates = ["US10Y", "CURVE"];  // tasas: van en Asset allocation (acciones vs. bonos); el resto del clima, en Valor de mercado
