@@ -38,3 +38,6 @@ td.best{font-weight:700;text-decoration:underline;text-decoration-color:var(--ac
    (position:sticky no sirve: el wrap necesita overflow-x para el scroll horizontal y eso corta el sticky vertical.) */
 #assets thead th{position:relative;z-index:2}
 #assets thead th:first-child{position:sticky;left:0;z-index:3}
+/* El ticker es lo principal; el nombre acompaña en chico. */
+#assets td:first-child .gsearch{font-weight:700}
+#assets td:first-child .muted{font-size:.72rem}
